@@ -382,9 +382,9 @@ GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
         }
     }
 
-    if (current.sc == kVirtualScShoot) {
-        // SC=4 下 Y 幂等进入发射头对接重力补偿，X 优先撤销该模式；
-        // 未处在该模式时 X 仍按原有逻辑切换 SA=1/SA=2。
+    if (current.sc == kVirtualScGantry) {
+        // SC=3 龙门下 Y 幂等进入发射头对接重力补偿（重力对接仅龙门场景生效），
+        // X 优先撤销该模式；未处在该模式时 X 仍按原有逻辑切换 SA=1/SA=2。
         if (rising_edge(previous_buttons, current_buttons, gamepad_buttons::kY)) {
             next.shooter_gravity_armed = true;
             next.shooter_fric_armed = false;
@@ -401,7 +401,8 @@ GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
             }
         }
     } else {
-        // SC=1/3 推底盘或龙门时 X 仍可切换 SA，且不破坏跨场景保持的 shooter_gravity_armed。
+        // SC=1/2/4 下 X 仍可切换 SA；仅 SC=2 Arm 用 Y/SB 循环档位。
+        // 发射场景不再触发重力对接（已移至龙门场景）。
         for (const auto & row : kGamepadSaToggles) {
             if (rising_edge(previous_buttons, current_buttons, row.button) &&
                 current.sa == row.from) {
@@ -418,6 +419,11 @@ GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
                 }
             }
         }
+    }
+
+    // 重力对接仅龙门场景生效：离开龙门场景自动撤销。
+    if (next.sc != kVirtualScGantry) {
+        next.shooter_gravity_armed = false;
     }
 
     if (next.sc != kVirtualScShoot || next.shooter_gravity_armed) {
@@ -528,8 +534,8 @@ OperatorOutput map_gamepad(
     out = map_input_scene(
         kSourceGamepad, switches.sc, switches.sa, switches.sb,
         sticks, config.gamepad, zero_motion, handover_blocked);
-    if (switches.shooter_gravity_armed) {
-        // 跨场景保持发射头重力补偿柔顺对接，强制停火且清零瞄准角速度。
+    if (switches.sc == kVirtualScGantry && switches.shooter_gravity_armed) {
+        // 重力补偿柔顺对接仅龙门场景生效，强制停火且清零瞄准角速度。
         out.shooter_mode = kModeGravity;
         out.shooter_fire_mode = kFireStop;
         out.shooter_pitch_rate = 0.0;
