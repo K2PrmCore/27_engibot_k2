@@ -376,8 +376,14 @@ GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
     uint16_t previous_buttons, uint16_t current_buttons)
 {
     GamepadVirtualSwitches next = current;
+    // 十字键防抖：仅当按压瞬间十字键恰好只有一个方向有效时才切换场景。
+    // 实测拇指滑动/连按会产生对角组合（如左+上、下+右），逐方向上升沿会把场景连跳到
+    // 非预期档位；对角组合不产生场景切换，干净单方向按压不受影响。
+    constexpr uint16_t kDpadMask = gamepad_buttons::kDpadUp | gamepad_buttons::kDpadDown |
+        gamepad_buttons::kDpadLeft | gamepad_buttons::kDpadRight;
     for (const auto & row : kGamepadScButtons) {
-        if (rising_edge(previous_buttons, current_buttons, row.button)) {
+        if (rising_edge(previous_buttons, current_buttons, row.button) &&
+            (current_buttons & kDpadMask) == row.button) {
             next.sc = row.sc;
         }
     }
