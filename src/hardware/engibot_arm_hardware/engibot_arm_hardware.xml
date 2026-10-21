@@ -1,0 +1,8 @@
+<library path="engibot_arm_hardware_system_hardware">
+  <class
+    name="engibot_arm_hardware/EngibotArmSystemHardware"
+    type="engibot_arm_hardware::EngibotCanDeviceHardwareInterface"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>基于 SocketCAN 和 DMMotor 的六轴硬件接口。</description>
+  </class>
+</library>
