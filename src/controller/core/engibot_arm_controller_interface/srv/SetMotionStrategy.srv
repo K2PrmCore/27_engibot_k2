@@ -1,0 +1,8 @@
+uint8 HOLD=0
+uint8 FOLLOW=1
+uint8 TRAJECTORY=2
+
+uint8 strategy
+---
+bool accepted
+string message
