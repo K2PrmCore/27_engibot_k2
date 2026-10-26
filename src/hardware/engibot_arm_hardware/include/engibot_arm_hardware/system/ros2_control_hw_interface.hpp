@@ -6,7 +6,7 @@
 #include "hardware_interface/hardware_info.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
 
-#include "engibot_arm_hardware/transport/SocketCAN.hpp"
+#include "engibot_arm_hardware/transport/SocketCAN_FD.hpp"
 #include "engibot_arm_hardware/devices/can_device_interface.hpp"
 #include "engibot_arm_hardware/devices/dm_motor_interface.hpp"
 
@@ -41,7 +41,7 @@ using CallbackReturn = hardware_interface::CallbackReturn;
 using CommandInterface = hardware_interface::CommandInterface;
 using return_type = hardware_interface::return_type;
 
-using SocketCANdriver = engibot_arm_hardware::SocketCAN;
+using SocketCANdriver = engibot_arm_hardware::SocketCanBus;
 using CanIOResult = engibot_arm_hardware::CanIOResult;
 
 

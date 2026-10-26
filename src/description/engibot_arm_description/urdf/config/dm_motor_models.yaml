@@ -1,8 +1,8 @@
 # MIT protocol encoding ranges migrated from the legacy DMMotor limit table.
 # These are device-protocol ranges, not the robot's mechanical joint limits.
 DM6248P:
-  max_position: 12.566
-  min_position: -12.566
+  max_position: 3.14159
+  min_position: -3.14159
   max_velocity: 20.0
   min_velocity: -20.0
   max_torque: 120.0
@@ -11,8 +11,8 @@ DM6248P:
   max_kd: 5.0
 
 DM10010:
-  max_position: 12.5
-  min_position: -12.5
+  max_position: 3.14159
+  min_position: -3.14159
   max_velocity: 20.0
   min_velocity: -20.0
   max_torque: 200.0
@@ -31,8 +31,8 @@ DM8009P:
   max_kd: 5.0
 
 DM4310:
-  max_position: 12.5
-  min_position: -12.5
+  max_position: 3.14159
+  min_position: -3.14159
   max_velocity: 30.0
   min_velocity: -30.0
   max_torque: 10.0
@@ -41,8 +41,8 @@ DM4310:
   max_kd: 5.0
 
 DMG6220:
-  max_position: 12.5
-  min_position: -12.5
+  max_position: 3.14159
+  min_position: -3.14159
   max_velocity: 45.0
   min_velocity: -45.0
   max_torque: 10.0

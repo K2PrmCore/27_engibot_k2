@@ -1,6 +1,8 @@
 #ifndef ENGIBOT_ARM_HARDWARE__SOCKET_CAN_HPP__
 #define ENGIBOT_ARM_HARDWARE__SOCKET_CAN_HPP__
 
+#include "engibot_arm_hardware/transport/can_io_result.hpp"
+
 #include <linux/can.h>
 #include <sys/socket.h>
 #include <net/if.h>
@@ -14,13 +16,7 @@
 namespace engibot_arm_hardware
 {
 
-enum class CanIOResult : std::uint8_t
-{
-  OK,
-  ERROR,
-  NO_DATA,
-  WOULD_BLOCK,
-};
+
 
 class SocketCAN final
 {

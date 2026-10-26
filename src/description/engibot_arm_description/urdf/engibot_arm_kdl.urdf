@@ -53,10 +53,10 @@
     name="engibot_arm_link_1">
     <inertial>
       <origin
-        xyz="0.00014081 0.00856090 0.07826777"
+        xyz="0.000141 0.008561 0.078268"
         rpy="0 0 0" />
       <mass
-        value="2.46094" />
+        value="2.460942" />
       <inertia
         ixx="0.01921393"
         ixy="-0.00002306"
@@ -100,7 +100,7 @@
     <child
       link="engibot_arm_link_1" />
     <axis
-      xyz="0 0 1" />
+      xyz="0 0 -1" />
     <limit
       lower="-3.1416"
       upper="3.1416"
@@ -111,10 +111,10 @@
     name="engibot_arm_link_2">
     <inertial>
       <origin
-        xyz="0.00542892  -0.22380559 0.08167581"
+        xyz="0.000175 -0.181983 0.064676"
         rpy="0 0 0" />
       <mass
-        value="0.891753" />
+        value="0.599913" />
       <inertia
         ixx="0.07320822"
         ixy="0.00109207"
@@ -169,10 +169,10 @@
     name="engibot_arm_link_3">
     <inertial>
       <origin
-        xyz="-0.0442996  0.01297595 -0.0049137"
+        xyz="-0.032542 0.015878 0.006086"
         rpy="0 0 0" />
       <mass
-        value="2.05606" />
+        value="2.960380" />
       <inertia
         ixx="0.00579268"
         ixy="0.00333384"
@@ -209,7 +209,7 @@
     name="engibot_arm_joint_3"
     type="revolute">
     <origin
-      xyz="0 -0.35 0"
+      xyz="-0.015043 -0.34968 0"
       rpy="3.1416 0 1.5708" />
     <parent
       link="engibot_arm_link_2" />
@@ -227,10 +227,10 @@
     name="engibot_arm_link_4">
     <inertial>
       <origin
-        xyz="0.00010409 -0.01020272 0.21851527"
+        xyz="0.000069 0.008817 -0.212926"
         rpy="0 0 0" />
       <mass
-        value="0.78358548" />
+        value="0.506488" />
       <inertia
         ixx="0.03935422"
         ixy="0.00000234"
@@ -267,8 +267,8 @@
     name="engibot_arm_joint_4"
     type="revolute">
     <origin
-      xyz="0 0.04 -0.0003"
-      rpy="-1.5708 0 1.5708" />
+      xyz="0 0.055043 -0.0003"
+      rpy="1.5708 0 1.5708" />
     <parent
       link="engibot_arm_link_3" />
     <child
@@ -285,10 +285,10 @@
     name="engibot_arm_link_5">
     <inertial>
       <origin
-        xyz="-0.00009792 -0.01998436 0.00153559"
+        xyz="-0.000111 -0.021839 0.001582"
         rpy="0 0 0" />
       <mass
-        value="0.72238155" />
+        value="0.729148" />
       <inertia
         ixx="0.00098918"
         ixy="-0.00000332"
@@ -325,8 +325,8 @@
     name="engibot_arm_joint_5"
     type="revolute">
     <origin
-      xyz="0 -0.0003 0.333"
-      rpy="1.5708 0 0" />
+      xyz="0 0.0003 -0.33332"
+      rpy="-1.5708 0 0" />
     <parent
       link="engibot_arm_link_4" />
     <child
@@ -343,10 +343,10 @@
     name="engibot_arm_link_6">
     <inertial>
       <origin
-        xyz="-0.00000784  0.000085545 0.05820521"
+        xyz="-0.000018 -0.000256 0.045553"
         rpy="0 0 0" />
       <mass
-        value="0.74387236" />
+        value="0.385694" />
       <inertia
         ixx="0.00499498"
         ixy="-0.00001027"

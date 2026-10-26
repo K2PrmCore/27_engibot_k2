@@ -24,7 +24,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 
 
 add_library(engibot_arm_hardware_system_hardware SHARED
-  src/transport/SocketCAN.cpp
+  src/transport/SocketCAN_FD.cpp
   src/devices/dm_motor_interface.cpp
   src/system/ros2_control_hw_interface.cpp
 )
