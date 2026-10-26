@@ -17,6 +17,7 @@ find_package(hardware_interface REQUIRED)
 find_package(arm_dynamics REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(realtime_tools REQUIRED)
+find_package(ament_index_cpp REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/arm_mit_controller.cpp
@@ -43,6 +44,7 @@ ament_target_dependencies(${PROJECT_NAME}
   arm_dynamics
   std_msgs
   realtime_tools
+  ament_index_cpp
 )
 
 pluginlib_export_plugin_description_file(

@@ -21,7 +21,7 @@
 
 #include "engibot_arm_controller_interface/srv/set_arm_mode.hpp"
 
-#include "arm_dynamics/kdl_gravity_solver.hpp"
+#include "arm_dynamics/cartesian_solver.hpp"
 
 namespace engibot_arm_controller {
 
@@ -101,28 +101,28 @@ private:
     std::vector<int> eff_state_indices_;
 
     //gravity
-    realtime_tools::RealtimeBuffer<std::shared_ptr<KdlSolver>> kdl_solver_buffer_;
-    ArmGravityOutput gravity_output_;
-    ArmGravityConfig gravity_config_;
+    // Dynamics & model
+    ArmDynamicsModel gravity_model_;
+    std::string model_urdf_path_;
+    std::string gravity_model_path_;
+    std::string tip_link_{"link_6"};
+
+    ArmGravityConfig gravity_config_{};
+    bool compute_gravity_compensation();
+
 
 private:
     void set_arm_mode_callback(
         const std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Request> request,
         std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Response> response);
 
-    void robot_description_callback(
-        const std_msgs::msg::String::SharedPtr message);
 
     rclcpp::Service<engibot_arm_controller_interface::srv::SetArmMode>::SharedPtr set_mode_service_;
 
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr robot_description_sub_;
-
     std::atomic<ArmControlMode> requested_mode_{ArmControlMode::DisableMode};
 
-    //gravity
-    bool update_robot_description(const std::string & urdf_string);
-    bool kdl_is_ready();
-    bool compute_gravity_compensation();
+
+
 
 };
 

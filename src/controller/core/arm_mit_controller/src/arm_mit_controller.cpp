@@ -5,8 +5,11 @@
 #include "arm_mit_controller/modes/tracking_mode.hpp"
 
 #include <algorithm>
+
 #include <pluginlib/class_list_macros.hpp>
+#include <ament_index_cpp/get_package_share_directory.hpp>
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
+
 
 namespace engibot_arm_controller{
 
@@ -30,9 +33,8 @@ CallbackReturn ArmMitController::on_init()
     auto_declare<std::vector<double>>("gravity_gains", {});
     auto_declare<std::vector<double>>("gravity_kd", {});
 
-    auto_declare<std::string>("robot_description_topic", "/robot_description");
-    auto_declare<std::string>("gravity_base_link", "engibot_arm_dummy_link");
-    auto_declare<std::string>("gravity_tip_link", "engibot_arm_link_6");
+    auto_declare<std::string>("model_urdf_path", "");
+    auto_declare<std::string>("gravity_model_path", "");
 
     return CallbackReturn::SUCCESS;
 }
@@ -49,6 +51,37 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
             ArmDof, joint_names_.size());
         return CallbackReturn::ERROR;
     }
+
+    //gravity danamic
+    model_urdf_path_ = get_node()->get_parameter("model_urdf_path").as_string();
+    gravity_model_path_ = get_node()->get_parameter("gravity_model_path").as_string();
+
+    if (model_urdf_path_.empty() || gravity_model_path_.empty())
+    {
+        try {
+            const std::string  urdf_share =
+                ament_index_cpp::get_package_share_directory("engibot_arm_description");
+            const std::string  gravity_share =
+                ament_index_cpp::get_package_share_directory("arm_dynamics");
+            if (model_urdf_path_.empty()) {
+                model_urdf_path_ = urdf_share + "/urdf/engibot_arm_dynamic.urdf";
+            }
+            if (gravity_model_path_.empty()) {
+                gravity_model_path_ = gravity_share + "/config/engibot_arm_dynamic_config.yaml";
+            }
+        } catch (const std::exception & exception) {
+            RCLCPP_ERROR(get_node()->get_logger(), "Failed to resolve package share: %s", exception.what());
+            return CallbackReturn::ERROR;
+        }
+    }
+    std::string model_error;
+    if (!gravity_model_.initialize(
+        model_urdf_path_, gravity_model_path_, joint_names_, model_error))
+    {
+        RCLCPP_ERROR(get_node()->get_logger(), "Failed to initialize gravity model: %s", model_error.c_str());
+        return CallbackReturn::ERROR;
+    }
+
 
     //
     auto read_six = [this](
@@ -94,22 +127,6 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
 
     gravity_gains.kp.fill(0.0);
 
-    gravity_config_.base_link =
-        get_node()->get_parameter("gravity_base_link").as_string();
-    gravity_config_.tip_link =
-        get_node()->get_parameter("gravity_tip_link").as_string();
-
-    const auto robot_description_topic =
-        get_node()->get_parameter(
-            "robot_description_topic").as_string();
-
-    if (robot_description_topic.empty()) {
-        RCLCPP_ERROR(
-            get_node()->get_logger(),
-            "Parameter robot_description_topic must not be empty.");
-        return CallbackReturn::ERROR;
-    }
-
     if (!read_six("gravity_gains", gravity_config_.gravity_gains)) {
         return CallbackReturn::ERROR;
     }
@@ -118,19 +135,6 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
     tracking_mode_.configure(tracking_gains);
     gravity_mode_.configure(gravity_gains);
 
-    //
-    rclcpp::QoS robot_description_qos(rclcpp::KeepLast(1));
-    robot_description_qos.reliable();
-    robot_description_qos.transient_local();
-
-    robot_description_sub_ =
-        get_node()->create_subscription<std_msgs::msg::String>(
-            robot_description_topic,
-            robot_description_qos,
-            [this](std_msgs::msg::String::SharedPtr message)
-            {
-                robot_description_callback(message);
-            });
 
     set_mode_service_ = get_node()->create_service<engibot_arm_controller_interface::srv::SetArmMode>(
     "~/set_mode",
@@ -469,21 +473,6 @@ bool ArmMitController::write_command_frame(const ArmMitCommandFrame & frame)
  *  ros2 callback
  */
 
-void ArmMitController::robot_description_callback(
-    const std_msgs::msg::String::SharedPtr message)
-{
-    if (!update_robot_description(message->data)) {
-        RCLCPP_ERROR(
-            get_node()->get_logger(),
-            "Failed to build the gravity model from robot_description.");
-        return;
-    }
-
-    RCLCPP_INFO(
-        get_node()->get_logger(),
-        "Gravity model is ready from /robot_description.");
-}
-
 void ArmMitController::set_arm_mode_callback(
   const std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Request> request,
   std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Response> response)
@@ -493,33 +482,12 @@ void ArmMitController::set_arm_mode_callback(
             requested_mode_.store(ArmControlMode::DisableMode);
             break;
         case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_GRAVITY:
-            if (!kdl_is_ready()) {
-                response->accepted = false;
-                response->message =
-                    "Gravity model is not ready; waiting for /robot_description.";
-                return;
-            }
-
             requested_mode_.store(ArmControlMode::GravityMode);
             break;
         case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_TRAJECTORY:
-            if (!kdl_is_ready()) {
-                response->accepted = false;
-                response->message =
-                    "Gravity model is not ready; waiting for /robot_description.";
-                return;
-            }
-
             requested_mode_.store(ArmControlMode::TrackingMode);
             break;
         case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_LOCK:
-            if (!kdl_is_ready()) {
-                response->accepted = false;
-                response->message =
-                    "Gravity model is not ready; waiting for /robot_description.";
-                return;
-            }
-
             requested_mode_.store(ArmControlMode::LockingMode);
             break;
         default:
@@ -536,55 +504,32 @@ void ArmMitController::set_arm_mode_callback(
  *  load urdf cumpute kdl
  * 
  */
-bool ArmMitController::update_robot_description(const std::string & urdf_string)
-{
-    auto solver = std::make_shared<KdlSolver>();
-
-    if (!solver->init(
-            urdf_string,
-            gravity_config_.base_link,
-            gravity_config_.tip_link)) {
-        return false;
-    }
-
-    if (solver->get_num_joints() != ArmDof) {
-        return false;
-    }
-
-    kdl_solver_buffer_.writeFromNonRT(solver);
-    return true;
-}
-
-bool ArmMitController::kdl_is_ready()
-{
-    const auto * solver = kdl_solver_buffer_.readFromNonRT();
-    return solver != nullptr && static_cast<bool>(*solver);
-}
 
 bool ArmMitController::compute_gravity_compensation()
 {
     gravity_compensation_ = ArmGravityCompensation{};
 
-    auto* solver = kdl_solver_buffer_.readFromRT();
-    if (solver == nullptr || !*solver) {
-        return false;
-    }
-
-    if (!(*solver)->compute_gravity_torque(
-            state_.position, gravity_output_.gravity_raw_tau)) {
-        return false;
-    }
+    ArmDynamicsModel::JointVector q;
+    ArmDynamicsModel::JointVector gravity;
 
     for (std::size_t i = 0; i < ArmDof; ++i) {
+        q[static_cast<Eigen::Index>(i)] = state_.position[i];
+    }
+
+    if (!gravity_model_.compute_gravity(q, gravity)) {
+        return false;
+    }
+
+
+    for (std::size_t i = 0; i < ArmDof; ++i) {
+        const auto index = static_cast<Eigen::Index>(i);
         const double torque =
-            gravity_config_.gravity_gains[i] *
-            gravity_output_.gravity_raw_tau[i];
+            gravity_config_.gravity_gains[i] * gravity[index];
 
         if (!std::isfinite(torque)) {
             return false;
         }
 
-        gravity_output_.gravity_scaled_tau[i] = torque;
         gravity_compensation_.gravity_torque[i] = torque;
     }
 
