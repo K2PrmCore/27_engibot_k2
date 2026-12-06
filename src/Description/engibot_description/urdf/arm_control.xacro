@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find engibot_description)/urdf/damiao_macro.xacro"/>
+
+  <xacro:macro name="arm_ros2_control" params="name prefix:='' use_fake_hardware:=false">
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <xacro:if value="${use_fake_hardware}">
+          <plugin>mock_components/GenericSystem</plugin>
+        </xacro:if>
+        <xacro:unless value="${use_fake_hardware}">
+          <plugin>engibot_hardware/EngibotHardwareSystem</plugin>
+          <param name="can_port">can1</param>
+          <param name="enable_topic">/engibot/enable</param>
+        </xacro:unless>
+      </hardware>
+
+      <!-- (DM6248P) -->
+      <xacro:motor_joint
+        name="${prefix}joint_1"
+        motor_type="DM6248P"
+        slave_id="0x01"
+        master_id="0x11"
+        direction="-1"
+      />
+
+      <!-- (DM10010) -->
+      <xacro:motor_joint
+        name="${prefix}joint_2"
+        motor_type="DM10010"
+        slave_id="0x02"
+        master_id="0x12"
+        direction="-1"
+      />
+
+      <!-- (DM8009) -->
+      <xacro:motor_joint
+        name="${prefix}joint_3"
+        motor_type="DM8009"
+        slave_id="0x03"
+        master_id="0x13"
+        direction="-1"
+      />
+
+      <!-- (DM4310) -->
+      <xacro:motor_joint
+        name="${prefix}joint_4"
+        motor_type="DM4310"
+        slave_id="0x04"
+        master_id="0x14"
+        direction="-1"
+      />
+
+      <!-- (DM4310) -->
+      <xacro:motor_joint
+        name="${prefix}joint_5"
+        motor_type="DM4310"
+        slave_id="0x05"
+        master_id="0x15"
+        direction="-1"
+      />
+
+      <!-- (DMG6220) -->
+      <xacro:motor_joint
+        name="${prefix}joint_6"
+        motor_type="DMG6220"
+        slave_id="0x06"
+        master_id="0x16"
+        direction="-1"
+      />
+
+      <!-- (DMG6220) -->
+      <xacro:motor_joint
+        name="${prefix}effector_joint"
+        motor_type="DMG6220"
+        slave_id="0x07"
+        master_id="0x17"
+        direction="-1"
+      />
+
+    </ros2_control>
+  </xacro:macro>
+</robot>

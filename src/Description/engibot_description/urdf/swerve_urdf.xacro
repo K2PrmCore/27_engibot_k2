@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!-- Standalone real-hardware swerve chassis robot description. -->
+<robot name="swerve_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <link name="dummy_link"/>
+
+  <xacro:include filename="$(find engibot_description)/urdf/swerve.xacro"/>
+  <xacro:include filename="$(find engibot_description)/urdf/swerve_control.xacro"/>
+
+  <xacro:swerve_chassis parent_link="dummy_link"/>
+  <xacro:swerve_ros2_control name="Swerve" prefix=""/>
+</robot>

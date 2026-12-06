@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_arm">
+
+  <link name="dummy_link"/>
+
+  <xacro:include filename="$(find engibot_description)/urdf/arm.xacro" />
+  <xacro:include filename="$(find engibot_description)/urdf/arm_control.xacro" />
+  
+  <xacro:arm prefix="arm_" parent_link="dummy_link"/>
+  <xacro:arm_ros2_control name="Arm" prefix="arm_" />
+
+</robot>

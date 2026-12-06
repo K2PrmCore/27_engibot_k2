@@ -1,0 +1,66 @@
+# MIT protocol encoding ranges migrated from the legacy DMMotor limit table.
+# These are device-protocol ranges, not the robot's mechanical joint limits.
+DM6248P:
+  p_limit: 3.14159
+  v_limit: 20.0
+  t_limit: 120.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DM10010:
+  p_limit: 3.14159
+  v_limit: 20.0
+  t_limit: 200.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DM8009P:
+  p_limit: 12.5
+  v_limit: 45.0
+  t_limit: 54.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DM4310:
+  p_limit: 3.14159
+  v_limit: 30.0
+  t_limit: 10.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DMG6220:
+  p_limit: 3.14159
+  v_limit: 45.0
+  t_limit: 10.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DM3507:
+  p_limit: 12.566
+  v_limit: 50.0
+  t_limit: 5.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DMH3510:
+  p_limit: 12.5
+  v_limit: 280.0
+  t_limit: 1.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DM8009:
+  p_limit: 3.14159
+  v_limit: 45.0
+  t_limit: 54.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+DMS3519:
+  p_limit: 12.5
+  v_limit: 200.0
+  t_limit: 10.0
+  max_kp: 500.0
+  max_kd: 5.0
+
+

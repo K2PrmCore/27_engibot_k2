@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find engibot_description)/urdf/damiao_macro.xacro"/>
+
+  <!-- Gimbal hardware only: gimbal_yaw_joint is on can1. -->
+  <xacro:macro name="gimbal_ros2_control" params="name prefix:='' use_fake_hardware:=false">
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <xacro:if value="${use_fake_hardware}">
+          <plugin>mock_components/GenericSystem</plugin>
+        </xacro:if>
+        <xacro:unless value="${use_fake_hardware}">
+          <plugin>engibot_hardware/EngibotHardwareSystem</plugin>
+          <param name="can_port">can1</param>
+          <param name="enable_topic">/engibot/enable</param>
+        </xacro:unless>
+      </hardware>
+
+      <xacro:motor_joint
+        name="${prefix}gimbal_yaw_joint"
+        motor_type="DM8009"
+        slave_id="0x09"
+        master_id="0x19"
+        gear_ratio="1.0"
+        direction="1"
+      />
+    </ros2_control>
+  </xacro:macro>
+</robot>

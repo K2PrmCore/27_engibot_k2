@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
+
+  <xacro:arg name="use_fake_hardware" default="false" />
+
+  <link name="dummy_link"/>
+
+  <!-- Geometry modules -->
+  <xacro:include filename="$(find engibot_description)/urdf/arm.xacro" />
+  <xacro:include filename="$(find engibot_description)/urdf/gimbal.xacro" />
+  <xacro:include filename="$(find engibot_description)/urdf/swerve.xacro" />
+
+  <!-- Hardware control modules -->
+  <xacro:include filename="$(find engibot_description)/urdf/arm_control.xacro" />
+  <xacro:include filename="$(find engibot_description)/urdf/gimbal_control.xacro" />
+  <xacro:include filename="$(find engibot_description)/urdf/swerve_control.xacro" />
+
+  <!-- Assemble mechanisms -->
+  <xacro:arm parent_link="dummy_link" mount_joint="false" />
+  <xacro:swerve_chassis parent_link="dummy_link" />
+  <xacro:gimbal parent_link="dummy_link" child_link="base_link"
+    create_yaw_link="false" mount_xyz="0 0 0" />
+
+  <!-- ros2_control system declarations -->
+  <xacro:arm_ros2_control
+    name="Arm" prefix="" use_fake_hardware="$(arg use_fake_hardware)" />
+  <xacro:gimbal_ros2_control
+    name="Gimbal" prefix="" use_fake_hardware="$(arg use_fake_hardware)" />
+  <xacro:swerve_ros2_control
+    name="Swerve" prefix="" use_fake_hardware="$(arg use_fake_hardware)" />
+
+</robot>
