@@ -15,12 +15,12 @@ public:
 
     CanProcessResult read(const struct can_frame& frame) override;
     hardware_interface::return_type write(std::unordered_map<uint32_t, struct can_frame>& frames) override;
+
     std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
     std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+
     CallbackReturn get_target_receive_headers(std::vector<uint16_t>& headers) override;
-
     DeviceState get_device_state() const override;
-
     std::vector<can_frame> get_disable_frames() override;
 
     virtual CallbackReturn on_init( const hardware_interface::ComponentInfo& info) override;
@@ -46,7 +46,6 @@ private:
     size_t expected_state_interface_count_() const {
         return 6;
     }
-
     size_t expected_command_interface_count_() const {
         return 6;
     }
@@ -171,7 +170,6 @@ private:
 private:
 
 };
-
 
 } // namespace engibot_hardware
 
