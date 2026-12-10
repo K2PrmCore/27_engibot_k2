@@ -1,0 +1,35 @@
+engibot_robot_reference:
+  ros__parameters:
+    # Template. Real launch rejects unfilled common feedback/timing fields.
+    mock: false
+    publish_tf: false
+    command_timeout_s: 0.2
+    feedback_timeout_s: 0.0    # Required measured feedback-age bound, including scheduler jitter.
+    max_period_s: 0.0          # Required maximum admitted controller period.
+    publish_hz: 50.0
+    # drive FL/RL/RR/FR, steer FL/RL/RR/FR, yaw, arm 1–6, effector.
+    # Zero scale/speed disables the corresponding branch, no matter what enabled says.
+    joint_scale: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    joint_zero: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    joint_calibrated: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    joint_speed: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    chassis:
+      enabled: false
+      # Supply wheel_kd, steer_kd, steer_position_gain, linear_limit, linear_acceleration,
+      # yaw_limit, yaw_acceleration, spin_yaw_rate, spin_exit_angle, spin_exit_timeout,
+      # follow_kp, follow_rate_damping, follow_feedforward, follow_deadband,
+      # manual_heading_kp and manual_rate_damping.
+    gimbal:
+      enabled: false
+      # Supply position_gain, velocity_gain, acceleration, lower and upper
+      # (or explicitly confirm continuous travel). Supply imu_topic, imu_frame,
+      # imu_sign, imu_offset and imu_timeout_s for the actual gimbal-mounted IMU.
+    arm:
+      enabled: false
+      level_base: false
+      # Confirm mounting/gravity/collision envelope and supply lower, upper,
+      # kp, kd, gravity_scale, max_effort, dls_damping and tracking_error.
+    effector:
+      enabled: false
+      # Supply open, closed, lower, upper, kp and kd, plus a deliberate SB
+      # mapping in operator.yaml. Confirm actuator load and travel first.

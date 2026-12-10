@@ -1,0 +1,7 @@
+<library path="engibot_gazebo_reference_system">
+  <class name="engibot_gazebo_reference/MitSimSystem"
+         type="engibot_gazebo_reference::MitSimSystem"
+         base_class_type="gz_ros2_control::GazeboSimSystemInterface">
+    <description>Enable-gated MIT joint torque and physical Fortress feedback.</description>
+  </class>
+</library>

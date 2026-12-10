@@ -1,0 +1,7 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 200
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    engibot_robot_reference:
+      type: engibot_robot_control_reference/RobotController

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>engibot_arm_model_reference</name>
+  <version>0.1.0</version>
+  <description>Fixed-base six-axis K2 geometry and gravity.</description>
+  <maintainer email="k2kk16@outlook.com">sunrise</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <depend>pinocchio</depend>
+  <depend>yaml-cpp</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,10 @@
+et08_operator:
+  ros__parameters:
+    timeout_ms: 200
+    deadband: 0.06
+    # order: chassis vx/vy, gimbal yaw, arm vx/vy/vz/yaw
+    # Operator scales from the actual ref launch's robot_input.yaml.
+    stick_limits: [3.0, 3.0, 2.0, 0.2, 0.2, 0.2, 0.5]
+    stick_signs: [-1.0, -1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    effector_open_sb: 0
+    effector_close_sb: 0

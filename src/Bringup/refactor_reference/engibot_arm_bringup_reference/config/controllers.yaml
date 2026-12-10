@@ -1,0 +1,12 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 200  # Hz for the read/update/write loop
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_mit_controller:
+      type: arm_mit_controller/ArmMitController
+
+    arm_motion_controller:
+      type: arm_motion_controller/ArmMotionController

@@ -1,32 +1,43 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
 
-  <xacro:arg name="use_fake_hardware" default="false" />
+    <xacro:arg name="use_fake_hardware" default="false" />
 
-  <link name="dummy_link"/>
+    <link name="dummy_link"/>
 
-  <!-- Geometry modules -->
-  <xacro:include filename="$(find engibot_description)/urdf/arm.xacro" />
-  <xacro:include filename="$(find engibot_description)/urdf/gimbal.xacro" />
-  <xacro:include filename="$(find engibot_description)/urdf/swerve.xacro" />
+    <!-- Geometry -->
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/arm.xacro" />
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/gimbal.xacro" />
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/swerve.xacro" />
 
-  <!-- Hardware control modules -->
-  <xacro:include filename="$(find engibot_description)/urdf/arm_control.xacro" />
-  <xacro:include filename="$(find engibot_description)/urdf/gimbal_control.xacro" />
-  <xacro:include filename="$(find engibot_description)/urdf/swerve_control.xacro" />
-
-  <!-- Assemble mechanisms -->
-  <xacro:arm parent_link="dummy_link" mount_joint="false" />
-  <xacro:swerve_chassis parent_link="dummy_link" />
-  <xacro:gimbal parent_link="dummy_link" child_link="base_link"
+    <!-- Assemble mechanisms -->
+    <xacro:arm parent_link="dummy_link" mount_joint="false" />
+    <xacro:swerve_chassis parent_link="dummy_link" />
+    <xacro:gimbal parent_link="dummy_link" child_link="base_link"
     create_yaw_link="false" mount_xyz="0 0 0" />
 
-  <!-- ros2_control system declarations -->
-  <xacro:arm_ros2_control
-    name="Arm" prefix="" use_fake_hardware="$(arg use_fake_hardware)" />
-  <xacro:gimbal_ros2_control
-    name="Gimbal" prefix="" use_fake_hardware="$(arg use_fake_hardware)" />
-  <xacro:swerve_ros2_control
-    name="Swerve" prefix="" use_fake_hardware="$(arg use_fake_hardware)" />
+    <!-- choose backend hardware/ gazebo/ mujoco/ ...... -->
+    <xacro:arg name="backend" default="hardware"/>
+    <xacro:property name="backend" value="$(arg backend)"/>
+
+    <xacro:include filename="control/hardware_control.xacro"/>
+    <xacro:include filename="control/gazebo_control.xacro"/>
+    <xacro:include filename="control/mujoco_control.xacro"/>
+
+    <xacro:if value="${backend == 'hardware'}">
+        <xacro:hardware_ros2_control name="Swerve" can_port="can0"/>
+        <xacro:hardware_ros2_control name="Gimbal" can_port="can0"/>
+        <xacro:hardware_ros2_control name="Arm" can_port="can1"/>
+    </xacro:if>
+
+    <xacro:if value="${backend == 'gazebo'}">
+        <xacro:gazebo_ros2_control/>
+    </xacro:if>
+
+    <xacro:if value="${backend == 'mujoco'}">
+        <xacro:mujoco_ros2_control/>
+    </xacro:if>
+
+
 
 </robot>

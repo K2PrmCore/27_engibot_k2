@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<!-- Fixed-base six-axis dynamics model. Keep joint origins, axes, limits and CAD
+     inertials in sync with engibot_description/urdf/arm.xacro. The transport
+     joints and the uncalibrated effector stay in the robot description. -->
+<robot name="engibot_arm_dynamics">
+  <link name="engibot_arm_dummy_link" />
+  <joint name="fixed_joint" type="fixed">
+    <parent link="engibot_arm_dummy_link" />
+    <child link="engibot_arm_base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="engibot_arm_base_link">
+    <inertial>
+      <origin xyz="-0.030195 0.003136 0.058359" rpy="0 0 0" />
+      <mass value="20.850184" />
+      <inertia ixx="0.708113" ixy="0.001649" ixz="0.121673" iyy="0.809693" iyz="-0.010569" izz="1.019596" />
+    </inertial>
+  </link>
+  <link name="engibot_arm_link_1">
+    <inertial>
+      <origin xyz="0.000141 0.008561 0.078268" rpy="0 0 0" />
+      <mass value="2.460942" />
+      <inertia ixx="0.019214" ixy="-0.000023" ixz="-0.000033" iyy="0.019067" iyz="-0.001627" izz="0.003255" />
+    </inertial>
+  </link>
+  <joint name="engibot_arm_joint_1" type="revolute">
+    <origin xyz="0.23 0 0.12195" rpy="0 0 0" />
+    <parent link="engibot_arm_base_link" />
+    <child link="engibot_arm_link_1" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-3.1416" upper="3.1416" effort="97" velocity="6.29" />
+  </joint>
+  <link name="engibot_arm_link_2">
+    <inertial>
+      <origin xyz="0.000175 -0.181983 0.064676" rpy="0 0 0" />
+      <mass value="0.599913" />
+      <inertia ixx="0.036555" ixy="-0.000014" ixz="-0.000007" iyy="0.002879" iyz="0.007123" izz="0.034240" />
+    </inertial>
+  </link>
+  <joint name="engibot_arm_joint_2" type="revolute">
+    <origin xyz="8.0243E-05 0 0.09" rpy="-1.5708 0 0" />
+    <parent link="engibot_arm_link_1" />
+    <child link="engibot_arm_link_2" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.41" upper="1.27" effort="150" velocity="7.86" />
+  </joint>
+  <link name="engibot_arm_link_3">
+    <inertial>
+      <origin xyz="-0.032542 0.015878 0.006086" rpy="0 0 0" />
+      <mass value="2.960380" />
+      <inertia ixx="0.014976" ixy="0.004123" ixz="0.000537" iyy="0.018608" iyz="0.003399" izz="0.022914" />
+    </inertial>
+  </link>
+  <joint name="engibot_arm_joint_3" type="revolute">
+    <origin xyz="-0.015043 -0.34968 0" rpy="3.1416 0 1.5708" />
+    <parent link="engibot_arm_link_2" />
+    <child link="engibot_arm_link_3" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.9" upper="0.19" effort="40" velocity="17.6" />
+  </joint>
+  <link name="engibot_arm_link_4">
+    <inertial>
+      <origin xyz="0.000069 0.008817 -0.212926" rpy="0 0 0" />
+      <mass value="0.506488" />
+      <inertia ixx="0.024644" ixy="-0.000001" ixz="0.000013" iyy="0.024222" iyz="0.000969" izz="0.000902" />
+    </inertial>
+  </link>
+  <joint name="engibot_arm_joint_4" type="revolute">
+    <origin xyz="0 0.055043 -0.0003" rpy="1.5708 0 1.5708" />
+    <parent link="engibot_arm_link_3" />
+    <child link="engibot_arm_link_4" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.2" upper="3.2" effort="7" velocity="20.95" />
+  </joint>
+  <link name="engibot_arm_link_5">
+    <inertial>
+      <origin xyz="-0.000111 -0.021839 0.001582" rpy="0 0 0" />
+      <mass value="0.729148" />
+      <inertia ixx="0.001073" ixy="-0.000004" ixz="-0.000001" iyy="0.000713" iyz="-0.000005" izz="0.000769" />
+    </inertial>
+  </link>
+  <joint name="engibot_arm_joint_5" type="revolute">
+    <origin xyz="0 0.0003 -0.33332" rpy="-1.5708 0 0" />
+    <parent link="engibot_arm_link_4" />
+    <child link="engibot_arm_link_5" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.1416" upper="3.1416" effort="7" velocity="20.95" />
+  </joint>
+  <link name="engibot_arm_link_6">
+    <inertial>
+      <origin xyz="-0.000018 -0.000256 0.045553" rpy="0 0 0" />
+      <mass value="0.385694" />
+      <inertia ixx="0.002249" ixy="-0.000041" ixz="0.000003" iyy="0.001380" iyz="0.000004" izz="0.000949" />
+    </inertial>
+  </link>
+  <joint name="engibot_arm_joint_6" type="revolute">
+    <origin xyz="0 0 -0.0003" rpy="-1.5708 0 0" />
+    <parent link="engibot_arm_link_5" />
+    <child link="engibot_arm_link_6" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.2" upper="3.2" effort="2.7" velocity="31.4" />
+  </joint>
+</robot>

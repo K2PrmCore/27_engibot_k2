@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="$(find engibot_description)/urdf/control/joint_interfaces.xacro"/>
+
+    <xacro:macro name="hardware_ros2_control" params="name can_port prefix:=''">
+        <ros2_control name="${name}" type="system">
+            <hardware>
+                <plugin>engibot_hardware/EngibotHardwareSystem</plugin>
+                <param name="can_port">${can_port}</param>
+                <param name="enable_topic">/engibot/enable</param>
+            </hardware>
+
+            <xacro:if value="${name == 'Swerve'}">
+                <xacro:Swerve_joints/>
+            </xacro:if>
+
+            <xacro:if value="${name == 'Gimbal'}">
+                <xacro:Gimbal_joints/>
+            </xacro:if>
+
+            <xacro:if value="${name == 'Arm'}">
+                <xacro:Arm_joints/>
+            </xacro:if>
+
+        </ros2_control>
+    </xacro:macro>
+</robot>

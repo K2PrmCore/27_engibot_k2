@@ -1,0 +1,240 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    xacro:<xacro:macro name="dm_mit_motor_params" params="motor_type">
+    <xacro:property name="dm_motor_params" value="${xacro.load_yaml('$(find engibot_description)/urdf/config/dm_motor_params.yaml')}"/>
+    <xacro:property name="motor_params" value="${dm_motor_params[motor_type]}"/>
+        <param name="motor_type">${motor_type}</param>
+        <param name="p_limit">${motor_params['p_limit']}</param>
+        <param name="v_limit">${motor_params['v_limit']}</param>
+        <param name="t_limit">${motor_params['t_limit']}</param>
+        <param name="max_kp">${motor_params['max_kp']}</param>
+        <param name="max_kd">${motor_params['max_kd']}</param>
+    </xacro:macro>
+
+    <xacro:macro name="motor_joint"
+    params="name
+            motor_type
+            slave_id
+            master_id
+            can_fd:=true
+            gear_ratio:=1.0
+            direction:=1
+            zero_offset_rad:=0.0
+            kp_default:=0.0
+            kd_default:=0.0
+            command_rate_hz:=1000.0
+            feedback_timeout_ms:=100.0
+            position_continuous:=true">
+
+        <joint name="${name}">
+            <command_interface name="position">
+                <param name="initial_value">0.0</param>
+            </command_interface>
+            <command_interface name="velocity">
+                <param name="initial_value">0.0</param>
+            </command_interface>
+            <command_interface name="effort">
+                <param name="initial_value">0.0</param>
+            </command_interface>
+            <command_interface name="kp">
+                <param name="initial_value">${kp_default}</param>
+            </command_interface>
+            <command_interface name="kd">
+                <param name="initial_value">${kd_default}</param>
+            </command_interface>
+            <command_interface name="enable">
+                <param name="initial_value">0.0</param>
+            </command_interface>
+
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+            <state_interface name="effort"/>
+            <state_interface name="feedback_age"/>
+            <state_interface name="error_label"/>
+
+            <xacro:dm_mit_motor_params motor_type="${motor_type}"/>
+            <param name="slave_id">${slave_id}</param>
+            <param name="master_id">${master_id}</param>
+            <param name="can_fd">${can_fd}</param>
+            <param name="gear_ratio">${gear_ratio}</param>
+            <param name="direction">${direction}</param>
+            <param name="zero_offset_rad">${zero_offset_rad}</param>
+            <param name="command_rate_hz">${command_rate_hz}</param>
+            <param name="feedback_timeout_ms">${feedback_timeout_ms}</param>
+            <param name="position_continuous">${position_continuous}</param>
+        </joint>
+    </xacro:macro>
+
+
+    <xacro:macro name="Swerve_joints" params="prefix:=''">
+        <xacro:motor_joint
+            name="${prefix}front_left_wheel2steer_joint"
+            motor_type="DMS3519"
+            slave_id="0x01"
+            master_id="0x11"
+            gear_ratio="0.821"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}rear_left_wheel2steer_joint"
+            motor_type="DMS3519"
+            slave_id="0x02"
+            master_id="0x12"
+            gear_ratio="0.821"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}rear_right_wheel2steer_joint"
+            motor_type="DMS3519"
+            slave_id="0x03"
+            master_id="0x13"
+            gear_ratio="0.821"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}front_right_wheel2steer_joint"
+            motor_type="DMS3519"
+            slave_id="0x04"
+            master_id="0x14"
+            gear_ratio="0.821"
+            direction="1"
+        />
+
+
+        <xacro:motor_joint
+            name="${prefix}front_left_steer2dummy_joint"
+            motor_type="DM3507"
+            slave_id="0x05"
+            master_id="0x15"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}rear_left_steer2dummy_joint"
+            motor_type="DM3507"
+            slave_id="0x06"
+            master_id="0x16"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}rear_right_steer2dummy_joint"
+            motor_type="DM3507"
+            slave_id="0x07"
+            master_id="0x17"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}front_right_steer2dummy_joint"
+            motor_type="DM3507"
+            slave_id="0x08"
+            master_id="0x18"
+            direction="1"
+        />
+    </xacro:macro>
+
+
+    <xacro:macro name="Gimbal_joints" params="prefix:=''">
+        <xacro:motor_joint
+            name="${prefix}gimbal_yaw_joint"
+            motor_type="DM8009"
+            slave_id="0x09"
+            master_id="0x19"
+            gear_ratio="1.0"
+            direction="1"
+        />
+    </xacro:macro>
+
+
+    <xacro:macro name="Arm_joints" params="prefix:=''">
+        <!-- (DM6248P) -->
+        <xacro:motor_joint
+            name="${prefix}joint_1"
+            motor_type="DM6248P"
+            slave_id="0x01"
+            master_id="0x11"
+            direction="-1"
+        />
+
+        <!-- (DM10010) -->
+        <xacro:motor_joint
+            name="${prefix}joint_2"
+            motor_type="DM10010"
+            slave_id="0x02"
+            master_id="0x12"
+            direction="-1"
+        />
+
+        <!-- (DM8009) -->
+        <xacro:motor_joint
+            name="${prefix}joint_3"
+            motor_type="DM8009"
+            slave_id="0x03"
+            master_id="0x13"
+            direction="-1"
+        />
+
+        <!-- (DM4310) -->
+        <xacro:motor_joint
+            name="${prefix}joint_4"
+            motor_type="DM4310"
+            slave_id="0x04"
+            master_id="0x14"
+            direction="-1"
+        />
+
+        <!-- (DM4310) -->
+        <xacro:motor_joint
+            name="${prefix}joint_5"
+            motor_type="DM4310"
+            slave_id="0x05"
+            master_id="0x15"
+            direction="-1"
+        />
+
+        <!-- (DMG6220) -->
+        <xacro:motor_joint
+            name="${prefix}joint_6"
+            motor_type="DMG6220"
+            slave_id="0x06"
+            master_id="0x16"
+            direction="-1"
+        />
+
+        <!-- (DMG6220) -->
+        <xacro:motor_joint
+            name="${prefix}effector_joint"
+            motor_type="DMG6220"
+            slave_id="0x07"
+            master_id="0x17"
+            direction="-1"
+        />
+    </xacro:macro>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</robot>
