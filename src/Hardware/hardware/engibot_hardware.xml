@@ -1,8 +1,8 @@
 <library path="engibot_hardware_system_hardware">
   <class
     name="engibot_hardware/EngibotHardwareSystem"
-    type="engibot_hardware::EngibotCanDeviceHardwareInterface"
+    type="engibot_hardware::HardwareInterface"
     base_class_type="hardware_interface::SystemInterface">
-    <description>硬件接口。</description>
+    <description> Hardware_interface </description>
   </class>
 </library>
