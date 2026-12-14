@@ -1,6 +1,6 @@
 parameter_frame: urdf_link
 links:
-  engibot_arm_link_1:
+  link_1:
     mass: 2.460942
     first_moment:
     - 0.00034699282199999993
@@ -16,7 +16,7 @@ links:
     - - -6.015843419229599e-05
       - -0.003275959965391815
       - 0.0034354131395070847
-  engibot_arm_link_2:
+  link_2:
     mass: 0.599913
     first_moment:
     - 0.000104984775
@@ -32,7 +32,7 @@ links:
     - - -1.37899953079e-05
       - 0.014183935520671804
       - 0.054107824496066485
-  engibot_arm_link_3:
+  link_3:
     mass: 2.96038
     first_moment:
     - -0.09633668596
@@ -48,7 +48,7 @@ links:
     - - 0.00112330507075256
       - 0.0031129280955869603
       - 0.02679533245328624
-  engibot_arm_link_4:
+  link_4:
     mass: 0.506488
     first_moment:
     - 3.4947672e-05
@@ -64,7 +64,7 @@ links:
     - - 2.0441268008271998e-05
       - 0.0019198646381004963
       - 0.0009413765296939988
-  engibot_arm_link_5:
+  link_5:
     mass: 0.729148
     first_moment:
     - -8.093542800000001e-05
@@ -80,7 +80,7 @@ links:
     - - -8.719601529039999e-07
       - 2.0191551538104006e-05
       - 0.001116770231645816
-  engibot_arm_link_6:
+  link_6:
     mass: 0.385694
     first_moment:
     - -6.942492e-06
@@ -97,32 +97,32 @@ links:
       - 8.497796808192e-06
       - 0.00094902540180684
 joints:
-  engibot_arm_joint_1:
+  joint_1:
     armature: 0.0
     fv: 0.0
     fc: 0.0
     fo: 0.0
-  engibot_arm_joint_2:
+  joint_2:
     armature: 0.0
     fv: 0.0
     fc: 0.0
     fo: 0.0
-  engibot_arm_joint_3:
+  joint_3:
     armature: 0.0
     fv: 0.0
     fc: 0.0
     fo: 0.0
-  engibot_arm_joint_4:
+  joint_4:
     armature: 0.0
     fv: 0.0
     fc: 0.0
     fo: 0.0
-  engibot_arm_joint_5:
+  joint_5:
     armature: 0.0
     fv: 0.0
     fc: 0.0
     fo: 0.0
-  engibot_arm_joint_6:
+  joint_6:
     armature: 0.0
     fv: 0.0
     fc: 0.0

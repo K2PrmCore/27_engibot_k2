@@ -9,11 +9,19 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>controller_interface</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>realtime_tools</depend>
+  <depend>sensor_msgs</depend>
+  <depend>urdf</depend>
+  <exec_depend>engibot_description</exec_depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>pluginlib</depend>
   <depend>engibot_arm_controller_interface</depend>
 
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>arm_mit_controller</test_depend>
+  <test_depend>hardware_interface</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 

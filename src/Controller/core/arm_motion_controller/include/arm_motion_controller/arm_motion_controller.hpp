@@ -1,105 +1,96 @@
-#ifndef ARM_MOTION_CONTROLLER_HPP__
-#define ARM_MOTION_CONTROLLER_HPP__
+#ifndef ARM_MOTION_CONTROLLER__ARM_MOTION_CONTROLLER_HPP_
+#define ARM_MOTION_CONTROLLER__ARM_MOTION_CONTROLLER_HPP_
 
-#include "controller_interface/controller_interface.hpp"
-#include "rclcpp_lifecycle/state.hpp"
-
-#include "arm_motion_controller/strategies/hold_strategy.hpp"
-#include "arm_motion_controller/strategies/follow_strategy.hpp"
-#include "arm_motion_controller/strategies/trajectory_strategy.hpp"
-#include "arm_motion_controller/strategies/motion_types.hpp"
-
-#include "engibot_arm_controller_interface/srv/set_motion_strategy.hpp"
-
+#include <array>
+#include <chrono>
+#include <cstddef>
+#include <memory>
 #include <string>
 #include <vector>
-#include <atomic>
 
+#include <controller_interface/controller_interface.hpp>
+#include <rclcpp/rclcpp.hpp>
+#include <realtime_tools/realtime_buffer.hpp>
+#include <sensor_msgs/msg/joint_state.hpp>
 
-namespace engibot_arm_controller{
+#include "arm_motion_controller/strategies/follow_strategy.hpp"
+#include "engibot_arm_controller_interface/srv/set_motion_strategy.hpp"
 
-class ArmMotionController : public controller_interface::ControllerInterface
-{
+namespace engibot_arm_controller {
+
+using CallbackReturn = controller_interface::CallbackReturn;
+
+class ArmMotionController : public controller_interface::ControllerInterface {
 public:
-    ArmMotionController() = default;
+    CallbackReturn on_init() override;
+    CallbackReturn on_configure(const rclcpp_lifecycle::State &) override;
+    CallbackReturn on_activate(const rclcpp_lifecycle::State &) override;
+    CallbackReturn on_deactivate(const rclcpp_lifecycle::State &) override;
+    CallbackReturn on_error(const rclcpp_lifecycle::State &) override;
+    CallbackReturn on_shutdown(const rclcpp_lifecycle::State &) override;
 
     controller_interface::InterfaceConfiguration command_interface_configuration() const override;
-
     controller_interface::InterfaceConfiguration state_interface_configuration() const override;
-
     controller_interface::return_type update(
         const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
-    controller_interface::CallbackReturn on_init() override;
-
-    controller_interface::CallbackReturn on_configure(
-        const rclcpp_lifecycle::State & previous_state) override;
-
-    controller_interface::CallbackReturn on_activate(
-        const rclcpp_lifecycle::State & previous_state) override;
-
-    controller_interface::CallbackReturn on_deactivate(
-        const rclcpp_lifecycle::State & previous_state) override;
-
-    controller_interface::CallbackReturn on_error(
-        const rclcpp_lifecycle::State & previous_state) override;
-
-
-
 private:
-    // 六轴名称，例如 engibot_arm_joint_1。
-    std::vector<std::string> joint_names_;
+    using SetMotionStrategy = engibot_arm_controller_interface::srv::SetMotionStrategy;
+    using JointState = sensor_msgs::msg::JointState;
+    using SteadyClock = std::chrono::steady_clock;
+    using TimePoint = SteadyClock::time_point;
 
-    // 下游控制器实例名，不是插件类名。
-    std::string mit_controller_name_{"arm_mit_controller"};
+    struct JointInterfaces {
+        std::size_t position_command;
+        std::size_t velocity_command;
 
-    // command_interfaces_ 中的索引。
-    std::vector<int> pos_cmd_indices_;
-    std::vector<int> vel_cmd_indices_;
+        std::size_t position_state;
+        std::size_t velocity_state;
+        std::size_t feedback_age_state;
+        std::size_t error_label_state;
+    };
 
-    // state_interfaces_ 中的索引。
-    std::vector<int> pos_state_indices_;
-    std::vector<int> vel_state_indices_;
+    struct StrategyRequest {
+        MotionStrategyType strategy{MotionStrategyType::Idle};
+        TimePoint requested_at{};
+    };
 
-    int find_command_interface(
-        const std::string& joint,
-        const std::string& interface);
+    struct FollowSample {
+        MotionTarget target{};
+        TimePoint target_at{};
+    };
 
-    int find_state_interface(
-        const std::string& joint,
-        const std::string& interface);
-
-
-    //
-    HoldStrategy hold_strategy_;
-    FollowStrategy follow_strategy_;
-
-    MotionState state_{};
-    MotionTarget target_{};
-    MotionOutput output_frame_{};
-
-    //
-    MotionStrategy * current_active_strategy_self_{&hold_strategy_};
-    MotionStrategyType current_active_strategy_type_{MotionStrategyType::Hold};
-    std::atomic<MotionStrategyType> requested_strategy_{MotionStrategyType::Hold};
-
-    //
-    rclcpp::Service<engibot_arm_controller_interface::srv::SetMotionStrategy>::SharedPtr set_strategy_service_;
-
-private:
+    bool configure_follow();
+    bool bind_joint_interfaces();
     bool read_runtime_state();
     bool write_command_frame(const MotionOutput & frame);
-    MotionStrategy * strategy_for(MotionStrategyType strategy);
+    void stop_strategy();
 
-    //
+    void follow_target_callback(const JointState & message);
     void set_motion_strategy_callback(
-        const std::shared_ptr<engibot_arm_controller_interface::srv::SetMotionStrategy::Request> request,
-        std::shared_ptr<engibot_arm_controller_interface::srv::SetMotionStrategy::Response> response);
+        const std::shared_ptr<SetMotionStrategy::Request> request,
+        std::shared_ptr<SetMotionStrategy::Response> response);
 
+    std::vector<std::string> joint_names_;
+    std::string mit_controller_name_;
+    std::array<JointInterfaces, ArmDof> joints_{};
+    std::size_t reference_sequence_command_{};
+    double reference_sequence_{};
+    double feedback_timeout_s_{};
+    double follow_target_timeout_s_{};
+
+    realtime_tools::RealtimeBuffer<StrategyRequest> requested_strategy_;
+    realtime_tools::RealtimeBuffer<FollowSample> follow_sample_;
+    rclcpp::Service<SetMotionStrategy>::SharedPtr set_strategy_service_;
+    rclcpp::Subscription<JointState>::SharedPtr follow_target_subscription_;
+
+    FollowStrategy follow_strategy_;
+    MotionStrategy * current_active_strategy_{nullptr};
+    MotionState state_{};
+    TimePoint active_request_at_{};
+    TimePoint last_target_at_{};
 };
 
+}  // namespace engibot_arm_controller
 
-}
-
-
-#endif
+#endif  // ARM_MOTION_CONTROLLER__ARM_MOTION_CONTROLLER_HPP_

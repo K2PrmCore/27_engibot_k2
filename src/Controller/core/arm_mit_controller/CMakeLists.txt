@@ -15,8 +15,6 @@ find_package(pluginlib REQUIRED)
 find_package(engibot_arm_controller_interface REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(arm_dynamics REQUIRED)
-find_package(std_msgs REQUIRED)
-find_package(realtime_tools REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
@@ -42,8 +40,6 @@ ament_target_dependencies(${PROJECT_NAME}
   engibot_arm_controller_interface
   hardware_interface
   arm_dynamics
-  std_msgs
-  realtime_tools
   ament_index_cpp
 )
 

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="swerve_mpc_controller">
+    <class
+        name="swerve_mpc_controller/SwerveMpcController"
+        type="engibot_controller::SwerveMpcController"
+        base_class_type="controller_interface::ControllerInterface">
+        <description>Body velocity MPC with eight chained MIT effort references.</description>
+    </class>
+</library>

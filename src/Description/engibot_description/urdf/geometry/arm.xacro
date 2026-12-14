@@ -17,7 +17,8 @@
   <xacro:macro name="arm" 
                params="prefix=''
                        parent_link:=dummy_link 
-                       include_collision:=true 
+                       include_collision:=true
+                       include_effector:=true
                        mount_joint:=true 
                        mount_xyz:='0 0 0' 
                        mount_rpy:='0 0 0'">
@@ -260,14 +261,16 @@
       <axis xyz="0 0 1" />
       <limit lower="-3.2" upper="3.2" effort="2.7" velocity="31.4" />
     </joint>
-    <!-- Placeholder kinematic joint: travel limits and geometry require calibration. -->
-    <link name="${prefix}effector"/>
-    <joint name="${prefix}effector_joint" type="continuous">
-      <parent link="${prefix}link_6"/>
-      <child link="${prefix}effector"/>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <axis xyz="0 0 1"/>
-      <limit effort="5.0" velocity="50.0"/>
-    </joint>
+    <xacro:if value="${include_effector}">
+      <!-- Placeholder kinematic joint: travel limits and geometry require calibration. -->
+      <link name="${prefix}effector"/>
+      <joint name="${prefix}effector_joint" type="continuous">
+        <parent link="${prefix}link_6"/>
+        <child link="${prefix}effector"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit effort="5.0" velocity="50.0"/>
+      </joint>
+    </xacro:if>
   </xacro:macro>
 </robot>

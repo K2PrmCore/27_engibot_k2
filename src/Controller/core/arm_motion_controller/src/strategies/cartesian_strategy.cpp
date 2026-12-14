@@ -42,7 +42,7 @@ void CartesianStrategy::onEnter(
     }
 
     // 把当前实际关节位置作为起始关节参考
-    for (std::size_t i = 0; i < MotionDof; ++i) {
+    for (std::size_t i = 0; i < ArmDof; ++i) {
         if (!std::isfinite(state.position[i])) {
             return;
         }
@@ -64,7 +64,7 @@ bool CartesianStrategy::update(
 {
     //configure
     Eigen::Matrix<double, 6, 1> twist_input;
-    const auto & cartesian_target = target.cartesiantarget;
+    const auto & cartesian_target = target.cartesian;
     twist_input <<
         cartesian_target.linear_velocity[0],
         cartesian_target.linear_velocity[1],
@@ -95,7 +95,7 @@ bool CartesianStrategy::update(
 
     //compute pose_err = target_pose_ - cur_pose
     ArmDynamicsModel::JointVector q_cur;
-    for (std::size_t i = 0; i < MotionDof; ++i) {
+    for (std::size_t i = 0; i < ArmDof; ++i) {
         if (!std::isfinite(state.position[i])) {
             return false;
         }
@@ -153,7 +153,7 @@ bool CartesianStrategy::update(
         return false;
     }
 
-    for (std::size_t i = 0; i < MotionDof; ++i) {
+    for (std::size_t i = 0; i < ArmDof; ++i) {
         const auto index = static_cast<Eigen::Index>(i);
         const double max_velocity_hw = config_.joint_velocity_limit[i];
 
@@ -176,7 +176,7 @@ bool CartesianStrategy::update(
     q_ref_ += dq_ref * dt;
 
     //output
-    for (std::size_t i = 0; i < MotionDof; ++i) {
+    for (std::size_t i = 0; i < ArmDof; ++i) {
         const auto index = static_cast<Eigen::Index>(i);
 
         output.position[i] = q_ref_[index];

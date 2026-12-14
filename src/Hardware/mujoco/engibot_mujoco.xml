@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<library path="engibot_mujoco">
+    <class name="engibot_mujoco/MujocoSystem"
+        type="engibot_mujoco::MujocoSystem"
+        base_class_type="hardware_interface::SystemInterface">
+        <description>Single-world, joint-space MIT system for Engibot.</description>
+    </class>
+</library>

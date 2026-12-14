@@ -1,43 +1,50 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
-
-    <xacro:arg name="use_fake_hardware" default="false" />
-
-    <link name="dummy_link"/>
-
-    <!-- Geometry -->
-    <xacro:include filename="$(find engibot_description)/urdf/geometry/arm.xacro" />
-    <xacro:include filename="$(find engibot_description)/urdf/geometry/gimbal.xacro" />
-    <xacro:include filename="$(find engibot_description)/urdf/geometry/swerve.xacro" />
-
-    <!-- Assemble mechanisms -->
-    <xacro:arm parent_link="dummy_link" mount_joint="false" />
-    <xacro:swerve_chassis parent_link="dummy_link" />
-    <xacro:gimbal parent_link="dummy_link" child_link="base_link"
-    create_yaw_link="false" mount_xyz="0 0 0" />
-
-    <!-- choose backend hardware/ gazebo/ mujoco/ ...... -->
+    <xacro:arg name="use_fake_hardware" default="false"/>
     <xacro:arg name="backend" default="hardware"/>
     <xacro:property name="backend" value="$(arg backend)"/>
 
-    <xacro:include filename="control/hardware_control.xacro"/>
-    <xacro:include filename="control/gazebo_control.xacro"/>
-    <xacro:include filename="control/mujoco_control.xacro"/>
+    <xacro:include filename="geometry/arm.xacro"/>
+    <xacro:include filename="geometry/gimbal.xacro"/>
+    <xacro:include filename="geometry/swerve.xacro"/>
+
+    <link name="dummy_link">
+        <xacro:if value="${backend == 'mujoco'}">
+            <!-- Simulation chassis only, from 27_engibot_ref / robot_full_flow_gz.urdf.xacro.
+                 The rotating base_link has its own inertia in geometry/arm.xacro. -->
+            <inertial>
+                <origin xyz="0 0 0.10"/>
+                <mass value="32.0"/>
+                <inertia ixx="0.75" ixy="0" ixz="0" iyy="0.95" iyz="0" izz="1.35"/>
+            </inertial>
+        </xacro:if>
+    </link>
+    <xacro:arm parent_link="dummy_link" mount_joint="false"
+        include_effector="${backend != 'mujoco'}" include_collision="${backend != 'mujoco'}"/>
+    <xacro:swerve_chassis parent_link="dummy_link"/>
+    <xacro:gimbal parent_link="dummy_link" child_link="base_link"
+        create_yaw_link="false" mount_xyz="0 0 0"/>
 
     <xacro:if value="${backend == 'hardware'}">
+        <xacro:include filename="control/hardware_control.xacro"/>
         <xacro:hardware_ros2_control name="Swerve" can_port="can0"/>
         <xacro:hardware_ros2_control name="Gimbal" can_port="can0"/>
         <xacro:hardware_ros2_control name="Arm" can_port="can1"/>
     </xacro:if>
 
     <xacro:if value="${backend == 'gazebo'}">
+        <xacro:include filename="control/gazebo_control.xacro"/>
         <xacro:gazebo_ros2_control/>
     </xacro:if>
 
     <xacro:if value="${backend == 'mujoco'}">
-        <xacro:mujoco_ros2_control/>
+        <!-- Keep the empty tool frame at its v3 origin without a massless moving body. -->
+        <link name="effector"/>
+        <joint name="effector_joint" type="fixed">
+            <parent link="link_6"/>
+            <child link="effector"/>
+        </joint>
+        <xacro:include filename="control/mujoco_control.xacro"/>
+        <xacro:mujoco_ros2_control mobile="true"/>
     </xacro:if>
-
-
-
 </robot>

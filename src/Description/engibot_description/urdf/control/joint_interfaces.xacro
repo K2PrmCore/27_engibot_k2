@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    xacro:<xacro:macro name="dm_mit_motor_params" params="motor_type">
-    <xacro:property name="dm_motor_params" value="${xacro.load_yaml('$(find engibot_description)/urdf/config/dm_motor_params.yaml')}"/>
-    <xacro:property name="motor_params" value="${dm_motor_params[motor_type]}"/>
+    <xacro:macro name="dm_mit_motor_params" params="motor_type">
+        <xacro:property name="dm_motor_params" value="${xacro.load_yaml('$(find engibot_description)/urdf/config/dm_motor_params.yaml')}"/>
+        <xacro:property name="motor_params" value="${dm_motor_params[motor_type]}"/>
         <param name="motor_type">${motor_type}</param>
         <param name="p_limit">${motor_params['p_limit']}</param>
         <param name="v_limit">${motor_params['v_limit']}</param>
@@ -151,7 +151,7 @@
     </xacro:macro>
 
 
-    <xacro:macro name="Arm_joints" params="prefix:=''">
+    <xacro:macro name="Arm_joints" params="prefix:='' include_effector:=true">
         <!-- (DM6248P) -->
         <xacro:motor_joint
             name="${prefix}joint_1"
@@ -206,35 +206,15 @@
             direction="-1"
         />
 
-        <!-- (DMG6220) -->
-        <xacro:motor_joint
-            name="${prefix}effector_joint"
-            motor_type="DMG6220"
-            slave_id="0x07"
-            master_id="0x17"
-            direction="-1"
-        />
+        <xacro:if value="${include_effector}">
+            <!-- (DMG6220) -->
+            <xacro:motor_joint
+                name="${prefix}effector_joint"
+                motor_type="DMG6220"
+                slave_id="0x07"
+                master_id="0x17"
+                direction="-1"
+            />
+        </xacro:if>
     </xacro:macro>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 </robot>

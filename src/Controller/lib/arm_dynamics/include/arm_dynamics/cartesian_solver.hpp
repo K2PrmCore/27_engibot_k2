@@ -41,7 +41,7 @@ public:
     ArmDynamicsModel(const ArmDynamicsModel &) = delete;
     ArmDynamicsModel & operator=(const ArmDynamicsModel &) = delete;
 
-    // Parses the SW arm URDF, then overlays identified inertias in URDF link
+    // Parses the fixed-base arm URDF, then overlays identified inertias in URDF link
     // frames and identified actuator/friction parameters.
     bool initialize(
         const std::string & model_urdf_path,
@@ -82,7 +82,7 @@ public:
         const JacobianMatrix & J, const Eigen::Matrix<double, 6, 1> & V_cmd,
         const double lambda, JointVector & dq_out);
 
-    bool initialized() const 
+    bool initialized() const
         { return initialized_; }
     const pinocchio::Model & get_model() const
         { return model_; }
@@ -93,7 +93,6 @@ private:
     pinocchio::Model model_;
     std::unique_ptr<pinocchio::Data> data_;
     std::array<ArmJointDynamicParams, kDof> joint_params_{};
-    std::vector<std::string> joint_names_{};
     bool initialized_{false};
 };
 

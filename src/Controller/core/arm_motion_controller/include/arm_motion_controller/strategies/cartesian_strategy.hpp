@@ -16,7 +16,7 @@ struct CartesianConfig {
     double position_gain{};
     double rotation_gain{};
 
-    std::array<double, MotionDof> joint_velocity_limit{};
+    std::array<double, ArmDof> joint_velocity_limit{};
     double soft_limit_margin{};     //软限位边距    允许按限速向内恢复，不强制一下跳回软边界
 
 };

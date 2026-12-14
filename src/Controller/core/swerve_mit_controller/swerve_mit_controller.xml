@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="swerve_mit_controller">
+    <class
+        name="swerve_mit_controller/SwerveMitController"
+        type="engibot_controller::SwerveMitController"
+        base_class_type="controller_interface::ChainableControllerInterface">
+        <description>Chainable MIT effort controller for the eight-axis swerve chassis.</description>
+    </class>
+</library>

@@ -15,10 +15,8 @@
   <depend>engibot_arm_controller_interface</depend>
   <depend>hardware_interface</depend>
   <depend>arm_dynamics</depend>
-  <depend>std_msgs</depend>
-  <depend>realtime_tools</depend>
   <depend>ament_index_cpp</depend>
-  <exec_depend>engibot_arm_description</exec_depend>
+  <exec_depend>engibot_description</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

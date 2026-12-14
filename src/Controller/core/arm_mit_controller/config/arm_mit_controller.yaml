@@ -1,16 +1,18 @@
 arm_mit_controller:
   ros__parameters:
     joints:
-      - engibot_arm_joint_1
-      - engibot_arm_joint_2
-      - engibot_arm_joint_3
-      - engibot_arm_joint_4
-      - engibot_arm_joint_5
-      - engibot_arm_joint_6
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
 
-    robot_description_topic: /robot_description
-    gravity_base_link: engibot_arm_dummy_link
-    gravity_tip_link: engibot_arm_link_6
+    feedback_timeout_s: 0.1
+    reference_timeout_s: 0.2
+    enable_timeout_s: 0.2
+    model_urdf_path: ""
+    gravity_model_path: ""
 
     locking_kp: [300.0, 400.0, 340.0, 35.0, 20.0, 5.5]
     locking_kd: [0.75, 1.5, 0.65, 0.035, 0.03, 0.5]

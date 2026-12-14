@@ -3,7 +3,7 @@
 
 #include "arm_mode_basicclass.hpp"
 
-namespace engibot_arm_controller{
+namespace engibot_arm_controller {
 
 class TrackingMode final : public ArmMode {
 public:
@@ -16,17 +16,14 @@ public:
     bool compute(
         const ArmState & state,
         const ArmTarget & target,
-        const ArmGravityCompensation& compensation,
+        const ArmGravityCompensation & compensation,
         double dt,
         ArmMitCommandFrame & output) override;
 
 private:
     JointGains gains_{};
-
-    std::array<double, ArmDof> hold_position_{};
 };
 
+}  // namespace engibot_arm_controller
 
-}
-
-#endif
+#endif  // TRACKING_MODE__HPP

@@ -1,28 +1,59 @@
 #include "arm_mit_controller/arm_mit_controller.hpp"
-#include "arm_mit_controller/modes/disable_mode.hpp"
-#include "arm_mit_controller/modes/gravity_mode.hpp"
-#include "arm_mit_controller/modes/locking_mode.hpp"
-#include "arm_mit_controller/modes/tracking_mode.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <exception>
+#include <limits>
 
-#include <pluginlib/class_list_macros.hpp>
 #include <ament_index_cpp/get_package_share_directory.hpp>
-#include "hardware_interface/types/hardware_interface_type_values.hpp"
+#include <hardware_interface/types/hardware_interface_type_values.hpp>
+#include <pluginlib/class_list_macros.hpp>
+#include <rclcpp_lifecycle/lifecycle_node.hpp>
 
+namespace engibot_arm_controller {
+namespace {
 
-namespace engibot_arm_controller{
+using ReturnType = controller_interface::return_type;
 
-/**
- *  LifecycleInterface
- *  params configure
- */
+constexpr std::array command_interface_names{
+    hardware_interface::HW_IF_POSITION, hardware_interface::HW_IF_VELOCITY,
+    hardware_interface::HW_IF_EFFORT, "kp", "kd", "enable"
+};
+constexpr std::array state_interface_names{
+    hardware_interface::HW_IF_POSITION, hardware_interface::HW_IF_VELOCITY,
+    hardware_interface::HW_IF_EFFORT, "feedback_age", "error_label"
+};
 
-ArmMitController::ArmMitController() {}
+static_assert(ArmDof == ArmDynamicsModel::kDof);
+constexpr std::size_t reference_sequence_index = ArmDof * 2;
+constexpr std::size_t reference_count = reference_sequence_index + 1;
+constexpr double no_reference = std::numeric_limits<double>::quiet_NaN();
+constexpr double feedback_disabled = 0.0;
+constexpr double feedback_enabled = 1.0;
+
+template <std::size_t N>
+controller_interface::InterfaceConfiguration make_interface_configuration(
+    const std::vector<std::string> & joints, const std::array<const char *, N> & names)
+{
+    controller_interface::InterfaceConfiguration config{
+        controller_interface::interface_configuration_type::INDIVIDUAL, {}};
+    config.names.reserve(joints.size() * names.size());
+    for (const auto & joint : joints) {
+        for (const auto * name : names) {
+            config.names.emplace_back(joint + "/" + name);
+        }
+    }
+    return config;
+}
+
+}  // namespace
 
 CallbackReturn ArmMitController::on_init()
 {
     auto_declare<std::vector<std::string>>("joints", {});
+    auto_declare<double>("feedback_timeout_s", 0.1);
+    auto_declare<double>("reference_timeout_s", 0.2);
+    auto_declare<double>("enable_timeout_s", 0.2);
 
     auto_declare<std::vector<double>>("locking_kp", {});
     auto_declare<std::vector<double>>("locking_kd", {});
@@ -39,7 +70,6 @@ CallbackReturn ArmMitController::on_init()
     return CallbackReturn::SUCCESS;
 }
 
-
 CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
 {
     joint_names_ = get_node()->get_parameter("joints").as_string_array();
@@ -51,29 +81,40 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
             ArmDof, joint_names_.size());
         return CallbackReturn::ERROR;
     }
-
-    //gravity danamic
-    model_urdf_path_ = get_node()->get_parameter("model_urdf_path").as_string();
-    gravity_model_path_ = get_node()->get_parameter("gravity_model_path").as_string();
-
-    if (model_urdf_path_.empty() || gravity_model_path_.empty())
-    {
-        try {
-            const std::string  urdf_share =
-                ament_index_cpp::get_package_share_directory("engibot_arm_description");
-            const std::string  gravity_share =
-                ament_index_cpp::get_package_share_directory("arm_dynamics");
-            if (model_urdf_path_.empty()) {
-                model_urdf_path_ = urdf_share + "/urdf/engibot_arm_dynamic.urdf";
-            }
-            if (gravity_model_path_.empty()) {
-                gravity_model_path_ = gravity_share + "/config/engibot_arm_dynamic_config.yaml";
-            }
-        } catch (const std::exception & exception) {
-            RCLCPP_ERROR(get_node()->get_logger(), "Failed to resolve package share: %s", exception.what());
+    for (auto it = joint_names_.begin(); it != joint_names_.end(); ++it) {
+        if (it->empty() || *it == "effector_joint" ||
+            std::find(joint_names_.begin(), it, *it) != it) {
+            RCLCPP_ERROR(get_node()->get_logger(), "Invalid or duplicate arm joint: %s", it->c_str());
             return CallbackReturn::ERROR;
         }
     }
+
+    feedback_timeout_s_ = get_node()->get_parameter("feedback_timeout_s").as_double();
+    reference_timeout_s_ = get_node()->get_parameter("reference_timeout_s").as_double();
+    enable_timeout_s_ = get_node()->get_parameter("enable_timeout_s").as_double();
+    for (const double timeout_s : {feedback_timeout_s_, reference_timeout_s_, enable_timeout_s_}) {
+        if (!std::isfinite(timeout_s) || timeout_s <= 0.0) {
+            RCLCPP_ERROR(get_node()->get_logger(), "Arm timeouts must be finite and positive");
+            return CallbackReturn::ERROR;
+        }
+    }
+
+    model_urdf_path_ = get_node()->get_parameter("model_urdf_path").as_string();
+    gravity_model_path_ = get_node()->get_parameter("gravity_model_path").as_string();
+    try {
+        if (model_urdf_path_.empty()) {
+            model_urdf_path_ = ament_index_cpp::get_package_share_directory("engibot_description")
+                + "/urdf/engibot_arm_dynamic.urdf";
+        }
+        if (gravity_model_path_.empty()) {
+            gravity_model_path_ = ament_index_cpp::get_package_share_directory("arm_dynamics")
+                + "/config/engibot_arm_dynamic_config.yaml";
+        }
+    } catch (const std::exception & exception) {
+        RCLCPP_ERROR(get_node()->get_logger(), "Failed to resolve package share: %s", exception.what());
+        return CallbackReturn::ERROR;
+    }
+
     std::string model_error;
     if (!gravity_model_.initialize(
         model_urdf_path_, gravity_model_path_, joint_names_, model_error))
@@ -82,8 +123,6 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
         return CallbackReturn::ERROR;
     }
 
-
-    //
     auto read_six = [this](
         const std::string & parameter_name,
         std::array<double, ArmDof> & output) -> bool
@@ -99,7 +138,6 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
             return false;
         }
 
-        //
         if (!std::all_of(values.begin(), values.end(),
             [](double value) { return std::isfinite(value); })) {
             RCLCPP_ERROR(
@@ -127,7 +165,7 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
 
     gravity_gains.kp.fill(0.0);
 
-    if (!read_six("gravity_gains", gravity_config_.gravity_gains)) {
+    if (!read_six("gravity_gains", gravity_gains_)) {
         return CallbackReturn::ERROR;
     }
 
@@ -135,375 +173,418 @@ CallbackReturn ArmMitController::on_configure(const rclcpp_lifecycle::State &)
     tracking_mode_.configure(tracking_gains);
     gravity_mode_.configure(gravity_gains);
 
-
-    set_mode_service_ = get_node()->create_service<engibot_arm_controller_interface::srv::SetArmMode>(
-    "~/set_mode",
-    [this](
-        const std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Request> request,
-        std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Response> response)
-    {
-        set_arm_mode_callback(request, response);
-    });
-
+    set_mode_service_ = get_node()->create_service<SetArmMode>(
+        "~/set_mode",
+        [this](const std::shared_ptr<SetArmMode::Request> request,
+            std::shared_ptr<SetArmMode::Response> response) {
+            set_arm_mode_callback(request, response);
+        });
     return CallbackReturn::SUCCESS;
-
 }
 
 CallbackReturn ArmMitController::on_activate(const rclcpp_lifecycle::State &)
 {
-    pos_cmd_indices_.assign(6, -1);
-    vel_cmd_indices_.assign(6, -1);
-    eff_cmd_indices_.assign(6, -1);
-    kp_cmd_indices_.assign(6, -1);
-    kd_cmd_indices_.assign(6, -1);
-
-    pos_state_indices_.assign(6, -1);
-    vel_state_indices_.assign(6, -1);
-    eff_state_indices_.assign(6, -1);
-
-    for (size_t i = 0; i < 6; ++i) {
-        const auto & joint = joint_names_[i];
-
-        pos_cmd_indices_[i] = find_command_interface(joint, "position");
-        vel_cmd_indices_[i] = find_command_interface(joint, "velocity");
-        eff_cmd_indices_[i] = find_command_interface(joint, "effort");
-        kp_cmd_indices_[i] = find_command_interface(joint, "kp");
-        kd_cmd_indices_[i] = find_command_interface(joint, "kd");
-
-        pos_state_indices_[i] = find_state_interface(joint, "position");
-        vel_state_indices_[i] = find_state_interface(joint, "velocity");
-        eff_state_indices_[i] = find_state_interface(joint, "effort");
-
-        if (pos_cmd_indices_[i] < 0 ||
-            vel_cmd_indices_[i] < 0 ||
-            eff_cmd_indices_[i] < 0 ||
-            kp_cmd_indices_[i] < 0 ||
-            kd_cmd_indices_[i] < 0 ||
-            pos_state_indices_[i] < 0 ||
-            vel_state_indices_[i] < 0 ||
-            eff_state_indices_[i] < 0) {
-            RCLCPP_ERROR(get_node()->get_logger(), "Missing interface for joint %s", joint.c_str());
-            return CallbackReturn::ERROR;
-        }
-
-    }
-
-    if (!read_runtime_state()) {
-        RCLCPP_ERROR(
-            get_node()->get_logger(),
-            "Cannot read initial arm state during activation");
+    // 即使尚无反馈或绑定失败，也先清掉借到的全部命令。
+    reset_controller();
+    if (reference_interfaces_.size() != reference_count || !bind_joint_interfaces()) {
+        RCLCPP_ERROR(get_node()->get_logger(), "Incomplete arm controller interfaces");
         return CallbackReturn::ERROR;
     }
-
-    if (reference_interfaces_.size() != ArmDof * 2) {
-        RCLCPP_ERROR(
-            get_node()->get_logger(),
-            "Expected %zu reference interfaces, got %zu",
-            ArmDof * 2, reference_interfaces_.size());
-        return CallbackReturn::ERROR;
-    }
-
-    for (std::size_t i = 0; i < ArmDof; ++i) {
-        reference_interfaces_[i * 2] = state_.position[i];
-        reference_interfaces_[i * 2 + 1] = 0.0;
-    }
-
-    target_.position = state_.position;
-    target_.velocity.fill(0.0);
-    target_.valid = false;
-
-    mit_frame_ = ArmMitCommandFrame{};
-    requested_mode_.store(ArmControlMode::DisableMode);
-    current_active_mode_ = ArmControlMode::DisableMode;
-    current_active_strategy_ = &disable_mode_;
-    current_active_strategy_->onEnter(state_, target_);
-
     return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn ArmMitController::on_deactivate(const rclcpp_lifecycle::State &)
 {
-    const ArmMitCommandFrame disable_frame{};
-
-    if (!write_command_frame(disable_frame)) {
-        RCLCPP_ERROR(
-        get_node()->get_logger(),
-        "Failed to write disable frame during deactivation");
-        return CallbackReturn::ERROR;
-    }
-
-    target_.valid = false;
+    reset_controller();
     return CallbackReturn::SUCCESS;
 }
 
-/**
- *  ChainableControllerInterface HardwareInterface
- * 
- */
-
-std::vector<hardware_interface::CommandInterface>
-ArmMitController::on_export_reference_interfaces()
+CallbackReturn ArmMitController::on_error(const rclcpp_lifecycle::State &)
 {
-    reference_interfaces_.resize(ArmDof * 2);
+    reset_controller();
+    return CallbackReturn::SUCCESS;
+}
 
-    std::vector<hardware_interface::CommandInterface> interfaces;
-    interfaces.reserve(ArmDof * 2);
+CallbackReturn ArmMitController::on_shutdown(const rclcpp_lifecycle::State &)
+{
+    reset_controller();
+    return CallbackReturn::SUCCESS;
+}
 
-    for (std::size_t i = 0; i < ArmDof; ++i) {
-        interfaces.emplace_back(
-            std::string(get_node()->get_name()),
-            joint_names_[i] + "/position",
-            &reference_interfaces_[i * 2]);
+void ArmMitController::reset_controller()
+{
+    pending_mode_.store(std::nullopt);
+    disable();
+    reset_reference();
+}
 
-        interfaces.emplace_back(
-            std::string(get_node()->get_name()),
-            joint_names_[i] + "/velocity",
-            &reference_interfaces_[i * 2 + 1]);
+void ArmMitController::disable()
+{
+    for (auto & command : command_interfaces_) {
+        command.set_value(0.0);
     }
-
-    return interfaces;
+    requested_mode_ = ArmControlMode::DisableMode;
+    target_ = {};
+    set_active_mode(ArmControlMode::DisableMode);
 }
 
 controller_interface::InterfaceConfiguration
 ArmMitController::command_interface_configuration() const
 {
-    controller_interface::InterfaceConfiguration config;
-    config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-
-    for (const auto & joint : joint_names_) {
-    config.names.push_back(joint + "/position");
-    config.names.push_back(joint + "/velocity");
-    config.names.push_back(joint + "/effort");
-    config.names.push_back(joint + "/kp");
-    config.names.push_back(joint + "/kd");
-    }
-
-    return config;
+    return make_interface_configuration(joint_names_, command_interface_names);
 }
 
 controller_interface::InterfaceConfiguration
 ArmMitController::state_interface_configuration() const
 {
-    controller_interface::InterfaceConfiguration config;
-    config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-    for (const auto& joint : joint_names_) {
-        config.names.push_back(joint + "/position");
-        config.names.push_back(joint + "/velocity");
-        config.names.push_back(joint + "/effort");
+    return make_interface_configuration(joint_names_, state_interface_names);
+}
+
+bool ArmMitController::bind_joint_interfaces()
+{
+    if (command_interfaces_.size() != ArmDof * command_interface_names.size() ||
+        state_interfaces_.size() != ArmDof * state_interface_names.size()) {
+        return false;
     }
-    return config;
-}
 
-int ArmMitController::find_command_interface(const std::string & joint, const std::string & interface)
-{
-    for (size_t i = 0; i < command_interfaces_.size(); i++) {
-        if (command_interfaces_[i].get_prefix_name() == joint &&
-            command_interfaces_[i].get_interface_name() == interface) return static_cast<int>(i);
+    const auto bind = [this](
+        const std::string & joint, const auto & interfaces, const auto & names, const auto & indices)
+    {
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            const auto match = std::find_if(interfaces.begin(), interfaces.end(), [&](const auto & handle) {
+                return handle.get_prefix_name() == joint && handle.get_interface_name() == names[i];
+            });
+            if (match == interfaces.end()) {
+                RCLCPP_ERROR(get_node()->get_logger(), "Missing interface %s/%s", joint.c_str(), names[i]);
+                return false;
+            }
+            *indices[i] = static_cast<std::size_t>(match - interfaces.begin());
+        }
+        return true;
+    };
+
+    for (std::size_t i = 0; i < ArmDof; ++i) {
+        auto & joint = joints_[i];
+        const std::array command_indices{
+            &joint.position_command, &joint.velocity_command, &joint.effort_command,
+            &joint.kp_command, &joint.kd_command, &joint.enable_command
+        };
+        const std::array state_indices{
+            &joint.position_state, &joint.velocity_state, &joint.effort_state,
+            &joint.feedback_age_state, &joint.error_label_state
+        };
+        if (!bind(joint_names_[i], command_interfaces_, command_interface_names, command_indices) ||
+            !bind(joint_names_[i], state_interfaces_, state_interface_names, state_indices)) {
+            return false;
+        }
     }
-    return -1;
-}
-
-int ArmMitController::find_state_interface(const std::string & joint, const std::string & interface)
-{
-    for (size_t i = 0; i < state_interfaces_.size(); i++) {
-        if (state_interfaces_[i].get_prefix_name() == joint &&
-            state_interfaces_[i].get_interface_name() == interface) return static_cast<int>(i);
-    }
-    return -1;
-}
-
-/**
- *  update write commands
- *  scale strategy
- */
-
-controller_interface::return_type
-ArmMitController::update_reference_from_subscribers()
-{
-    return controller_interface::return_type::OK;
-}
-
-bool ArmMitController::on_set_chained_mode(bool chained_mode)
-{
-    (void)chained_mode;
     return true;
 }
 
-controller_interface::return_type
-ArmMitController::update_and_write_commands(const rclcpp::Time & time, const rclcpp::Duration & period){
+std::vector<hardware_interface::CommandInterface>
+ArmMitController::on_export_reference_interfaces()
+{
+    // 导出后只改槽位的值，已接收的完整参考单独保存在 target_。
+    reference_interfaces_.resize(reference_count, no_reference);
+    const std::string controller_name = get_node()->get_name();
+    std::vector<hardware_interface::CommandInterface> interfaces;
+    interfaces.reserve(reference_count);
+    for (std::size_t i = 0; i < ArmDof; ++i) {
+        interfaces.emplace_back(
+            controller_name, joint_names_[i] + "/position", &reference_interfaces_[i * 2]);
+        interfaces.emplace_back(
+            controller_name, joint_names_[i] + "/velocity", &reference_interfaces_[i * 2 + 1]);
+    }
+    interfaces.emplace_back(
+        controller_name, "reference_sequence", &reference_interfaces_[reference_sequence_index]);
+    return interfaces;
+}
 
-    (void)time;
+bool ArmMitController::on_set_chained_mode(bool)
+{
+    reset_reference();
+    return true;
+}
 
-    // 更新当前状态
-    if(!read_runtime_state()){
-        return controller_interface::return_type::ERROR;
+void ArmMitController::reset_reference()
+{
+    std::fill(reference_interfaces_.begin(), reference_interfaces_.end(), no_reference);
+    last_reference_sequence_ = -1.0;
+    target_ = {};
+    tracking_requested_at_ = {};
+    last_reference_at_ = {};
+}
+
+ReturnType ArmMitController::update_reference_from_subscribers()
+{
+    return ReturnType::OK;
+}
+
+ReturnType ArmMitController::update_and_write_commands(
+    const rclcpp::Time &, const rclcpp::Duration & period)
+{
+    // 只消费一次。超时或故障只改变本地模式，不覆盖并发到达的新请求。
+    const auto request = pending_mode_.exchange(std::nullopt);
+    const bool mode_changed = request && *request != requested_mode_;
+    if (mode_changed) {
+        requested_mode_ = *request;
+        target_ = {};
+    }
+    if (requested_mode_ == ArmControlMode::DisableMode) {
+        return write_mode(ArmControlMode::DisableMode, period.seconds());
     }
 
-    if(reference_interfaces_.size() != ArmDof * 2){
-        return controller_interface::return_type::ERROR;
+    const auto now = SteadyClock::now();
+    const auto feedback = read_runtime_state();
+    if (feedback == FeedbackStatus::Invalid || feedback == FeedbackStatus::Fault) {
+        disable();
+        RCLCPP_ERROR(get_node()->get_logger(), "Arm disabled: %s",
+            feedback == FeedbackStatus::Fault ? "motor fault" : "invalid or stale feedback");
+        return ReturnType::OK;
+    }
+    if (feedback == FeedbackStatus::EnableLost) {
+        disable();
+        RCLCPP_ERROR(get_node()->get_logger(), "Arm disabled: motor enable lost");
+        return ReturnType::OK;
     }
 
-    for(std::size_t i=0; i < ArmDof; i++){
-        target_.position[i] = reference_interfaces_[i * 2];
-        target_.velocity[i] = reference_interfaces_[i * 2 + 1];
+    auto mode = requested_mode_;
+    if (mode == ArmControlMode::TrackingMode) {
+        if (reference_interfaces_.size() != reference_count) {
+            disable();
+            return ReturnType::ERROR;
+        }
+        mode = update_tracking_reference(now, mode_changed);
+    }
+    if (mode == ArmControlMode::DisableMode) {
+        return write_mode(mode, period.seconds());
     }
 
-    //
-    target_.valid =
-        is_in_chained_mode() &&
-        std::all_of(
-            target_.position.begin(),
-            target_.position.end(),
-            [](double value) { return std::isfinite(value); }) &&
-        std::all_of(
-            target_.velocity.begin(),
-            target_.velocity.end(),
-            [](double value) { return std::isfinite(value); });
+    if (enable_started_at_ &&
+        now - *enable_started_at_ > std::chrono::duration<double>(enable_timeout_s_)) {
+        disable();
+        RCLCPP_ERROR(get_node()->get_logger(), "Arm disabled: enable acknowledgement timed out");
+        return ReturnType::OK;
+    }
+    if (!compute_gravity_compensation()) {
+        disable();
+        return ReturnType::ERROR;
+    }
 
-    const ArmControlMode requested = requested_mode_.load();
+    if (feedback == FeedbackStatus::NotAllEnabled) {
+        // 失能轴需要 enable 才能启动，已使能轴此时只收到零增益、零力矩。
+        if (!enable_started_at_) {
+            enable_started_at_ = now;
+        }
+        if (!write_command_frame({}, true)) {
+            disable();
+            return ReturnType::ERROR;
+        }
+        return ReturnType::OK;
+    }
+    enable_started_at_.reset();
 
-    gravity_compensation_ = ArmGravityCompensation{};
-    if (requested != ArmControlMode::DisableMode) {
-        if (!compute_gravity_compensation()) {
-            return controller_interface::return_type::ERROR;
+    if (mode == ArmControlMode::TrackingMode && current_active_mode_ != mode) {
+        // 等待使能时 Motion 可能仍在推进。首帧锁定实测值，再让 Motion 重建插值起点。
+        reference_interfaces_[reference_sequence_index] = sync_reference_sequence;
+        target_.position = state_.position;
+        target_.velocity.fill(0.0);
+    }
+    return write_mode(mode, period.seconds());
+}
+
+ArmControlMode ArmMitController::update_tracking_reference(TimePoint now, bool entering)
+{
+    if (entering) {
+        tracking_requested_at_ = now;
+    }
+
+    const double sequence = reference_interfaces_[reference_sequence_index];
+    const bool valid_sequence = sequence >= 0.0 && sequence <= max_reference_sequence &&
+        std::trunc(sequence) == sequence;
+    const bool sequence_restarted = !entering && valid_sequence && sequence < last_reference_sequence_;
+    const bool tracking = current_active_mode_ == ArmControlMode::TrackingMode;
+    const auto timeout = std::chrono::duration<double>(reference_timeout_s_);
+    const bool first_reference_missing = !target_.valid && now - tracking_requested_at_ > timeout;
+    const bool reference_expired = target_.valid && now - last_reference_at_ > timeout;
+    if (!is_in_chained_mode() || (tracking && !target_.valid) ||
+        first_reference_missing || reference_expired || sequence_restarted) {
+        // 尚未进入 Tracking 时保留原模式。已进入后断链、超时或序号回退则锁姿。
+        requested_mode_ = tracking ? ArmControlMode::LockingMode : current_active_mode_;
+        target_ = {};
+        return requested_mode_;
+    }
+
+    if (entering) {
+        // 请求前留下的整组数据只能作为序号基准。
+        last_reference_sequence_ = valid_sequence ? sequence : -1.0;
+    } else if (valid_sequence && sequence > last_reference_sequence_) {
+        last_reference_sequence_ = sequence;
+        const auto & limits = gravity_model_.get_joint_params();
+        ArmTarget next{};
+        next.valid = true;
+        for (std::size_t i = 0; i < ArmDof; ++i) {
+            const double position = reference_interfaces_[i * 2];
+            const double velocity = reference_interfaces_[i * 2 + 1];
+            if (!std::isfinite(position) || !std::isfinite(velocity) ||
+                position < limits[i].lower_limit || position > limits[i].upper_limit ||
+                std::abs(velocity) > limits[i].max_velocity) {
+                next.valid = false;
+                break;
+            }
+            next.position[i] = position;
+            next.velocity[i] = velocity;
+        }
+        if (next.valid) {
+            target_ = next;
+            last_reference_at_ = now;
         }
     }
 
-    if(requested != current_active_mode_){
-        ArmMode * next_strategy = strategy_for(requested);
-        if (next_strategy == nullptr) 
-            return controller_interface::return_type::ERROR;
-        if (requested == ArmControlMode::TrackingMode && !target_.valid)
-            return controller_interface::return_type::ERROR;
-
-        current_active_strategy_->onExit();
-        current_active_strategy_ = next_strategy;
-        current_active_mode_ = requested;
-        current_active_strategy_->onEnter(state_, target_);
+    // Motion 同一周期写满十二个分量，最后写序号。旧槽位不能补齐下次的残帧。
+    std::fill(reference_interfaces_.begin(), reference_interfaces_.end(), no_reference);
+    if (!target_.valid) {
+        reference_interfaces_[reference_sequence_index] = sync_reference_sequence;
+        return current_active_mode_;
     }
-
-    mit_frame_ = ArmMitCommandFrame{};
-    if (!current_active_strategy_->compute(
-            state_,
-            target_,
-            gravity_compensation_,
-            period.seconds(),
-            mit_frame_)) {
-        return controller_interface::return_type::ERROR;
-    }
-
-    if (!write_command_frame(mit_frame_)) {
-        return controller_interface::return_type::ERROR;
-    }
-
-    return controller_interface::return_type::OK;
+    return ArmControlMode::TrackingMode;
 }
 
-ArmMode * ArmMitController::strategy_for(ArmControlMode mode)
+ArmMitController::FeedbackStatus ArmMitController::read_runtime_state()
 {
-  switch (mode) {
-    case ArmControlMode::DisableMode:
-      return &disable_mode_;
-    case ArmControlMode::GravityMode:
-      return &gravity_mode_;
-    case ArmControlMode::TrackingMode:
-      return &tracking_mode_;
-    case ArmControlMode::LockingMode:
-      return &locking_mode_;
-    default:
-      return nullptr;
-  }
-}
-
-bool ArmMitController::read_runtime_state()
-{
-  for (std::size_t i = 0; i < ArmDof; ++i) {
-    const double position =
-      state_interfaces_[static_cast<std::size_t>(pos_state_indices_[i])].get_value();
-    const double velocity =
-      state_interfaces_[static_cast<std::size_t>(vel_state_indices_[i])].get_value();
-    const double effort =
-      state_interfaces_[static_cast<std::size_t>(eff_state_indices_[i])].get_value();
-
-    if (!std::isfinite(position) ||
-        !std::isfinite(velocity) ||
-        !std::isfinite(effort)) {
-      return false;
-    }
-
-    state_.position[i] = position;
-    state_.velocity[i] = velocity;
-    state_.effort[i] = effort;
-  }
-  return true;
-}
-
-bool ArmMitController::write_command_frame(const ArmMitCommandFrame & frame)
-{
-    // 先校验整组六轴，任何一轴异常都不写入新命令。
+    bool all_enabled = true;
     for (std::size_t i = 0; i < ArmDof; ++i) {
-        if (!std::isfinite(frame.position[i]) ||
-            !std::isfinite(frame.velocity[i]) ||
-            !std::isfinite(frame.effort_ff[i]) ||
-            !std::isfinite(frame.kp[i]) ||
-            !std::isfinite(frame.kd[i]) ||
-            frame.kp[i] < 0.0 ||
-            frame.kd[i] < 0.0) {
+        const auto & joint = joints_[i];
+        const double position = state_interfaces_[joint.position_state].get_value();
+        const double velocity = state_interfaces_[joint.velocity_state].get_value();
+        const double effort = state_interfaces_[joint.effort_state].get_value();
+        const double feedback_age_s = state_interfaces_[joint.feedback_age_state].get_value();
+        const double error_label = state_interfaces_[joint.error_label_state].get_value();
+
+        if (!std::isfinite(position) || !std::isfinite(velocity) || !std::isfinite(effort) ||
+            !std::isfinite(feedback_age_s) || feedback_age_s < 0.0 ||
+            feedback_age_s > feedback_timeout_s_ || !std::isfinite(error_label)) {
+            return FeedbackStatus::Invalid;
+        }
+        if (error_label != feedback_disabled && error_label != feedback_enabled) {
+            return FeedbackStatus::Fault;
+        }
+        // 等待其余轴期间，已确认的轴掉使能也必须停止整组。
+        const bool enabled = error_label == feedback_enabled;
+        if (!enabled && enable_acknowledged_[i]) {
+            return FeedbackStatus::EnableLost;
+        }
+        enable_acknowledged_[i] = enabled;
+        all_enabled = all_enabled && enabled;
+        state_.position[i] = position;
+        state_.velocity[i] = velocity;
+        state_.effort[i] = effort;
+    }
+    return all_enabled ? FeedbackStatus::Enabled : FeedbackStatus::NotAllEnabled;
+}
+
+void ArmMitController::set_active_mode(ArmControlMode mode)
+{
+    if (mode == ArmControlMode::DisableMode) {
+        enable_started_at_.reset();
+        enable_acknowledged_.fill(false);
+    }
+    if (mode == current_active_mode_) {
+        return;
+    }
+
+    current_active_strategy_->onExit();
+    switch (mode) {
+        case ArmControlMode::DisableMode:
+            current_active_strategy_ = &disable_mode_;
+            break;
+        case ArmControlMode::GravityMode:
+            current_active_strategy_ = &gravity_mode_;
+            break;
+        case ArmControlMode::TrackingMode:
+            current_active_strategy_ = &tracking_mode_;
+            break;
+        case ArmControlMode::LockingMode:
+            current_active_strategy_ = &locking_mode_;
+            break;
+    }
+    current_active_mode_ = mode;
+    current_active_strategy_->onEnter(state_, target_);
+}
+
+ReturnType ArmMitController::write_mode(ArmControlMode mode, double dt)
+{
+    set_active_mode(mode);
+    ArmMitCommandFrame frame{};
+    if (!current_active_strategy_->compute(state_, target_, gravity_compensation_, dt, frame) ||
+        !write_command_frame(frame, mode != ArmControlMode::DisableMode)) {
+        disable();
+        return ReturnType::ERROR;
+    }
+    return ReturnType::OK;
+}
+
+bool ArmMitController::write_command_frame(const ArmMitCommandFrame & frame, bool enable)
+{
+    if (enable && pending_mode_.load() == ArmControlMode::DisableMode) {
+        disable();
+        return true;
+    }
+
+    // 先校验整组六轴，再统一写入全部命令。
+    for (std::size_t i = 0; i < ArmDof; ++i) {
+        if (!std::isfinite(frame.position[i]) || !std::isfinite(frame.velocity[i]) ||
+            !std::isfinite(frame.effort_ff[i]) || !std::isfinite(frame.kp[i]) ||
+            !std::isfinite(frame.kd[i]) || frame.kp[i] < 0.0 || frame.kd[i] < 0.0) {
             return false;
         }
     }
 
-    // 校验全部通过后，再写入硬件命令接口。
     for (std::size_t i = 0; i < ArmDof; ++i) {
-        command_interfaces_[pos_cmd_indices_[i]]
-            .set_value(frame.position[i]);
-        command_interfaces_[vel_cmd_indices_[i]]
-            .set_value(frame.velocity[i]);
-        command_interfaces_[eff_cmd_indices_[i]]
-            .set_value(frame.effort_ff[i]);
-        command_interfaces_[kp_cmd_indices_[i]]
-            .set_value(frame.kp[i]);
-        command_interfaces_[kd_cmd_indices_[i]]
-            .set_value(frame.kd[i]);
+        const auto & joint = joints_[i];
+        command_interfaces_[joint.position_command].set_value(frame.position[i]);
+        command_interfaces_[joint.velocity_command].set_value(frame.velocity[i]);
+        command_interfaces_[joint.effort_command].set_value(frame.effort_ff[i]);
+        command_interfaces_[joint.kp_command].set_value(frame.kp[i]);
+        command_interfaces_[joint.kd_command].set_value(frame.kd[i]);
+        command_interfaces_[joint.enable_command].set_value(enable ? 1.0 : 0.0);
     }
     return true;
 }
 
-/**
- *  ros2 callback
- */
-
 void ArmMitController::set_arm_mode_callback(
-  const std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Request> request,
-  std::shared_ptr<engibot_arm_controller_interface::srv::SetArmMode::Response> response)
+    const std::shared_ptr<SetArmMode::Request> request,
+    std::shared_ptr<SetArmMode::Response> response)
 {
+    ArmControlMode mode;
     switch (request->mode) {
-        case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_DISABLE:
-            requested_mode_.store(ArmControlMode::DisableMode);
+        case SetArmMode::Request::MODE_DISABLE:
+            mode = ArmControlMode::DisableMode;
             break;
-        case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_GRAVITY:
-            requested_mode_.store(ArmControlMode::GravityMode);
+        case SetArmMode::Request::MODE_GRAVITY:
+            mode = ArmControlMode::GravityMode;
             break;
-        case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_TRAJECTORY:
-            requested_mode_.store(ArmControlMode::TrackingMode);
+        case SetArmMode::Request::MODE_TRACKING:
+            mode = ArmControlMode::TrackingMode;
             break;
-        case engibot_arm_controller_interface::srv::SetArmMode::Request::MODE_LOCK:
-            requested_mode_.store(ArmControlMode::LockingMode);
+        case SetArmMode::Request::MODE_LOCK:
+            mode = ArmControlMode::LockingMode;
             break;
         default:
-        response->accepted = false;
-        response->message = "Unknown arm mode";
-        return;
+            response->accepted = false;
+            response->message = "Unknown arm mode";
+            return;
     }
 
+    if (mode != ArmControlMode::DisableMode && pending_mode_.load() == ArmControlMode::DisableMode) {
+        response->accepted = false;
+        response->message = "Disable request pending";
+        return;
+    }
+    pending_mode_.store(mode);
     response->accepted = true;
     response->message = "Mode request accepted";
 }
-
-/**
- *  load urdf cumpute kdl
- * 
- */
 
 bool ArmMitController::compute_gravity_compensation()
 {
@@ -520,11 +601,10 @@ bool ArmMitController::compute_gravity_compensation()
         return false;
     }
 
-
     for (std::size_t i = 0; i < ArmDof; ++i) {
         const auto index = static_cast<Eigen::Index>(i);
         const double torque =
-            gravity_config_.gravity_gains[i] * gravity[index];
+            gravity_gains_[i] * gravity[index];
 
         if (!std::isfinite(torque)) {
             return false;
@@ -537,9 +617,8 @@ bool ArmMitController::compute_gravity_compensation()
     return true;
 }
 
-
-}   //namespace engibot_arm_controller
+}  // namespace engibot_arm_controller
 
 PLUGINLIB_EXPORT_CLASS(
-  engibot_arm_controller::ArmMitController,
-  controller_interface::ChainableControllerInterface)
+    engibot_arm_controller::ArmMitController,
+    controller_interface::ChainableControllerInterface)

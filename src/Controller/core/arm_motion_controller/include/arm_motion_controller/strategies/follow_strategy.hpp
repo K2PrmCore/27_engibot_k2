@@ -1,82 +1,47 @@
-#ifndef FOLLOW_STRATEGY_HPP__
-#define FOLLOW_STRATEGY_HPP__
+#ifndef ARM_MOTION_CONTROLLER__FOLLOW_STRATEGY_HPP_
+#define ARM_MOTION_CONTROLLER__FOLLOW_STRATEGY_HPP_
 
-#include "arm_motion_controller/strategies/motion_types.hpp"
+#include <array>
+#include <cstddef>
+
 #include "arm_motion_controller/strategies/motion_strategy.hpp"
 
-#include <string>
-#include <vector>
-#include <memory>
-#include <cmath>
-#include <algorithm>
-
-#include <rclcpp/rclcpp.hpp>
-
-namespace engibot_arm_controller{
+namespace engibot_arm_controller {
 
 struct ArmFollowConfig {
-  size_t dof = 6;
-  double trajectory_duration = 0.5;     //轨迹时间
-  double max_joint_velocity = 0.5;
-  double sync_threshold = 0.05;         //同步阈值  sync->follow
-  double desync_threshold = 0.5;        //follow->sync 
+    double trajectory_duration_s{0.5};
+    double max_joint_velocity{0.5};
+    std::array<double, ArmDof> lower_limit{};
+    std::array<double, ArmDof> upper_limit{};
+    std::array<double, ArmDof> max_velocity{};
 };
 
-struct ArmCurrentState {
-  std::vector<double> q;    // 关节位置
-  std::vector<double> dq;   // 关节速度
-  std::vector<double> ddq;  // 关节加速度
-};
-
-class FollowStrategy : public MotionStrategy{
+class FollowStrategy final : public MotionStrategy {
 public:
-    ~FollowStrategy() = default;
+    bool configure(const ArmFollowConfig & config);
 
-    void onEnter(
-        const MotionState & state,
-        const rclcpp::Time & now) override;
-
+    void onEnter(const MotionState & state, const rclcpp::Time & now) override;
     bool update(
-        const MotionState & state,
-        const MotionTarget & target,
-        const rclcpp::Time & now,
-        double dt,
-        MotionOutput& output) override;
-
-public:
-    bool configure(const ArmFollowConfig & config = ArmFollowConfig{});
-
+        const MotionState & state, const MotionTarget & target,
+        const rclcpp::Time & now, double dt, MotionOutput & output) override;
 
 private:
-    struct QuinticParams {
-        double a0, a1, a2, a3, a4, a5;
+    struct Quintic {
+        double a0{}, a1{}, a2{}, a3{}, a4{}, a5{};
+        double elapsed_s{};
     };
 
-    std::vector<double> q_cmd_;
-    std::vector<double> dq_cmd_;
-    std::vector<double> ddq_cmd_;
+    void plan_quintic(std::size_t i);
+    void sample_quintic(std::size_t i, double goal, double dt);
 
-    std::vector<double> shadow_target_pos_;
-    std::vector<QuinticParams> params_;
-    std::vector<rclcpp::Time> start_times_;
-    std::vector<bool> is_tracking_;
-    bool configured_ = false;
-    ArmFollowConfig config_;
-
-private:
-
-    void sampleActiveQuintic(size_t i, const rclcpp::Time & now);
-    void updateQuinticParams(size_t i, double goal, double duration);
-    static double wrapDelta(double delta);
-
-    void reset(
-        const ArmCurrentState & current_state,
-        const rclcpp::Time & now);
-
+    ArmFollowConfig config_{};
+    std::array<Quintic, ArmDof> quintic_{};
+    std::array<double, ArmDof> shadow_target_{};
+    std::array<double, ArmDof> position_{};
+    std::array<double, ArmDof> velocity_{};
+    std::array<double, ArmDof> acceleration_{};
 };
 
+}  // namespace engibot_arm_controller
 
-}
-
-
-#endif
+#endif  // ARM_MOTION_CONTROLLER__FOLLOW_STRATEGY_HPP_

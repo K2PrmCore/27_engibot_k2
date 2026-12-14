@@ -9,6 +9,10 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(controller_interface REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(realtime_tools REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(urdf REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -16,7 +20,6 @@ find_package(engibot_arm_controller_interface REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/arm_motion_controller.cpp
-  src/strategies/hold_strategy.cpp
   src/strategies/follow_strategy.cpp
 )
 
@@ -29,6 +32,10 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 ament_target_dependencies(${PROJECT_NAME}
   controller_interface
+  ament_index_cpp
+  realtime_tools
+  sensor_msgs
+  urdf
   rclcpp
   rclcpp_lifecycle
   pluginlib
@@ -53,5 +60,24 @@ install(DIRECTORY include/
 install(DIRECTORY config
   DESTINATION share/${PROJECT_NAME}
 )
+
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    find_package(hardware_interface REQUIRED)
+
+    ament_add_gtest(test_follow_strategy test/test_follow_strategy.cpp)
+    if(TARGET test_follow_strategy)
+        target_link_libraries(test_follow_strategy ${PROJECT_NAME})
+    endif()
+
+    ament_add_gtest(test_arm_controllers test/test_arm_controllers.cpp
+        ENV "ROS_LOCALHOST_ONLY=1")
+    if(TARGET test_arm_controllers)
+        target_compile_features(test_arm_controllers PRIVATE cxx_std_17)
+        ament_target_dependencies(test_arm_controllers
+            controller_interface engibot_arm_controller_interface hardware_interface
+            pluginlib rclcpp rclcpp_lifecycle sensor_msgs)
+    endif()
+endif()
 
 ament_package()
