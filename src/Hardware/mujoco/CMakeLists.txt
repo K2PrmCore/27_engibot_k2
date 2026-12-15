@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 project(engibot_mujoco LANGUAGES CXX)
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -9,6 +10,7 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(realtime_tools REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(tinyxml2_vendor REQUIRED)
 find_package(TinyXML2 REQUIRED)
 
@@ -26,19 +28,55 @@ if(NOT sdk_version)
 endif()
 message(STATUS "Engibot MuJoCo SDK: ${sdk_library}")
 
+function(configure_mujoco_target target)
+    target_compile_features(${target} PRIVATE cxx_std_17)
+    target_include_directories(${target} BEFORE PRIVATE "${ENGIBOT_MUJOCO_ROOT}/include")
+    get_target_property(kind ${target} TYPE)
+    if(NOT kind STREQUAL "STATIC_LIBRARY")
+        # Prefer this SDK even when another overlay has a MuJoCo library.
+        target_link_options(${target} PRIVATE "-Wl,--disable-new-dtags")
+        set_target_properties(${target} PROPERTIES
+            BUILD_RPATH "${sdk_libdir}"
+            INSTALL_RPATH "${sdk_libdir}")
+    endif()
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endfunction()
+
+add_library(robot_model STATIC src/robot_model.cpp)
+set_target_properties(robot_model PROPERTIES POSITION_INDEPENDENT_CODE ON)
+configure_mujoco_target(robot_model)
+target_link_libraries(robot_model PUBLIC "${sdk_library}")
+
 add_library(${PROJECT_NAME} SHARED src/model.cpp src/mujoco_system.cpp)
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+configure_mujoco_target(${PROJECT_NAME})
 ament_target_dependencies(${PROJECT_NAME} PUBLIC
-    geometry_msgs hardware_interface pluginlib rclcpp rclcpp_lifecycle realtime_tools sensor_msgs)
-target_include_directories(${PROJECT_NAME} BEFORE PRIVATE "${ENGIBOT_MUJOCO_ROOT}/include")
-target_link_libraries(${PROJECT_NAME} PRIVATE "${sdk_library}" tinyxml2::tinyxml2)
-# Prefer this SDK even when another ROS overlay has a MuJoCo library on LD_LIBRARY_PATH.
-target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--disable-new-dtags")
-set_target_properties(${PROJECT_NAME} PROPERTIES
-    BUILD_RPATH "${sdk_libdir}"
-    INSTALL_RPATH "${sdk_libdir}")
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
+    geometry_msgs hardware_interface pluginlib rclcpp rclcpp_lifecycle realtime_tools sensor_msgs std_msgs)
+target_link_libraries(${PROJECT_NAME} PRIVATE robot_model tinyxml2::tinyxml2)
+
+option(ENGIBOT_MUJOCO_VIEWER "Build the native viewer when GLFW is available" ON)
+if(ENGIBOT_MUJOCO_VIEWER)
+    find_package(glfw3 3.3 QUIET)
+    if(NOT TARGET glfw)
+        message(WARNING "GLFW 3.3 not found. Building headless. For the viewer install libglfw3-dev.")
+    endif()
+endif()
+
+# The scene and snapshot tests never link GLFW or require a display.
+if(BUILD_TESTING OR (ENGIBOT_MUJOCO_VIEWER AND TARGET glfw))
+    add_library(viewer_model STATIC src/viewer_model.cpp)
+    configure_mujoco_target(viewer_model)
+    ament_target_dependencies(viewer_model PUBLIC ament_index_cpp)
+    target_link_libraries(viewer_model PUBLIC robot_model tinyxml2::tinyxml2)
+endif()
+
+if(ENGIBOT_MUJOCO_VIEWER AND TARGET glfw)
+    add_executable(mujoco_viewer src/viewer.cpp)
+    configure_mujoco_target(mujoco_viewer)
+    ament_target_dependencies(mujoco_viewer PUBLIC hardware_interface rclcpp std_msgs)
+    target_link_libraries(mujoco_viewer PRIVATE viewer_model glfw)
+    install(TARGETS mujoco_viewer DESTINATION lib/${PROJECT_NAME})
 endif()
 
 pluginlib_export_plugin_description_file(hardware_interface engibot_mujoco.xml)
@@ -63,12 +101,24 @@ if(BUILD_TESTING)
             VERBATIM)
         add_custom_target(test_descriptions DEPENDS robot.urdf arm.urdf)
         add_dependencies(test_mujoco_system test_descriptions ${PROJECT_NAME})
-        target_compile_features(test_mujoco_system PRIVATE cxx_std_17)
+        configure_mujoco_target(test_mujoco_system)
         target_include_directories(test_mujoco_system PRIVATE src)
         target_compile_definitions(test_mujoco_system PRIVATE
             TEST_URDF_DIR="${CMAKE_CURRENT_BINARY_DIR}")
         ament_target_dependencies(test_mujoco_system
-            geometry_msgs hardware_interface pluginlib rclcpp rclcpp_lifecycle sensor_msgs)
+            geometry_msgs hardware_interface pluginlib rclcpp rclcpp_lifecycle sensor_msgs std_msgs)
+        target_link_libraries(test_mujoco_system robot_model)
+
+        ament_add_gtest(test_viewer test/test_viewer.cpp TIMEOUT 180)
+        if(TARGET test_viewer)
+            add_dependencies(test_viewer test_descriptions)
+            configure_mujoco_target(test_viewer)
+            target_include_directories(test_viewer PRIVATE src)
+            target_compile_definitions(test_viewer PRIVATE
+                TEST_URDF_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+            ament_target_dependencies(test_viewer std_msgs)
+            target_link_libraries(test_viewer viewer_model)
+        endif()
     endif()
 endif()
 

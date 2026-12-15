@@ -15,6 +15,8 @@
 #include <sensor_msgs/msg/imu.hpp>
 
 #include "mit.hpp"
+#include "robot_model.hpp"
+#include "snapshot.hpp"
 
 namespace engibot_mujoco
 {
@@ -70,9 +72,10 @@ private:
     bool valid_state() const;
     ReturnType fail(const char * reason);
     void read_feedback();
+    void publish_snapshot();
     void publish_chassis(const rclcpp::Time & time);
 
-    std::unique_ptr<mjModel, decltype(&mj_deleteModel)> model_{nullptr, mj_deleteModel};
+    ModelPtr model_{nullptr, mj_deleteModel};
     std::unique_ptr<mjData, decltype(&mj_deleteData)> data_{nullptr, mj_deleteData};
     std::vector<Joint> joints_;
     bool active_ = false;
@@ -85,6 +88,8 @@ private:
     int chassis_dof_ = -1;
     std::int64_t publish_elapsed_ns_ = 0;
     rclcpp::Node::SharedPtr node_;
+    std::unique_ptr<realtime_tools::RealtimePublisher<Snapshot>> snapshot_;
+    double next_snapshot_time_ = 0.0;
     std::unique_ptr<realtime_tools::RealtimePublisher<Imu>> imu_;
     std::unique_ptr<realtime_tools::RealtimePublisher<Pose>> pose_;
 };

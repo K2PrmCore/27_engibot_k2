@@ -151,7 +151,8 @@
     </xacro:macro>
 
 
-    <xacro:macro name="Arm_joints" params="prefix:='' include_effector:=true">
+    <xacro:macro name="Arm_joints"
+        params="prefix:='' include_effector:=true default_direction:=-1 position_continuous:=true">
         <!-- (DM6248P) -->
         <xacro:motor_joint
             name="${prefix}joint_1"
@@ -159,6 +160,7 @@
             slave_id="0x01"
             master_id="0x11"
             direction="-1"
+            position_continuous="${position_continuous}"
         />
 
         <!-- (DM10010) -->
@@ -167,7 +169,8 @@
             motor_type="DM10010"
             slave_id="0x02"
             master_id="0x12"
-            direction="-1"
+            direction="${default_direction}"
+            position_continuous="${position_continuous}"
         />
 
         <!-- (DM8009) -->
@@ -176,7 +179,8 @@
             motor_type="DM8009"
             slave_id="0x03"
             master_id="0x13"
-            direction="-1"
+            direction="${default_direction}"
+            position_continuous="${position_continuous}"
         />
 
         <!-- (DM4310) -->
@@ -185,7 +189,8 @@
             motor_type="DM4310"
             slave_id="0x04"
             master_id="0x14"
-            direction="-1"
+            direction="${default_direction}"
+            position_continuous="${position_continuous}"
         />
 
         <!-- (DM4310) -->
@@ -194,7 +199,8 @@
             motor_type="DM4310"
             slave_id="0x05"
             master_id="0x15"
-            direction="-1"
+            direction="${default_direction}"
+            position_continuous="${position_continuous}"
         />
 
         <!-- (DMG6220) -->
@@ -203,7 +209,8 @@
             motor_type="DMG6220"
             slave_id="0x06"
             master_id="0x16"
-            direction="-1"
+            direction="${default_direction}"
+            position_continuous="${position_continuous}"
         />
 
         <xacro:if value="${include_effector}">
@@ -213,7 +220,7 @@
                 motor_type="DMG6220"
                 slave_id="0x07"
                 master_id="0x17"
-                direction="-1"
+                direction="1"
             />
         </xacro:if>
     </xacro:macro>

@@ -1,66 +1,26 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- Gimbal macro: only physical yaw joint & link + mounted IMU link -->
-  <xacro:macro name="gimbal" 
-               params="parent_link:=base_link
-                       child_link:=gimbal_yaw_link
-                       create_yaw_link:=true
-                       include_collision:=true
-                       mount_xyz:='0 0 0.2'
-                       mount_rpy:='0 0 0'">
-                       
-    <xacro:if value="${create_yaw_link}">
-      <link name="gimbal_yaw_link">
-      <inertial>
-        <origin xyz="0 0 0.05" rpy="0 0 0"/>
-        <mass value="1.0"/>
-        <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.01"/>
-      </inertial>
-      <visual>
-        <origin xyz="0 0 0.05" rpy="0 0 0"/>
-        <geometry>
-          <cylinder radius="0.06" length="0.1"/>
-        </geometry>
-        <material name="gimbal_gray">
-          <color rgba="0.5 0.5 0.5 1"/>
-        </material>
-      </visual>
-      <xacro:if value="${include_collision}">
-        <collision>
-          <origin xyz="0 0 0.05" rpy="0 0 0"/>
-          <geometry>
-            <cylinder radius="0.06" length="0.1"/>
-          </geometry>
-        </collision>
-      </xacro:if>
-      </link>
-    </xacro:if>
+    <!-- The rotating assembly is base_link in arm.xacro. These two frames carry no extra mass. -->
+    <xacro:macro name="gimbal" params="parent_link:=dummy_link child_link:=base_link">
+        <joint name="gimbal_yaw_joint" type="continuous">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="${parent_link}"/>
+            <child link="${child_link}"/>
+            <axis xyz="0 0 1"/>
+        </joint>
 
-    <joint name="gimbal_yaw_joint" type="continuous">
-      <origin xyz="${mount_xyz}" rpy="${mount_rpy}"/>
-      <parent link="${parent_link}"/>
-      <child link="${child_link}"/>
-      <axis xyz="0 0 1"/>
-    </joint>
+        <link name="gimbal_yaw_link"/>
+        <joint name="gimbal_yaw_frame_joint" type="fixed">
+            <parent link="${child_link}"/>
+            <child link="gimbal_yaw_link"/>
+        </joint>
 
-    <!-- Preserve the public gimbal_yaw_link TF frame when the rotating body
-         is the arm's existing base_link rather than a synthetic gimbal link. -->
-    <xacro:unless value="${create_yaw_link}">
-      <link name="gimbal_yaw_link"/>
-      <joint name="gimbal_yaw_frame_joint" type="fixed">
-        <parent link="${child_link}"/>
-        <child link="gimbal_yaw_link"/>
-      </joint>
-    </xacro:unless>
-
-    <link name="gimbal_imu_link"/>
-
-    <joint name="gimbal_imu_joint" type="fixed">
-      <origin xyz="0 0 0.05" rpy="0 0 0"/>
-      <parent link="gimbal_yaw_link"/>
-      <child link="gimbal_imu_link"/>
-    </joint>
-  </xacro:macro>
-
+        <link name="gimbal_imu_link"/>
+        <joint name="gimbal_imu_joint" type="fixed">
+            <origin xyz="0 0 0.05" rpy="0 0 0"/>
+            <parent link="gimbal_yaw_link"/>
+            <child link="gimbal_imu_link"/>
+        </joint>
+    </xacro:macro>
 </robot>

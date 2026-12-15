@@ -1,5 +1,0 @@
-<library path="engibot_robot_control_reference">
-  <class name="engibot_robot_control_reference/RobotController"
-         type="engibot_robot_control_reference::RobotController"
-         base_class_type="controller_interface::ControllerInterface"/>
-</library>

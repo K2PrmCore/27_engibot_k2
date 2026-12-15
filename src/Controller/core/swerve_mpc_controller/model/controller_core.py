@@ -134,8 +134,7 @@ class MeasurementProcessor:
         self.gyro_lpf = FirstOrderLPF(params.measurement.gyro_wz_lpf_tau)
         self.continuous_steer_theta =  np.zeros(MODULES)
         self.initialized = False
-        hx, hy = params.geometry.wheel_center_spacing_x * 0.5, params.geometry.wheel_center_spacing_y * 0.5
-        self.xy = np.array([[hx, hy], [-hx, hy], [-hx, -hy], [hx, -hy]], dtype=float)
+        self.xy = np.asarray(params.geometry.xy_tuple, dtype=float)
 
     def reset(self) -> None:
         self.drive_lpf.reset()
@@ -215,8 +214,7 @@ class KinematicModel:
     #KinematicModel啥意思？
     def __init__(self, params: Params):
         self.p = params
-        hx, hy = params.geometry.wheel_center_spacing_x * 0.5, params.geometry.wheel_center_spacing_y * 0.5
-        self.xy = np.array([[hx, hy], [-hx, hy], [-hx, -hy], [hx, -hy]], dtype=float)
+        self.xy = np.asarray(params.geometry.xy_tuple, dtype=float)
         J_body_to_wheel = np.zeros((8, 3))
         for i in range(4):
             #[2 * i, :]解释。

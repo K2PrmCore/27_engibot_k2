@@ -59,11 +59,11 @@ OCP_SRC+= swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_
 OCP_SRC+= swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_fun_jac_ut_xt.c
 OCP_SRC+= swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_hess.c
 
-OCP_SRC+= acados_solver_ocp_swerve_predictive_allocator_1533250c.c
+OCP_SRC+= acados_solver_ocp_swerve_predictive_allocator_7b12a28d.c
 
 OCP_OBJ := $(OCP_SRC:.c=.o)
 # for target example
-EX_SRC= main_ocp_swerve_predictive_allocator_1533250c.c
+EX_SRC= main_ocp_swerve_predictive_allocator_7b12a28d.c
 EX_OBJ := $(EX_SRC:.c=.o)
 EX_EXE := $(EX_SRC:.c=)
 
@@ -104,8 +104,8 @@ LDLIBS+= -lm
 LDLIBS+= 
 
 # libraries
-LIBACADOS_SOLVER=libacados_solver_ocp_swerve_predictive_allocator_1533250c.so
-LIBACADOS_OCP_SOLVER=libacados_ocp_solver_ocp_swerve_predictive_allocator_1533250c.so
+LIBACADOS_SOLVER=libacados_solver_ocp_swerve_predictive_allocator_7b12a28d.so
+LIBACADOS_OCP_SOLVER=libacados_ocp_solver_ocp_swerve_predictive_allocator_7b12a28d.so
 
 # virtual targets
 .PHONY : all clean
@@ -150,7 +150,7 @@ ocp_cython: ocp_cython_o
 	-o acados_ocp_solver_pyx.so \
 	-Wl,-rpath=$(LIB_PATH) \
 	acados_ocp_solver_pyx.o \
-	$(abspath .)/libacados_ocp_solver_ocp_swerve_predictive_allocator_1533250c.so \
+	$(abspath .)/libacados_ocp_solver_ocp_swerve_predictive_allocator_7b12a28d.so \
 	$(LDFLAGS) $(LDLIBS)
 
 
@@ -165,8 +165,8 @@ clean_ocp_shared_lib:
 	$(RM) $(OCP_OBJ)
 
 clean_ocp_cython:
-	$(RM) libacados_ocp_solver_ocp_swerve_predictive_allocator_1533250c.so
-	$(RM) acados_solver_ocp_swerve_predictive_allocator_1533250c.o
+	$(RM) libacados_ocp_solver_ocp_swerve_predictive_allocator_7b12a28d.so
+	$(RM) acados_solver_ocp_swerve_predictive_allocator_7b12a28d.o
 	$(RM) acados_ocp_solver_pyx.so
 	$(RM) acados_ocp_solver_pyx.o
 

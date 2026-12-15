@@ -1,13 +1,18 @@
 #include "hardware/devices/dm_motor.hpp"
 
+#include <algorithm>
+#include <cerrno>
+#include <cmath>
+#include <cstdlib>
+#include <stdexcept>
+
 namespace engibot_hardware{
 
 
-inline int float_to_uint(float x_float, float x_min, float x_max, int bits){
-    /* float -> uint, given range and number of bits */
-    float span = x_max - x_min;
-    float offset = x_min;
-    return (int)((x_float - offset) * ((float)((1 << bits) - 1)) / span);
+inline uint16_t float_to_uint(double value, float minimum, float maximum, int bits){
+    // 按电机协议量程限幅后，沿用原来的 float 量化和截断方式。
+    const float bounded = static_cast<float>(std::clamp<double>(value, minimum, maximum));
+    return static_cast<uint16_t>((bounded - minimum) * ((1 << bits) - 1) / (maximum - minimum));
 }
 
 inline float uint_to_float(int x_int, float x_min, float x_max, int bits){
@@ -22,19 +27,47 @@ CallbackReturn DMMotor::on_init( const hardware_interface::ComponentInfo& info)
 {
     const auto& params = info.parameters;
 
-    // direction_ 电机反转，结构反装启用
-    if(params.find("direction") != params.end()){
-        std::string direction_str = params.at("direction");
-        if(direction_str == "true" || direction_str == "1"){
-            direction_ = false;
-        }else{
-            direction_ = true;
+    const auto read_number = [&params](const char* name, double fallback) {
+        const auto it = params.find(name);
+        if (it == params.end()) { return fallback; }
+
+        const auto& text = it->second;
+        char* end = nullptr;
+        errno = 0;
+        const double value = std::strtod(text.c_str(), &end);
+        if (errno == ERANGE || end == text.c_str() || end != text.c_str() + text.size() ||
+            !std::isfinite(value)) {
+            throw std::invalid_argument(std::string(name) + " must be a finite number, got '" + text + "'");
         }
-    }else{
-        direction_ = false;
+        return value;
+    };
+    try {
+        direction_ = read_number("direction", 1.0);
+        gear_ratio_ = read_number("gear_ratio", 1.0);
+        zero_offset_rad_ = read_number("zero_offset_rad", 0.0);
+        if (direction_ != 1.0 && direction_ != -1.0) {
+            throw std::invalid_argument("direction must be +1 or -1");
+        }
+        const double ratio_squared = gear_ratio_ * gear_ratio_;
+        if (gear_ratio_ <= 0.0 || ratio_squared == 0.0 || !std::isfinite(ratio_squared)) {
+            throw std::invalid_argument("gear_ratio must be positive with a finite, nonzero square");
+        }
+
+        position_continuous_ = false;
+        if (const auto it = params.find("position_continuous"); it != params.end()) {
+            const auto& value = it->second;
+            if (value == "true" || value == "True" || value == "1") {
+                position_continuous_ = true;
+            } else if (value != "false" && value != "False" && value != "0") {
+                throw std::invalid_argument("position_continuous must be true or false");
+            }
+        }
+    } catch (const std::exception& error) {
+        RCLCPP_ERROR(*get_logger(), "DM motor %s: %s", info.name.c_str(), error.what());
+        return CallbackReturn::ERROR;
     }
-    //direction log
-    RCLCPP_INFO(*get_logger(), "DMMotor %s direction: %s", info.name.c_str(), direction_ ? "true" : "false");
+    RCLCPP_INFO(*get_logger(), "DM motor %s direction=%+.0f gear_ratio=%g zero_offset_rad=%g",
+        info.name.c_str(), direction_, gear_ratio_, zero_offset_rad_);
 
     //slave_id and master_id
     try{
@@ -154,9 +187,9 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     feedback.TemMOS = frame.data[6];
     feedback.TemRotor = frame.data[7];
 
-    double position = uint_to_float(feedback.PositionFdb, limits_.MinPosition, limits_.MaxPosition, 16);
-    double velocity = uint_to_float(feedback.SpeedFdb, limits_.MinVelocity, limits_.MaxVelocity, 12);
-    double torque = uint_to_float(feedback.TorqueFdb, limits_.MinTorque, limits_.MaxTorque, 12);
+    const double motor_position = uint_to_float(feedback.PositionFdb, limits_.MinPosition, limits_.MaxPosition, 16);
+    const double motor_velocity = uint_to_float(feedback.SpeedFdb, limits_.MinVelocity, limits_.MaxVelocity, 12);
+    const double motor_effort = uint_to_float(feedback.TorqueFdb, limits_.MinTorque, limits_.MaxTorque, 12);
     double tem_mos = static_cast<double>(feedback.TemMOS);
     double tem_rotor = static_cast<double>(feedback.TemRotor);
 
@@ -176,15 +209,12 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     }
 
     double error_label = static_cast<double>(err);
-    if (direction_){
-        position = -position;
-        velocity = -velocity;
-        torque = -torque;
-    }
-
-    state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)] = position;
-    state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)] = velocity;
-    state_interfaces_[static_cast<std::size_t>(StateIndex::TORQUE)] = torque;
+    // 零偏在电机侧。速度与力矩的比例互为倒数，保持两侧功率一致。
+    const double signed_ratio = direction_ * gear_ratio_;
+    state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)] =
+        (motor_position - zero_offset_rad_) / signed_ratio;
+    state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)] = motor_velocity / signed_ratio;
+    state_interfaces_[static_cast<std::size_t>(StateIndex::TORQUE)] = motor_effort * signed_ratio;
     state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_MOS)] = tem_mos;
     state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_ROTOR)] = tem_rotor;
     state_interfaces_[static_cast<std::size_t>(StateIndex::ERROR)] = error_label;
@@ -224,9 +254,9 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
         return CanWriteResult::SUCCESS;
     }
 
-    bool enable = static_cast<bool>(command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)]);
+    const double enable = command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)];
     // 处理使能和失能
-    if (!enable) {
+    if (!std::isfinite(enable) || enable == 0.0) {
         frames.insert_or_assign(disable_frame_.can_id, disable_frame_);
         return CanWriteResult::SUCCESS;
     }
@@ -239,31 +269,41 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
         return CanWriteResult::SUCCESS;
     }
 
-    // 处理命令
-    float position = static_cast<float>(command_interfaces_[static_cast<std::size_t>(CommandIndex::POSITION)]);
-    float velocity = static_cast<float>(command_interfaces_[static_cast<std::size_t>(CommandIndex::VELOCITY)]);
-    float torque = static_cast<float>(command_interfaces_[static_cast<std::size_t>(CommandIndex::TORQUE)]);
-    float kp = static_cast<float>(command_interfaces_[static_cast<std::size_t>(CommandIndex::KP)]);
-    float kd = static_cast<float>(command_interfaces_[static_cast<std::size_t>(CommandIndex::KD)]);
-
-    //  对所有命令进行限制
-    position = std::clamp(position, limits_.MinPosition, limits_.MaxPosition);
-    velocity = std::clamp(velocity, limits_.MinVelocity, limits_.MaxVelocity);
-    torque = std::clamp(torque, limits_.MinTorque, limits_.MaxTorque);
-    kp = std::clamp(kp, 0.0f, limits_.MaxKp);
-    kd = std::clamp(kd, 0.0f, limits_.MaxKd);
-
-    if(direction_){
-        position = -position;
-        velocity = -velocity;
-        torque = -torque;
+    const auto command = [this](CommandIndex index) {
+        return command_interfaces_[static_cast<std::size_t>(index)];
+    };
+    double joint_position = command(CommandIndex::POSITION);
+    const double joint_velocity = command(CommandIndex::VELOCITY);
+    const double joint_effort = command(CommandIndex::TORQUE);
+    const double joint_kp = command(CommandIndex::KP);
+    const double joint_kd = command(CommandIndex::KD);
+    if (!std::isfinite(joint_position) || !std::isfinite(joint_velocity) ||
+        !std::isfinite(joint_effort) || !std::isfinite(joint_kp) || !std::isfinite(joint_kd)) {
+        return CanWriteResult::ERROR;
     }
 
-    uint16_t position_int = float_to_uint(position, limits_.MinPosition, limits_.MaxPosition, 16);
-    uint16_t velocity_int = float_to_uint(velocity, limits_.MinVelocity, limits_.MaxVelocity, 12);
-    uint16_t torque_int = float_to_uint(torque, limits_.MinTorque, limits_.MaxTorque, 12);
-    uint16_t kp_int = float_to_uint(kp, 0.0f, limits_.MaxKp, 12);
-    uint16_t kd_int = float_to_uint(kd, 0.0f, limits_.MaxKd, 12);
+    const double signed_ratio = direction_ * gear_ratio_;
+    double motor_position = 0.0;
+    // 等待使能或纯力矩控制时保留空位置字段。有位置增益时，关节零位仍须加零偏。
+    if (joint_kp > 0.0 || joint_position != 0.0) {
+        if (position_continuous_) {
+            const double current = state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)];
+            joint_position = current + std::remainder(joint_position - current, 2.0 * M_PI);
+        }
+        motor_position = zero_offset_rad_ + signed_ratio * joint_position;
+    }
+    const double motor_velocity = signed_ratio * joint_velocity;
+    const double motor_effort = joint_effort / signed_ratio;
+    // MIT 在电机侧计算误差与力矩，两个增益都需要除以速比平方。
+    const double ratio_squared = gear_ratio_ * gear_ratio_;
+    const double motor_kp = joint_kp / ratio_squared;
+    const double motor_kd = joint_kd / ratio_squared;
+
+    const auto position_int = float_to_uint(motor_position, limits_.MinPosition, limits_.MaxPosition, 16);
+    const auto velocity_int = float_to_uint(motor_velocity, limits_.MinVelocity, limits_.MaxVelocity, 12);
+    const auto torque_int = float_to_uint(motor_effort, limits_.MinTorque, limits_.MaxTorque, 12);
+    const auto kp_int = float_to_uint(motor_kp, 0.0f, limits_.MaxKp, 12);
+    const auto kd_int = float_to_uint(motor_kd, 0.0f, limits_.MaxKd, 12);
 
     // 打包
     can_frame frame = {};

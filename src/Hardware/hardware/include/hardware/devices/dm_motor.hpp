@@ -91,9 +91,12 @@ protected:
     std::vector<double> state_interfaces_;
     std::vector<double> command_interfaces_;
 
-    bool direction_ = false;
-
 private:
+    double direction_ = 1.0;
+    double gear_ratio_ = 1.0;
+    double zero_offset_rad_ = 0.0;  // 关节零位对应的电机协议角
+    bool position_continuous_ = false;
+
     size_t expected_state_interface_count_() const {
         return 6;
     }

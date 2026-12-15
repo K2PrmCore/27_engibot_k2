@@ -11,6 +11,7 @@ namespace engibot_mujoco
 namespace
 {
 constexpr std::int64_t max_period_ns = 100'000'000;  // Controller feedback timeout, 100 ms.
+constexpr double snapshot_period = 0.01;  // 100 Hz, simulation time.
 constexpr std::int64_t publish_period_ns = 5'000'000;  // Reference chassis IMU, 200 Hz.
 }  // namespace
 
@@ -50,12 +51,15 @@ MujocoSystem::CallbackReturn MujocoSystem::on_configure(const rclcpp_lifecycle::
         return CallbackReturn::ERROR;
     }
     last_feedback_ = Clock::now();
+    const auto & params = info_.hardware_parameters;
+    const auto viewer = params.find("viewer_topic");
+    const auto qos = rclcpp::SensorDataQoS().keep_last(1);
     try {
-        if (chassis_dof_ >= 0) {
-            const auto & params = info_.hardware_parameters;
+        if (chassis_dof_ >= 0 || viewer != params.end()) {
             node_ = std::make_shared<rclcpp::Node>(
                 "engibot_mujoco", rclcpp::NodeOptions().use_global_arguments(false));
-            const auto qos = rclcpp::SensorDataQoS().keep_last(1);
+        }
+        if (chassis_dof_ >= 0) {
             imu_ = std::make_unique<realtime_tools::RealtimePublisher<Imu>>(
                 node_->create_publisher<Imu>(params.at("imu_topic"), qos));
             pose_ = std::make_unique<realtime_tools::RealtimePublisher<Pose>>(
@@ -67,6 +71,19 @@ MujocoSystem::CallbackReturn MujocoSystem::on_configure(const rclcpp_lifecycle::
     } catch (const std::exception & error) {
         fail(error.what());
         return CallbackReturn::ERROR;
+    }
+    if (viewer != params.end()) {
+        try {
+            snapshot_ = std::make_unique<realtime_tools::RealtimePublisher<Snapshot>>(
+                node_->create_publisher<Snapshot>(viewer->second, qos));
+            snapshot_->msg_ = make_snapshot(*model_);
+            next_snapshot_time_ = 0.0;
+            publish_snapshot();
+        } catch (const std::exception & error) {
+            snapshot_.reset();
+            RCLCPP_WARN(rclcpp::get_logger("engibot_mujoco"),
+                "Viewer snapshots disabled: %s", error.what());
+        }
     }
     read_feedback();
     return CallbackReturn::SUCCESS;
@@ -91,6 +108,7 @@ MujocoSystem::CallbackReturn MujocoSystem::on_activate(const rclcpp_lifecycle::S
 
 MujocoSystem::CallbackReturn MujocoSystem::on_deactivate(const rclcpp_lifecycle::State &)
 {
+    publish_snapshot();
     clear_commands();
     return CallbackReturn::SUCCESS;
 }
@@ -135,6 +153,7 @@ void MujocoSystem::clear_commands()
 
 void MujocoSystem::release_data()
 {
+    snapshot_.reset();
     imu_.reset();
     pose_.reset();
     node_.reset();
@@ -203,6 +222,15 @@ void MujocoSystem::read_feedback()
         joint.feedback.effort = data_->qfrc_applied[joint.dof];
         joint.feedback.feedback_age = age;
         joint.feedback.error_label = joint.enabled ? 1.0 : 0.0;
+    }
+}
+
+void MujocoSystem::publish_snapshot()
+{
+    if (snapshot_ && snapshot_->trylock()) {
+        capture_snapshot(*model_, *data_, snapshot_->msg_);
+        snapshot_->unlockAndPublish();
+        next_snapshot_time_ = data_->time + snapshot_period;
     }
 }
 
@@ -291,6 +319,9 @@ MujocoSystem::ReturnType MujocoSystem::write(
             publish_elapsed_ns_ += step_ns_;
         }
         last_feedback_ = Clock::now();
+    }
+    if (snapshot_ && data_->time >= next_snapshot_time_) {
+        publish_snapshot();
     }
     return ReturnType::OK;
 }

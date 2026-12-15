@@ -19,6 +19,7 @@
 #include <sensor_msgs/msg/imu.hpp>
 
 #include "mit.hpp"
+#include "snapshot.hpp"
 
 namespace
 {
@@ -61,7 +62,7 @@ protected:
     static void SetUpTestSuite() { rclcpp::init(0, nullptr); }
     static void TearDownTestSuite() { rclcpp::shutdown(); }
 
-    void start(const std::string & file, std::size_t count)
+    void start(const std::string & file, std::size_t count, const std::string & topic = "")
     {
         std::ifstream stream(std::string(TEST_URDF_DIR) + "/" + file);
         ASSERT_TRUE(stream);
@@ -71,6 +72,10 @@ protected:
         auto & info = systems.front();
         ASSERT_EQ(info.hardware_class_type, "engibot_mujoco/MujocoSystem");
         ASSERT_EQ(info.joints.size(), count);
+        EXPECT_EQ(info.hardware_parameters.count("viewer_topic"), 0u);
+        if (!topic.empty()) {
+            info.hardware_parameters["viewer_topic"] = topic;
+        }
         std::reverse(info.joints.begin(), info.joints.end());
         system = loader.createSharedInstance(info.hardware_class_type);
         ASSERT_EQ(system->on_init(info), CallbackReturn::SUCCESS);
@@ -173,6 +178,49 @@ TEST_F(Simulation, StopFaultAndReconfigure)
     ASSERT_EQ(system->on_shutdown(previous), CallbackReturn::SUCCESS);
 }
 
+TEST_F(Simulation, SnapshotStreamSurvivesReconfigureAndLossOfViewer)
+{
+    using engibot_mujoco::Snapshot;
+    const std::string topic = "/test_mujoco/snapshot";
+    auto node = std::make_shared<rclcpp::Node>("test_mujoco_snapshot");
+    ASSERT_NO_FATAL_FAILURE(start("arm.urdf", 6, topic));
+    for (int run = 0; run < 2; ++run) {
+        if (run) {
+            ASSERT_EQ(system->on_deactivate(previous), CallbackReturn::SUCCESS);
+            ASSERT_EQ(system->on_cleanup(previous), CallbackReturn::SUCCESS);
+            ASSERT_EQ(system->on_configure(previous), CallbackReturn::SUCCESS);
+            ASSERT_EQ(system->on_activate(previous), CallbackReturn::SUCCESS);
+        }
+        set("joint_1/enable", 1.0);
+        set("joint_1/effort", 2.0);
+        std::vector<double> positions{0.0};
+        std::vector<double> velocities{0.0};
+        const auto deadline = std::chrono::steady_clock::now() + 3s;
+        // Each run gets a fresh volatile reader, so a queued frame from
+        // before cleanup cannot pass for the first frame after reconfigure.
+        Snapshot::ConstSharedPtr frame;
+        auto sub = node->create_subscription<Snapshot>(topic, rclcpp::SensorDataQoS().keep_last(1),
+            [&](Snapshot::ConstSharedPtr msg) { frame = msg; });
+        while (!frame || frame->data.empty() || frame->data[0] < 0.01) {
+            ASSERT_LT(std::chrono::steady_clock::now(), deadline);
+            tick(1ms);
+            positions.push_back(state("joint_1/position"));
+            velocities.push_back(state("joint_1/velocity"));
+            std::this_thread::sleep_for(1ms);
+            rclcpp::spin_some(node);
+        }
+        ASSERT_EQ(frame->data.size(), 13u);
+        const auto step = static_cast<std::size_t>(std::llround(frame->data[0] * 1000));
+        ASSERT_LT(step, positions.size());
+        EXPECT_DOUBLE_EQ(frame->data[1], positions[step]);
+        EXPECT_DOUBLE_EQ(frame->data[7], velocities[step]);
+    }
+    const double position = state("joint_1/position");
+    tick(10ms);
+    EXPECT_NE(state("joint_1/position"), position);
+    EXPECT_EQ(system->on_shutdown(previous), CallbackReturn::SUCCESS);
+}
+
 TEST_F(Simulation, MobileRobotGroundContactAndChassisFeedback)
 {
     using Pose = geometry_msgs::msg::PoseStamped;
@@ -214,7 +262,8 @@ TEST_F(Simulation, MobileRobotGroundContactAndChassisFeedback)
     EXPECT_GE(imu.angular_velocity_covariance[0], 0.0);
     EXPECT_EQ(imu.linear_acceleration_covariance[0], -1.0);
     EXPECT_EQ(pose.header.frame_id, "world");
-    EXPECT_GT(pose.pose.position.z, 0.03);  // No floor would give a free fall.
+    // R2 wheel centres are 62.383 mm below dummy_link. Allow compliance and pitch.
+    EXPECT_NEAR(pose.pose.position.z, 0.12738268941546586, 0.02);
     EXPECT_GT(pose.pose.position.x, 0.005);
 }
 }  // namespace

@@ -79,19 +79,21 @@ double nearest_steer_theta(double angle, double anchor)
     return difference < 0.0 ? positive : negative;
 }
 
+// R2 steering pivots in FL, RL, RR, FR order. Match the fixed Jacobian in params.py.
+constexpr double hx = 0.180;
+constexpr double hy = 0.185;
+constexpr ModuleValues module_x{hx, -hx, -hx, hx};
+constexpr ModuleValues module_y{hy, hy, -hy, -hy};
+
 StageReference make_reference(
     const BodyVelocity & target_velocity, const State & measured,
     const JointValues & omega_limit, double wheel_radius)
 {
-    constexpr double hx = 0.446 / 2.0;
-    constexpr double hy = 0.365 / 2.0;
-    constexpr ModuleValues x{hx, -hx, -hx, hx};
-    constexpr ModuleValues y{hy, hy, -hy, -hy};
     StageReference y_ref{};
     std::copy(target_velocity.begin(), target_velocity.end(), y_ref.begin());
     for (std::size_t i = 0; i < module_count; ++i) {
-        const double vx = target_velocity[0] - y[i] * target_velocity[2];
-        const double vy = target_velocity[1] + x[i] * target_velocity[2];
+        const double vx = target_velocity[0] - module_y[i] * target_velocity[2];
+        const double vy = target_velocity[1] + module_x[i] * target_velocity[2];
         const double theta = nearest_steer_theta(std::atan2(vy, vx), measured[steer_theta + i]);
         const double omega = (vx * std::cos(theta) + vy * std::sin(theta)) / wheel_radius;
         y_ref[drive_omega + i] = std::clamp(omega, -omega_limit[i], omega_limit[i]);
@@ -217,6 +219,33 @@ struct Solver::Workspace
         return all_finite(next);
     }
 
+    // A stale acados model has the same dimensions. Probe its actual yaw row once
+    // at construction, with each wheel pointing along X and then Y.
+    bool matches_geometry()
+    {
+        if (p[radius] != 0.065) {
+            return false;
+        }
+        constexpr double sum_r2 = module_count * (hx * hx + hy * hy);
+        for (std::size_t i = 0; i < module_count; ++i) {
+            for (const bool lateral : {false, true}) {
+                State x{}, next{};
+                JointValues u{};
+                x[steer_theta + i] = lateral ? 0.5 * pi : 0.0;
+                u[i] = 0.01;
+                if (!predict(0, x, u, next)) {
+                    return false;
+                }
+                const double speed = p[radius] * next[drive_omega + i];
+                const double yaw = (lateral ? module_x[i] : -module_y[i]) * speed / sum_r2;
+                if (std::abs(speed) < 1e-10 || std::abs(next[2] - yaw) > 1e-10) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     bool prepare(const BodyVelocity & target_velocity)
     {
         auto * config = capsule.nlp_config;
@@ -312,6 +341,10 @@ Solver::Solver(double power_limit_w)
     auto * dims = capsule.nlp_dims;
     auto * in = capsule.nlp_in;
     ocp_nlp_in_get(config, dims, in, 0, "p", w.p.data());
+    if (!w.matches_geometry()) {
+        throw std::runtime_error(
+            "Swerve geometry mismatch: regenerate acados C and JSON with model/acados_codegen.py");
+    }
     w.p[power_limit] = power_limit_w;
     ocp_nlp_constraints_model_get(config, dims, in, 0, "uh", w.torque_limit.data());
     ocp_nlp_constraints_model_get(config, dims, in, 1, "ubx", w.omega_limit.data());

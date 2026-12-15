@@ -1,8 +1,0 @@
-<library path="engibot_guarded_hardware_reference">
-  <class name="engibot_guarded_hardware_reference/GuardedCanSystem"
-         type="engibot_guarded_hardware_reference::GuardedCanSystem"
-         base_class_type="hardware_interface::SystemInterface"/>
-  <class name="engibot_guarded_hardware_reference/MockSystem"
-         type="engibot_guarded_hardware_reference::MockSystem"
-         base_class_type="hardware_interface::SystemInterface"/>
-</library>

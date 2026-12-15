@@ -8,27 +8,14 @@
     <xacro:include filename="geometry/gimbal.xacro"/>
     <xacro:include filename="geometry/swerve.xacro"/>
 
-    <link name="dummy_link">
-        <xacro:if value="${backend == 'mujoco'}">
-            <!-- Simulation chassis only, from 27_engibot_ref / robot_full_flow_gz.urdf.xacro.
-                 The rotating base_link has its own inertia in geometry/arm.xacro. -->
-            <inertial>
-                <origin xyz="0 0 0.10"/>
-                <mass value="32.0"/>
-                <inertia ixx="0.75" ixy="0" ixz="0" iyy="0.95" iyz="0" izz="1.35"/>
-            </inertial>
-        </xacro:if>
-    </link>
-    <xacro:arm parent_link="dummy_link" mount_joint="false"
-        include_effector="${backend != 'mujoco'}" include_collision="${backend != 'mujoco'}"/>
     <xacro:swerve_chassis parent_link="dummy_link"/>
-    <xacro:gimbal parent_link="dummy_link" child_link="base_link"
-        create_yaw_link="false" mount_xyz="0 0 0"/>
+    <xacro:gimbal parent_link="dummy_link" child_link="base_link"/>
+    <xacro:arm mount_joint="false" include_effector="${backend == 'hardware'}"/>
 
     <xacro:if value="${backend == 'hardware'}">
         <xacro:include filename="control/hardware_control.xacro"/>
         <xacro:hardware_ros2_control name="Swerve" can_port="can0"/>
-        <xacro:hardware_ros2_control name="Gimbal" can_port="can0"/>
+        <xacro:hardware_ros2_control name="Gimbal" can_port="can1"/>
         <xacro:hardware_ros2_control name="Arm" can_port="can1"/>
     </xacro:if>
 
@@ -38,12 +25,6 @@
     </xacro:if>
 
     <xacro:if value="${backend == 'mujoco'}">
-        <!-- Keep the empty tool frame at its v3 origin without a massless moving body. -->
-        <link name="effector"/>
-        <joint name="effector_joint" type="fixed">
-            <parent link="link_6"/>
-            <child link="effector"/>
-        </joint>
         <xacro:include filename="control/mujoco_control.xacro"/>
         <xacro:mujoco_ros2_control mobile="true"/>
     </xacro:if>

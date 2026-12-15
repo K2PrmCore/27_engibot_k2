@@ -5,7 +5,7 @@
     <xacro:macro name="mujoco_ros2_control" params="mobile">
         <!-- No package:// mesh lookup in the headless physics model. -->
         <mujoco>
-            <compiler discardvisual="true" fusestatic="true"/>
+            <compiler discardvisual="true" inertiafromgeom="false" fusestatic="true"/>
             <option timestep="0.001"/>
         </mujoco>
         <ros2_control name="EngibotMuJoCo" type="system">

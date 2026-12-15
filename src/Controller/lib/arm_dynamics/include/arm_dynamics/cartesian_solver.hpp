@@ -41,8 +41,7 @@ public:
     ArmDynamicsModel(const ArmDynamicsModel &) = delete;
     ArmDynamicsModel & operator=(const ArmDynamicsModel &) = delete;
 
-    // Parses the fixed-base arm URDF, then overlays identified inertias in URDF link
-    // frames and identified actuator/friction parameters.
+    // URDF owns all link inertias. Only joints (armature and friction) come from YAML.
     bool initialize(
         const std::string & model_urdf_path,
         const std::string & identified_parameters_path,

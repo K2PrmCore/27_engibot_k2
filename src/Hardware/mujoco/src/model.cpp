@@ -13,41 +13,6 @@ namespace engibot_mujoco
 namespace
 {
 
-constexpr char free_joint[] = "chassis_free_joint";
-
-void add_mobile_base(mjSpec * spec, const std::string & chassis_link)
-{
-    auto * chassis = mjs_findBody(spec, chassis_link.c_str());
-    if (!chassis || !(chassis->mass > 0.0)) {
-        throw std::runtime_error("Missing chassis inertia for " + chassis_link);
-    }
-
-    // The four v3 wheel centres lie in the chassis xy plane. Start tangent to z = 0.
-    double radius = 0.0;
-    for (const char * name : {"front_left_wheel", "rear_left_wheel",
-            "rear_right_wheel", "front_right_wheel"}) {
-        auto * wheel = mjs_findBody(spec, name);
-        auto * element = wheel ? mjs_firstChild(wheel, mjOBJ_GEOM, 0) : nullptr;
-        auto * cylinder = element ? mjs_asGeom(element) : nullptr;
-        if (!cylinder || cylinder->type != mjGEOM_CYLINDER || !(cylinder->size[0] > 0.0) ||
-            (radius > 0.0 && radius != cylinder->size[0])) {
-            throw std::runtime_error(std::string("Invalid wheel collision cylinder: ") + name);
-        }
-        radius = cylinder->size[0];
-    }
-    chassis->pos[2] = radius;
-    auto * base = mjs_addFreeJoint(chassis);
-    if (!base || mjs_setName(base->element, free_joint) != 0) {
-        throw std::runtime_error("Cannot create chassis free joint");
-    }
-
-    auto * ground = mjs_addGeom(mjs_findBody(spec, "world"), nullptr);
-    ground->type = mjGEOM_PLANE;
-    ground->size[0] = 0.0;
-    ground->size[1] = 0.0;
-    ground->size[2] = radius;  // Plane grid spacing for rendering only.
-}
-
 MitLimits read_limits(
     const hardware_interface::ComponentInfo & joint, const tinyxml2::XMLElement & robot,
     const mjModel & model, int id)
@@ -112,10 +77,6 @@ bool matches(
 
 void MujocoSystem::load_model()
 {
-    static_assert(mjVERSION_HEADER == 4001000, "Expected MuJoCo 4.1.0 headers");
-    if (mj_version() != mjVERSION_HEADER) {
-        throw std::runtime_error(std::string("Expected MuJoCo 4.1.0, loaded ") + mj_versionString());
-    }
     tinyxml2::XMLDocument urdf;
     if (urdf.Parse(info_.original_xml.c_str()) != tinyxml2::XML_SUCCESS ||
         !urdf.FirstChildElement("robot")) {
@@ -127,20 +88,12 @@ void MujocoSystem::load_model()
         throw std::runtime_error("Expected one ros2_control system for the entire model");
     }
 
-    char error[1024]{};
-    std::unique_ptr<mjSpec, decltype(&mj_deleteSpec)> spec(
-        mj_parseXMLString(info_.original_xml.c_str(), nullptr, error, sizeof(error)), mj_deleteSpec);
-    if (!spec) {
-        throw std::runtime_error(error);
-    }
     const auto chassis = info_.hardware_parameters.find("chassis_link");
     const bool mobile = chassis != info_.hardware_parameters.end();
-    if (mobile) {
-        add_mobile_base(spec.get(), chassis->second);
-    }
-    model_.reset(mj_compile(spec.get(), nullptr));
-    if (!model_) {
-        throw std::runtime_error(mjs_getError(spec.get()));
+    auto spec = parse_model(info_.original_xml, mobile ? chassis->second : "");
+    model_ = compile_model(*spec);
+    if (model_->nmesh != 0) {
+        throw std::runtime_error("Visual meshes must be discarded by the physics importer");
     }
     const auto count = static_cast<mjtSize>(info_.joints.size());
     if (model_->nq != count + (mobile ? 7 : 0) || model_->nv != count + (mobile ? 6 : 0)) {

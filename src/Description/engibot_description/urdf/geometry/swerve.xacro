@@ -1,36 +1,29 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:macro name="swerve_wheel_hub_visual" params="name y">
-        <visual name="${name}">
-            <origin xyz="0 ${y} 0" rpy="${pi / 2} 0 0"/>
-            <geometry><cylinder radius="0.031" length="0.004"/></geometry>
-            <material name="swerve_hub_sand"><color rgba="0.91 0.79 0.60 0.98"/></material>
-        </visual>
-    </xacro:macro>
-
+    <!-- The rear modules reuse the front meshes rotated by pi about Z.
+         Rz(pi) also flips the X/Y first moments and XZ/YZ products, not the joint axes. -->
     <xacro:macro name="swerve_module" params="prefix x y parent_link">
-        <xacro:property name="wheel_radius" value="0.065"/>
-        <xacro:property name="wheel_width" value="0.05"/>
-        <xacro:property name="steer_height" value="0.05"/>
-        <xacro:property name="hub_offset" value="0.026"/>
-
-        <!-- Both links use simulation mass and inertia values from robot_full_flow_gz.urdf.xacro in 27_engibot_ref. -->
+        <xacro:property name="side_x" value="${1 if x > 0 else -1}"/>
+        <xacro:property name="visual_yaw" value="${0 if x > 0 else pi}"/>
         <link name="${prefix}_steer">
             <inertial>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <mass value="0.25"/>
-                <inertia ixx="0.0004" ixy="0" ixz="0" iyy="0.0004" iyz="0" izz="0.0004"/>
+                <origin xyz="${side_x * 0.00792882200597661} ${side_x * 0.002289326464713012} 0.04418323187886592"/>
+                <mass value="0.7945870670222662"/>
+                <inertia ixx="0.002603871281193637" ixy="1.743493169079026e-05" ixz="${side_x * 0.000156457627030523}"
+                    iyy="0.002401274986914049" iyz="${side_x * 6.567517203508684e-05}" izz="0.001332303258377237"/>
             </inertial>
             <visual>
-                <!-- Raise only the steering visual by 90 mm so its base touches the top of the tire. -->
-                <origin xyz="0 0 ${wheel_radius + steer_height / 2}" rpy="0 0 0"/>
-                <geometry><cylinder radius="${wheel_radius}" length="${steer_height}"/></geometry>
-                <material name="swerve_steer_copper"><color rgba="0.77 0.28 0.18 0.97"/></material>
+                <origin xyz="0 0 0" rpy="0 0 ${visual_yaw}"/>
+                <geometry><mesh filename="package://engibot_description/meshes/0920_r2/steer.stl"/></geometry>
             </visual>
+            <collision>
+                <origin xyz="0 0 0.098"/>
+                <geometry><cylinder radius="0.050" length="0.056"/></geometry>
+            </collision>
         </link>
         <joint name="${prefix}_steer2dummy_joint" type="continuous">
-            <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+            <origin xyz="${x} ${y} -0.06238268941546586"/>
             <parent link="${parent_link}"/>
             <child link="${prefix}_steer"/>
             <axis xyz="0 0 1"/>
@@ -38,24 +31,22 @@
 
         <link name="${prefix}_wheel">
             <inertial>
-                <origin xyz="0 0 0" rpy="0 0 0"/>
-                <mass value="0.65"/>
-                <inertia ixx="0.00155" ixy="0" ixz="0" iyy="0.00275" iyz="0" izz="0.00155"/>
+                <origin xyz="${-side_x * 2.148281552649678e-14} ${-side_x * 0.001143655088797477} -2.214908811914995e-12"/>
+                <mass value="0.4574018689663553"/>
+                <inertia ixx="0.0006584705658476934" ixy="5.692061405548898e-17" ixz="${side_x * 2.075887100898027e-14}"
+                    iyy="0.001260748295159376" iyz="${side_x * 1.698011463273976e-14}" izz="0.0006584705658057473"/>
             </inertial>
             <visual>
-                <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
-                <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
-                <material name="swerve_tire_warm_charcoal"><color rgba="0.19 0.13 0.11 1"/></material>
+                <origin xyz="0 0 0" rpy="0 0 ${visual_yaw}"/>
+                <geometry><mesh filename="package://engibot_description/meshes/0920_r2/wheel.stl"/></geometry>
             </visual>
-            <xacro:swerve_wheel_hub_visual name="hub_left" y="${hub_offset}"/>
-            <xacro:swerve_wheel_hub_visual name="hub_right" y="${-hub_offset}"/>
             <collision>
-                <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
-                <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+                <origin xyz="0 0 0" rpy="${-pi / 2} 0 0"/>
+                <geometry><cylinder radius="0.065" length="0.025"/></geometry>
             </collision>
         </link>
         <joint name="${prefix}_wheel2steer_joint" type="continuous">
-            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <origin xyz="${side_x * 0.000278860090972} 0 0"/>
             <parent link="${prefix}_steer"/>
             <child link="${prefix}_wheel"/>
             <axis xyz="0 1 0"/>
@@ -63,9 +54,31 @@
     </xacro:macro>
 
     <xacro:macro name="swerve_chassis" params="parent_link:=dummy_link">
-        <xacro:property name="half_wheelbase" value="0.223"/>
-        <xacro:property name="half_track" value="0.1825"/>
+        <!-- Fixed suspension A. The crossed boxes leave the swept wheel volumes clear. -->
+        <link name="${parent_link}">
+            <inertial>
+                <origin xyz="0.0008659846947288532 -0.0005158315252623061 0.02682272263825153" rpy="0 0 0"/>
+                <mass value="11.04311771696923"/>
+                <inertia ixx="0.2521738316359133" ixy="0.0002088011380046088" ixz="-0.0003083041038853885" iyy="0.2889321426666622" iyz="-3.729771861465535e-05" izz="0.5151630561928537"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <mesh filename="package://engibot_description/meshes/0920_r2/dummy_link.stl"/>
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.016" rpy="0 0 0"/>
+                <geometry><box size="0.560 0.200 0.116"/></geometry>
+            </collision>
+            <collision>
+                <origin xyz="0 0 0.016" rpy="0 0 0"/>
+                <geometry><box size="0.190 0.570 0.116"/></geometry>
+            </collision>
+        </link>
 
+        <xacro:property name="half_wheelbase" value="0.180"/>
+        <xacro:property name="half_track" value="0.185"/>
         <xacro:swerve_module prefix="front_left"  x="${half_wheelbase}"  y="${half_track}"  parent_link="${parent_link}"/>
         <xacro:swerve_module prefix="rear_left"   x="${-half_wheelbase}" y="${half_track}"  parent_link="${parent_link}"/>
         <xacro:swerve_module prefix="rear_right"  x="${-half_wheelbase}" y="${-half_track}" parent_link="${parent_link}"/>

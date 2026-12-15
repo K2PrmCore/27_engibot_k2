@@ -1,6 +1,5 @@
 #include "arm_dynamics/cartesian_solver.hpp"
 
-#include <array>
 #include <cmath>
 #include <exception>
 #include <utility>
@@ -18,24 +17,6 @@
 
 namespace engibot_arm_controller
 {
-
-namespace
-{
-
-struct LinkParameters
-{
-    double mass{0.0};
-    Eigen::Vector3d first_moment{Eigen::Vector3d::Zero()};
-    Eigen::Matrix3d inertia_origin{Eigen::Matrix3d::Zero()};
-};
-
-template<typename Derived>
-bool finite_matrix(const Eigen::MatrixBase<Derived> & value)
-{
-    return value.allFinite();
-}
-
-}  // namespace
 
 ArmDynamicsModel::ArmDynamicsModel() = default;
 ArmDynamicsModel::~ArmDynamicsModel() = default;
@@ -63,14 +44,13 @@ bool ArmDynamicsModel::initialize(
             error = "identified parameters must declare parameter_frame: urdf_link";
             return false;
         }
-        const YAML::Node identified_links = identified["links"];
         const YAML::Node identified_joints = identified["joints"];
-        if (!identified_links.IsMap() || !identified_joints.IsMap() ||
-            identified_links.size() != kDof || identified_joints.size() != kDof) {
-            error = "expected identified parameters for six links and six joints";
+        if (!identified_joints.IsMap() || identified_joints.size() != kDof) {
+            error = "expected actuator parameters for six joints";
             return false;
         }
 
+        // Only the actuator terms transfer. The legacy YAML links describe an older arm.
         pinocchio::Model model;
         pinocchio::urdf::buildModel(model_urdf_path, model);
         model.gravity.linear() = Eigen::Vector3d(0.0, 0.0, -9.81);
@@ -105,44 +85,12 @@ bool ArmDynamicsModel::initialize(
             }
             parent_frame = frame_id;
 
-            const YAML::Node link = identified_links[link_name];
-            if (!link || !link["mass"] || !link["first_moment"] ||
-                link["first_moment"].size() != 3U || !link["inertia_origin"] ||
-                link["inertia_origin"].size() != 3U)
-            {
-                error = "missing or malformed identified inertia for " + link_name;
+            const auto & inertia = model.inertias[joint_id];
+            if (!(inertia.mass() > 0.0) || !std::isfinite(inertia.mass()) ||
+                !inertia.lever().allFinite() || !inertia.inertia().matrix().allFinite()) {
+                error = "invalid URDF inertia for " + link_name;
                 return false;
             }
-            LinkParameters params;
-            params.mass = link["mass"].as<double>();
-            for (std::size_t row = 0; row < 3U; ++row) {
-                params.first_moment(static_cast<Eigen::Index>(row)) =
-                    link["first_moment"][row].as<double>();
-                if (!link["inertia_origin"][row] || link["inertia_origin"][row].size() != 3U) {
-                    error = "invalid inertia_origin dimensions for " + link_name;
-                    return false;
-                }
-                for (std::size_t column = 0; column < 3U; ++column) {
-                    params.inertia_origin(
-                        static_cast<Eigen::Index>(row), static_cast<Eigen::Index>(column)) =
-                        link["inertia_origin"][row][column].as<double>();
-                }
-            }
-            if (!std::isfinite(params.mass) || params.mass <= 0.0 ||
-                !finite_matrix(params.first_moment) || !finite_matrix(params.inertia_origin))
-            {
-                error = "non-finite or non-positive inertia for " + link_name;
-                return false;
-            }
-            const Eigen::Vector3d com = params.first_moment / params.mass;
-            const Eigen::Matrix3d inertia_com = params.inertia_origin - params.mass *
-                (com.squaredNorm() * Eigen::Matrix3d::Identity() - com * com.transpose());
-            if (!finite_matrix(com) || !finite_matrix(inertia_com)) {
-                error = "inertia conversion produced non-finite values for " + link_name;
-                return false;
-            }
-            // The URDF child-link frame is the Pinocchio body frame, checked above.
-            model.inertias[joint_id] = pinocchio::Inertia(params.mass, com, inertia_com);
 
             joint_params_[i].lower_limit = model.lowerPositionLimit[static_cast<Eigen::Index>(i)];
             joint_params_[i].upper_limit = model.upperPositionLimit[static_cast<Eigen::Index>(i)];

@@ -12,6 +12,14 @@ class CostScalingTest(unittest.TestCase):
         return KinematicRTICore(DEFAULT_PARAMS).prepare(
             RawFeedback(), np.array([vx, 0.0, 0.0]), np.array([300.0, 50.0]), 0.004)
 
+    def test_r2_pivots_and_yaw(self):
+        xy = np.array([[0.180, 0.185], [-0.180, 0.185], [-0.180, -0.185], [0.180, -0.185]])
+        core = KinematicRTICore(DEFAULT_PARAMS)
+        np.testing.assert_array_equal(core.model.xy, xy)
+        # Pure +yaw has module velocities (-y, x) in FL, RL, RR, FR order.
+        delta = np.column_stack((-xy[:, 1], xy[:, 0])).ravel()
+        np.testing.assert_allclose(core.model.J_wheel_to_body @ delta, [0, 0, 1], atol=1e-14)
+
     def test_command_clamp(self):
         p = KinematicRTICore(DEFAULT_PARAMS).prepare(
             RawFeedback(), np.array([6.0, -7.0, 8.0]), np.array([300.0, 50.0]), 0.004)
@@ -34,8 +42,8 @@ class CostScalingTest(unittest.TestCase):
         self.assertEqual(len(w), 20)
         for index, value in expected.items():
             self.assertAlmostEqual(w[index], value, places=15)
-        ik_wheel_limit = np.hypot(5.0 + 0.5 * 0.365 * 5.0,
-                                  5.0 + 0.5 * 0.446 * 5.0) / 0.065
+        ik_wheel_limit = np.hypot(5.0 + 0.5 * 0.370 * 5.0,
+                                  5.0 + 0.5 * 0.360 * 5.0) / 0.065
         np.testing.assert_allclose(w[3:7], np.full(4, 1.0 / ik_wheel_limit ** 2))
         np.testing.assert_allclose(w[7:11], np.full(4, 1.0 / (0.5 * np.pi) ** 2))
         self.assertAlmostEqual(w[11], 1.0, places=15)

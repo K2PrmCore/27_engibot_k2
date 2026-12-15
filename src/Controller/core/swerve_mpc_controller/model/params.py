@@ -48,9 +48,10 @@ RTI_VARIANT = "kinematic_physical_state_mit_power_derating_v4"
 
 @dataclass(frozen=True)
 class Geometry:
-    wheel_center_spacing_x : float = 0.446
-    wheel_center_spacing_y : float = 0.365
-    wheel_d_radius : float = 0.065
+    # R2 steering pivots. The fixed Jacobian neglects the ±0.279 mm local wheel offset.
+    wheel_center_spacing_x: float = 0.360
+    wheel_center_spacing_y: float = 0.370
+    wheel_d_radius: float = 0.065
 
     @property
     def xy_tuple(self) -> Tuple[Tuple[float, float], ...]:
@@ -72,9 +73,10 @@ class Dynamics:
     drive_coulomb_scale: float = 0.20
     steer_coulomb_scale: float = 0.10
 
-    #
-    mass: float = 15.0
-    yaw_inertia: float = 0.8
+    # Reference only: complete R2, all joints locked at q=0, yaw about dummy_link Z.
+    # The kinematic allocator uses the per-axis effective inertias above, not these values.
+    mass: float = 27.781566478551635
+    yaw_inertia: float = 1.4235428583830672
 
 
 @dataclass(frozen=True)
