@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<scene version="1" name="test">
+    <!-- Temporary illustrative friction targets, not measured. The values are
+         applied only to explicit wheel-ground contact pairs; condim is 3. -->
+    <materials>
+        <material name="normal" rgba="0.42 0.45 0.49 1.0" friction="1.0" condim="3"/>
+        <material name="slippery" rgba="0.16 0.43 0.78 1.0" friction="0.5" condim="3"/>
+        <material name="rough" rgba="0.72 0.42 0.16 1.0" friction="1.2" condim="3"/>
+    </materials>
+    <!-- Open spawn area around the origin (x range [-1.8, 1.8] before the first
+         obstacle is 1.376 m away at the passage corner). -->
+    <spawn x="0.0" y="0.0" z="0.0" yaw="0.0"/>
+    <geoms>
+        <!-- Finite ground strips, x in [-3.6, 4.8], y in [-3.0, 3.0], top at z=0.
+             Adjacent strips share exact seams; there is no infinite plane. -->
+        <geom name="floor_normal_south" type="box" pos="0.6 -2.6 -0.025"
+            size="4.2 0.4 0.025" material="normal"/>
+        <geom name="floor_rough" type="box" pos="0.6 -1.7 -0.025"
+            size="4.2 0.5 0.025" material="rough"/>
+        <geom name="floor_normal_center" type="box" pos="0.6 0.0 -0.025"
+            size="4.2 1.2 0.025" material="normal"/>
+        <geom name="floor_slippery" type="box" pos="0.6 1.7 -0.025"
+            size="4.2 0.5 0.025" material="slippery"/>
+        <geom name="floor_normal_north" type="box" pos="0.6 2.6 -0.025"
+            size="4.2 0.4 0.025" material="normal"/>
+
+        <!-- Ramp: top surface from (x=1.8, z=0) to (x=3.0, z=0.15), y in [-0.8, 0.8].
+             1.2 m run, 0.15 m rise (7.125 deg), 0.04 m thick. -->
+        <geom name="ramp" type="box" pos="2.402480695 0.0 0.055154442"
+            quat="0.998067602 0.0 -0.062137442 0.0" size="0.604669331 0.8 0.02"
+            material="normal"/>
+        <!-- Platform: top at z=0.15, x in [3.0, 4.2], y in [-0.8, 0.8]. -->
+        <geom name="platform" type="box" pos="3.6 0.0 0.075"
+            size="0.6 0.8 0.075" material="normal"/>
+
+        <!-- Low step along -X: top at z=0.03, x in [-2.4, -1.8], y in [-0.6, 0.6]. -->
+        <geom name="low_step" type="box" pos="-2.1 0.0 0.015"
+            size="0.3 0.6 0.015" material="normal"/>
+
+        <!-- Narrow passage along -Y: inner faces x=+/-0.45 (clear width 0.90),
+             y in [-2.3, -1.3], wall height 0.25. -->
+        <geom name="passage_wall_x_pos" type="box" pos="0.51 -1.8 0.125"
+            size="0.06 0.5 0.125" material="normal"/>
+        <geom name="passage_wall_x_neg" type="box" pos="-0.51 -1.8 0.125"
+            size="0.06 0.5 0.125" material="normal"/>
+
+        <!-- Arm workbench on the slippery strip: top at z=0.35,
+             x in [-0.7, 0.3], y in [1.45, 2.10]; four legs from z=0 to z=0.31. -->
+        <geom name="workbench_top" type="box" pos="-0.2 1.775 0.33"
+            size="0.5 0.325 0.02" material="normal"/>
+        <geom name="workbench_leg_xneg_yneg" type="box" pos="-0.65 1.5 0.155"
+            size="0.025 0.025 0.155" material="normal"/>
+        <geom name="workbench_leg_xpos_yneg" type="box" pos="0.25 1.5 0.155"
+            size="0.025 0.025 0.155" material="normal"/>
+        <geom name="workbench_leg_xneg_ypos" type="box" pos="-0.65 2.05 0.155"
+            size="0.025 0.025 0.155" material="normal"/>
+        <geom name="workbench_leg_xpos_ypos" type="box" pos="0.25 2.05 0.155"
+            size="0.025 0.025 0.155" material="normal"/>
+    </geoms>
+</scene>

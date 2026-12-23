@@ -1,0 +1,4 @@
+# 输入链路、授权、参考、电机反馈、使能确认及 IMU 的公共默认期限。
+timeouts:
+    ros__parameters:
+        timeout_ms: 200

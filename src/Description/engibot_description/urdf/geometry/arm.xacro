@@ -3,7 +3,11 @@
 
     <!-- R2 base_link and the six links share the same frames in the full and fixed-base models. -->
     <xacro:macro name="arm" params="prefix:='' parent_link:=dummy_link mount_joint:=true
-            mount_xyz:='0 0 0' mount_rpy:='0 0 0' include_effector:=false">
+            mount_xyz:='0 0 0' mount_rpy:='0 0 0' include_effector:=false dynamics_file:=''">
+        <xacro:property name="include_dynamics" value="${dynamics_file != ''}"/>
+        <xacro:if value="${include_dynamics}">
+            <xacro:property name="arm_joint_dynamics" value="${xacro.load_yaml(dynamics_file)}"/>
+        </xacro:if>
         <xacro:if value="${mount_joint}">
             <joint name="fixed_joint" type="fixed">
                 <parent link="${parent_link}"/>
@@ -53,6 +57,9 @@
             <child link="${prefix}link_1"/>
             <axis xyz="0 0 -1"/>
             <limit lower="-3.1416" upper="3.1416" effort="97" velocity="6.29"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${arm_joint_dynamics[prefix + 'joint_1']['damping']}" friction="${arm_joint_dynamics[prefix + 'joint_1']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <link name="${prefix}link_2">
@@ -78,6 +85,9 @@
             <child link="${prefix}link_2"/>
             <axis xyz="0 0 1"/>
             <limit lower="-1.41" upper="1.27" effort="150" velocity="7.86"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${arm_joint_dynamics[prefix + 'joint_2']['damping']}" friction="${arm_joint_dynamics[prefix + 'joint_2']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <link name="${prefix}link_3">
@@ -103,6 +113,9 @@
             <child link="${prefix}link_3"/>
             <axis xyz="0 0 1"/>
             <limit lower="-2.9" upper="0.19" effort="40" velocity="17.6"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${arm_joint_dynamics[prefix + 'joint_3']['damping']}" friction="${arm_joint_dynamics[prefix + 'joint_3']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <link name="${prefix}link_4">
@@ -128,6 +141,9 @@
             <child link="${prefix}link_4"/>
             <axis xyz="0 0 1"/>
             <limit lower="-3.2" upper="3.2" effort="7" velocity="20.95"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${arm_joint_dynamics[prefix + 'joint_4']['damping']}" friction="${arm_joint_dynamics[prefix + 'joint_4']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <link name="${prefix}link_5">
@@ -153,6 +169,9 @@
             <child link="${prefix}link_5"/>
             <axis xyz="0 0 1"/>
             <limit lower="-3.1416" upper="3.1416" effort="7" velocity="20.95"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${arm_joint_dynamics[prefix + 'joint_5']['damping']}" friction="${arm_joint_dynamics[prefix + 'joint_5']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <link name="${prefix}link_6">
@@ -186,6 +205,9 @@
             <child link="${prefix}link_6"/>
             <axis xyz="0 0 1"/>
             <limit lower="-3.2" upper="3.2" effort="2.7" velocity="31.4"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${arm_joint_dynamics[prefix + 'joint_6']['damping']}" friction="${arm_joint_dynamics[prefix + 'joint_6']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <!-- R2 includes the gripper mass and visual once in link_6. Only hardware exports its motor. -->

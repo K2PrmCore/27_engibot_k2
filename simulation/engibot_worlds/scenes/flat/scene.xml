@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<scene version="1" name="flat">
+    <!-- Temporary illustrative friction targets, not measured. Friction is applied
+         only to explicit wheel-ground contact pairs; condim is 3. -->
+    <materials>
+        <material name="normal" rgba="0.35 0.39 0.44 1.0" friction="1.0" condim="3"/>
+    </materials>
+    <spawn x="0.0" y="0.0" z="0.0" yaw="0.0"/>
+    <geoms>
+        <!-- Infinite plane at z=0. size[2] is the rendering grid spacing. -->
+        <geom name="ground" type="plane" pos="0.0 0.0 0.0" size="0.0 0.0 0.065"
+            material="normal"/>
+    </geoms>
+</scene>

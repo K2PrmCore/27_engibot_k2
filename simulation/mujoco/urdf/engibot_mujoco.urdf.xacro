@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/mobile.xacro"/>
+    <xacro:mobile_geometry
+        arm_dynamics_file="$(find engibot_mujoco)/urdf/config/arm_joint_dynamics.yaml"
+        gimbal_dynamics_file="$(find engibot_mujoco)/urdf/config/gimbal_joint_dynamics.yaml"/>
+    <xacro:include filename="control/mujoco_control.xacro"/>
+    <xacro:mujoco_ros2_control mobile="true"/>
+</robot>

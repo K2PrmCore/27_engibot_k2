@@ -4,6 +4,7 @@
     <xacro:macro name="dm_mit_motor_params" params="motor_type">
         <xacro:property name="dm_motor_params" value="${xacro.load_yaml('$(find engibot_description)/urdf/config/dm_motor_params.yaml')}"/>
         <xacro:property name="motor_params" value="${dm_motor_params[motor_type]}"/>
+        <!-- motor_type only selects the limits above; the hardware layer does not read this key. -->
         <param name="motor_type">${motor_type}</param>
         <param name="p_limit">${motor_params['p_limit']}</param>
         <param name="v_limit">${motor_params['v_limit']}</param>
@@ -12,6 +13,9 @@
         <param name="max_kd">${motor_params['max_kd']}</param>
     </xacro:macro>
 
+    <!-- Declared for compatibility; the hardware layer does not read these keys:
+         can_fd (SocketCanBus opens CAN-FD without reading the parameter),
+         command_rate_hz and feedback_timeout_ms (no consumer in this workspace). -->
     <xacro:macro name="motor_joint"
     params="name
             motor_type

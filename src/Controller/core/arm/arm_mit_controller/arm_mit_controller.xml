@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<library path="arm_mit_controller">
+  <class
+    name="arm_mit_controller/ArmMitController"
+    type="engibot_arm_controller::ArmMitController"
+    base_class_type="controller_interface::ChainableControllerInterface">
+    <description>
+      Terminal MIT controller for the six-axis arm. Reads motor authorization
+      from /robot/enable and the 15-slot chained reference with execution_mode.
+    </description>
+  </class>
+</library>

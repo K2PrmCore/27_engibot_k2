@@ -1,0 +1,33 @@
+# 连杆惯量来自 R2 URDF，本文件仅保留六轴关节参数。
+parameter_frame: urdf_link
+joints:
+  joint_1:
+    armature: 0.0
+    fv: 0.0
+    fc: 0.0
+    fo: 0.0
+  joint_2:
+    armature: 0.0
+    fv: 0.0
+    fc: 0.0
+    fo: 0.0
+  joint_3:
+    armature: 0.0
+    fv: 0.0
+    fc: 0.0
+    fo: 0.0
+  joint_4:
+    armature: 0.0
+    fv: 0.0
+    fc: 0.0
+    fo: 0.0
+  joint_5:
+    armature: 0.0
+    fv: 0.0
+    fc: 0.0
+    fo: 0.0
+  joint_6:
+    armature: 0.0
+    fv: 0.0
+    fc: 0.0
+    fo: 0.0

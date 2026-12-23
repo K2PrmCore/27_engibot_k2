@@ -1,0 +1,331 @@
+#include "mujoco_system.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <exception>
+
+#include <pluginlib/class_list_macros.hpp>
+
+namespace engibot_mujoco
+{
+namespace
+{
+constexpr std::int64_t max_period_ns = 100'000'000;  // Controller feedback timeout, 100 ms.
+constexpr double snapshot_period = 0.01;  // 100 Hz, simulation time.
+constexpr std::int64_t publish_period_ns = 5'000'000;  // Reference chassis IMU, 200 Hz.
+}  // namespace
+
+MujocoSystem::CallbackReturn MujocoSystem::on_init(const hardware_interface::HardwareInfo & info)
+{
+    if (SystemInterface::on_init(info) != CallbackReturn::SUCCESS) {
+        return CallbackReturn::ERROR;
+    }
+    try {
+        load_model();
+        RCLCPP_INFO(rclcpp::get_logger("engibot_mujoco"),
+            "MuJoCo %s：%zu 个受控关节，nq=%lld，nv=%lld，timestep=%.6f s",
+            mj_versionString(), joints_.size(), static_cast<long long>(model_->nq),
+            static_cast<long long>(model_->nv), model_->opt.timestep);
+    } catch (const std::exception & error) {
+        RCLCPP_ERROR(rclcpp::get_logger("engibot_mujoco"), "模型错误：%s", error.what());
+        return CallbackReturn::ERROR;
+    }
+    return CallbackReturn::SUCCESS;
+}
+
+MujocoSystem::CallbackReturn MujocoSystem::on_configure(const rclcpp_lifecycle::State &)
+{
+    if (!model_) {
+        return CallbackReturn::ERROR;
+    }
+    fault_ = false;
+    data_.reset(mj_makeData(model_.get()));
+    if (!data_) {
+        fail("无法分配 mjData");
+        return CallbackReturn::ERROR;
+    }
+    clear_commands();
+    mj_forward(model_.get(), data_.get());
+    if (!valid_state()) {
+        fail("初始状态无效");
+        return CallbackReturn::ERROR;
+    }
+    last_feedback_ = Clock::now();
+    const auto & params = info_.hardware_parameters;
+    const auto viewer = params.find("viewer_topic");
+    const auto qos = rclcpp::SensorDataQoS().keep_last(1);
+    try {
+        if (chassis_dof_ >= 0 || viewer != params.end()) {
+            node_ = std::make_shared<rclcpp::Node>(
+                "engibot_mujoco", rclcpp::NodeOptions().use_global_arguments(false));
+        }
+        if (chassis_dof_ >= 0) {
+            imu_ = std::make_unique<realtime_tools::RealtimePublisher<Imu>>(
+                node_->create_publisher<Imu>(params.at("imu_topic"), qos));
+            pose_ = std::make_unique<realtime_tools::RealtimePublisher<Pose>>(
+                node_->create_publisher<Pose>(params.at("pose_topic"), qos));
+            imu_->msg_.header.frame_id = params.at("chassis_link");
+            imu_->msg_.linear_acceleration_covariance[0] = -1.0;
+            pose_->msg_.header.frame_id = "world";
+        }
+    } catch (const std::exception & error) {
+        fail(error.what());
+        return CallbackReturn::ERROR;
+    }
+    if (viewer != params.end()) {
+        try {
+            snapshot_ = std::make_unique<realtime_tools::RealtimePublisher<Snapshot>>(
+                node_->create_publisher<Snapshot>(viewer->second, qos));
+            snapshot_->msg_ = make_snapshot(*model_);
+            next_snapshot_time_ = 0.0;
+            publish_snapshot();
+        } catch (const std::exception & error) {
+            snapshot_.reset();
+            RCLCPP_WARN(rclcpp::get_logger("engibot_mujoco"),
+                "视图快照已禁用：%s", error.what());
+        }
+    }
+    read_feedback();
+    return CallbackReturn::SUCCESS;
+}
+
+MujocoSystem::CallbackReturn MujocoSystem::on_activate(const rclcpp_lifecycle::State &)
+{
+    if (!data_ || fault_) {
+        return CallbackReturn::ERROR;
+    }
+    clear_commands();
+    mj_forward(model_.get(), data_.get());
+    if (!valid_state()) {
+        fail("使能状态无效");
+        return CallbackReturn::ERROR;
+    }
+    active_ = true;
+    last_feedback_ = Clock::now();
+    read_feedback();
+    return CallbackReturn::SUCCESS;
+}
+
+MujocoSystem::CallbackReturn MujocoSystem::on_deactivate(const rclcpp_lifecycle::State &)
+{
+    publish_snapshot();
+    clear_commands();
+    return CallbackReturn::SUCCESS;
+}
+
+MujocoSystem::CallbackReturn MujocoSystem::on_cleanup(const rclcpp_lifecycle::State &)
+{
+    release_data();
+    return CallbackReturn::SUCCESS;
+}
+
+MujocoSystem::CallbackReturn MujocoSystem::on_shutdown(const rclcpp_lifecycle::State &)
+{
+    release_data();
+    return CallbackReturn::SUCCESS;
+}
+
+MujocoSystem::CallbackReturn MujocoSystem::on_error(const rclcpp_lifecycle::State &)
+{
+    fault_ = true;
+    release_data();
+    return CallbackReturn::SUCCESS;
+}
+
+void MujocoSystem::clear_commands()
+{
+    active_ = false;
+    remainder_ns_ = 0;
+    publish_elapsed_ns_ = 0;
+    if (data_) {
+        std::fill_n(data_->qfrc_applied, model_->nv, 0.0);
+    }
+    for (auto & joint : joints_) {
+        joint.command = {};
+        joint.enabled = false;
+        joint.feedback.effort = 0.0;
+        joint.feedback.error_label = fault_ ? std::numeric_limits<double>::quiet_NaN() : 0.0;
+        if (fault_ || !data_) {
+            joint.feedback.feedback_age = std::numeric_limits<double>::infinity();
+        }
+    }
+}
+
+void MujocoSystem::release_data()
+{
+    snapshot_.reset();
+    imu_.reset();
+    pose_.reset();
+    node_.reset();
+    data_.reset();
+    clear_commands();
+}
+
+MujocoSystem::ReturnType MujocoSystem::fail(const char * reason)
+{
+    fault_ = true;
+    clear_commands();
+    RCLCPP_ERROR(rclcpp::get_logger("engibot_mujoco"), "仿真已停止：%s", reason);
+    return ReturnType::ERROR;
+}
+
+std::vector<hardware_interface::CommandInterface> MujocoSystem::export_command_interfaces()
+{
+    std::vector<hardware_interface::CommandInterface> interfaces;
+    interfaces.reserve(joints_.size() * 6);
+    for (auto & joint : joints_) {
+        interfaces.emplace_back(joint.name, "position", &joint.command.position);
+        interfaces.emplace_back(joint.name, "velocity", &joint.command.velocity);
+        interfaces.emplace_back(joint.name, "effort", &joint.command.effort);
+        interfaces.emplace_back(joint.name, "kp", &joint.command.kp);
+        interfaces.emplace_back(joint.name, "kd", &joint.command.kd);
+        interfaces.emplace_back(joint.name, "enable", &joint.command.enable);
+    }
+    return interfaces;
+}
+
+std::vector<hardware_interface::StateInterface> MujocoSystem::export_state_interfaces()
+{
+    std::vector<hardware_interface::StateInterface> interfaces;
+    interfaces.reserve(joints_.size() * 5);
+    for (auto & joint : joints_) {
+        interfaces.emplace_back(joint.name, "position", &joint.feedback.position);
+        interfaces.emplace_back(joint.name, "velocity", &joint.feedback.velocity);
+        interfaces.emplace_back(joint.name, "effort", &joint.feedback.effort);
+        interfaces.emplace_back(joint.name, "feedback_age", &joint.feedback.feedback_age);
+        interfaces.emplace_back(joint.name, "error_label", &joint.feedback.error_label);
+    }
+    return interfaces;
+}
+
+bool MujocoSystem::valid_state() const
+{
+    // MuJoCo can auto-reset unstable states to finite values. Check warning counters too.
+    for (const auto & warning : data_->warning) {
+        if (warning.number) {
+            return false;
+        }
+    }
+    const auto valid = [](const mjtNum * values, mjtSize count) {
+        return std::all_of(values, values + count, [](mjtNum value) { return !mju_isBad(value); });
+    };
+    return std::isfinite(data_->time) && valid(data_->qpos, model_->nq) &&
+        valid(data_->qvel, model_->nv) && valid(data_->qacc, model_->nv);
+}
+
+void MujocoSystem::read_feedback()
+{
+    const double age = std::chrono::duration<double>(Clock::now() - last_feedback_).count();
+    for (auto & joint : joints_) {
+        joint.feedback.position = data_->qpos[joint.qpos];
+        joint.feedback.velocity = data_->qvel[joint.dof];
+        joint.feedback.effort = data_->qfrc_applied[joint.dof];
+        joint.feedback.feedback_age = age;
+        joint.feedback.error_label = joint.enabled ? 1.0 : 0.0;
+    }
+}
+
+void MujocoSystem::publish_snapshot()
+{
+    if (snapshot_ && snapshot_->trylock()) {
+        capture_snapshot(*model_, *data_, snapshot_->msg_);
+        snapshot_->unlockAndPublish();
+        next_snapshot_time_ = data_->time + snapshot_period;
+    }
+}
+
+void MujocoSystem::publish_chassis(const rclcpp::Time & time)
+{
+    // Free-joint qpos = world xyz + wxyz. Angular qvel is in the chassis frame.
+    const auto * q = data_->qpos + chassis_qpos_;
+    const auto * omega = data_->qvel + chassis_dof_ + 3;
+    geometry_msgs::msg::Quaternion orientation;
+    orientation.w = q[3];
+    orientation.x = q[4];
+    orientation.y = q[5];
+    orientation.z = q[6];
+    if (imu_->trylock()) {
+        auto & msg = imu_->msg_;
+        msg.header.stamp = time;
+        msg.orientation = orientation;
+        msg.angular_velocity.x = omega[0];
+        msg.angular_velocity.y = omega[1];
+        msg.angular_velocity.z = omega[2];
+        imu_->unlockAndPublish();
+    }
+    if (pose_->trylock()) {
+        auto & msg = pose_->msg_;
+        msg.header.stamp = time;
+        msg.pose.orientation = orientation;
+        msg.pose.position.x = q[0];
+        msg.pose.position.y = q[1];
+        msg.pose.position.z = q[2];
+        pose_->unlockAndPublish();
+    }
+}
+
+MujocoSystem::ReturnType MujocoSystem::read(const rclcpp::Time & time, const rclcpp::Duration &)
+{
+    if (fault_ || !data_) {
+        return ReturnType::ERROR;
+    }
+    read_feedback();
+    if (active_ && imu_ && publish_elapsed_ns_ >= publish_period_ns) {
+        publish_elapsed_ns_ %= publish_period_ns;
+        if (Clock::now() - last_feedback_ <= std::chrono::nanoseconds(max_period_ns)) {
+            publish_chassis(time);
+        }
+    }
+    return ReturnType::OK;
+}
+
+MujocoSystem::ReturnType MujocoSystem::write(
+    const rclcpp::Time &, const rclcpp::Duration & period)
+{
+    if (fault_ || !data_) {
+        return ReturnType::ERROR;
+    }
+    if (!active_) {
+        return ReturnType::OK;
+    }
+    const auto period_ns = period.nanoseconds();
+    if (period_ns < 0 || period_ns > max_period_ns) {
+        return fail("控制周期无效或时钟跳变");
+    }
+    for (auto & joint : joints_) {
+        if (!joint.command.valid()) {
+            return fail("MIT 命令无效");
+        }
+        if (joint.command.enable == 0.0) {
+            joint.enabled = false;
+            data_->qfrc_applied[joint.dof] = 0.0;
+        }
+    }
+
+    // One common accumulator for all joints. Hold commands across substeps, not PD torques.
+    remainder_ns_ += period_ns;
+    while (remainder_ns_ >= step_ns_) {
+        for (auto & joint : joints_) {
+            data_->qfrc_applied[joint.dof] = mit_effort(joint.command, joint.limits,
+                data_->qpos[joint.qpos], data_->qvel[joint.dof]);
+            joint.enabled = joint.command.enable == 1.0;
+        }
+        mj_step(model_.get(), data_.get());
+        if (!valid_state()) {
+            return fail("MuJoCo 警告或动力学状态无效");
+        }
+        remainder_ns_ -= step_ns_;
+        if (imu_) {
+            publish_elapsed_ns_ += step_ns_;
+        }
+        last_feedback_ = Clock::now();
+    }
+    if (snapshot_ && data_->time >= next_snapshot_time_) {
+        publish_snapshot();
+    }
+    return ReturnType::OK;
+}
+
+}  // namespace engibot_mujoco
+
+PLUGINLIB_EXPORT_CLASS(engibot_mujoco::MujocoSystem, hardware_interface::SystemInterface)

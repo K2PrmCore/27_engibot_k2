@@ -1,0 +1,17 @@
+swerve_mpc_controller:
+  ros__parameters:
+    mit_controller_name: "swerve_mit_controller"
+    imu_topic: "/chassis/imu"
+    operator_command_topic: "/robot/command"
+    solution_timeout_s: 0.010
+    power_limit_w: 292.0
+
+    # 车体系偏航速度上限，rad/s。
+    max_wz: 5.0
+
+    # Initial tracking gains, drive then steer; both groups use FL, RL, RR, FR.
+    drive_kd: [0.4, 0.4, 0.4, 0.4]
+    steer_kp: [3.5, 2.0, 2.0, 2.0]
+    steer_kd: [0.1, 0.1, 0.1, 0.1]
+
+    # Optional vehicle MHE parameters stay in mhe.yaml and are not duplicated here.

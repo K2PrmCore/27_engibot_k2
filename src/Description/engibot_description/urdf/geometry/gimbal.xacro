@@ -2,12 +2,20 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!-- The rotating assembly is base_link in arm.xacro. These two frames carry no extra mass. -->
-    <xacro:macro name="gimbal" params="parent_link:=dummy_link child_link:=base_link">
+    <xacro:macro name="gimbal" params="parent_link:=dummy_link child_link:=base_link
+            dynamics_file:=''">
+        <xacro:property name="include_dynamics" value="${dynamics_file != ''}"/>
+        <xacro:if value="${include_dynamics}">
+            <xacro:property name="gimbal_joint_dynamics" value="${xacro.load_yaml(dynamics_file)}"/>
+        </xacro:if>
         <joint name="gimbal_yaw_joint" type="continuous">
             <origin xyz="0 0 0" rpy="0 0 0"/>
             <parent link="${parent_link}"/>
             <child link="${child_link}"/>
             <axis xyz="0 0 1"/>
+            <xacro:if value="${include_dynamics}">
+                <dynamics damping="${gimbal_joint_dynamics['gimbal_yaw_joint']['damping']}" friction="${gimbal_joint_dynamics['gimbal_yaw_joint']['friction']}"/>
+            </xacro:if>
         </joint>
 
         <link name="gimbal_yaw_link"/>

@@ -17,9 +17,9 @@ namespace engibot_hardware
 enum class CanIOResult : std::uint8_t
 {
     OK,
-    RX_EMPTY_OVER,        // 接收队列为空，结束本轮读取
-    RX_SKIPPED_A_FRAME,   // 取到一帧但已跳过，继续读取
-    TX_BUSY_NO_SEND,      // 发送侧暂忙，当前帧未提交
+    RX_EMPTY,             // 接收队列为空，结束本轮读取
+    RX_SKIPPED,           // 取到一帧但已跳过，继续读取
+    TX_BUSY,              // 发送侧暂忙，当前帧未提交
     ERROR,
 };
 

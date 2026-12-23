@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="gantry_mit_controller">
+    <class
+        name="gantry_mit_controller/GantryMitController"
+        type="engibot_controller::GantryMitController"
+        base_class_type="controller_interface::ChainableControllerInterface">
+        <description>Chainable MIT controller for the gantry.</description>
+    </class>
+</library>

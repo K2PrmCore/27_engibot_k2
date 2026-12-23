@@ -75,8 +75,8 @@ public:
         
         auto node_ptr = node.lock();
         if (!node_ptr) {
-            std::cerr << "Failed to lock node weak_ptr during initialization of device '" 
-                      << device_name << "'" << std::endl;
+            std::cerr << "初始化设备 '"
+                      << device_name << "' 时无法锁定节点 weak_ptr" << std::endl;
             return CallbackReturn::ERROR;
         }
         
@@ -85,7 +85,7 @@ public:
 
         RCLCPP_INFO(
             *logger_,
-            "Initializing CAN device interface for device '%s'.",
+            "正在初始化设备 '%s' 的 CAN 设备接口。",
             device_name.c_str()
         );
 
@@ -95,7 +95,7 @@ public:
     CallbackReturn configure(std::vector<can_frame>& init_frames){
         RCLCPP_INFO(
             *logger_,
-            "Configuring CAN device interface for device '%s'.",
+            "正在配置设备 '%s' 的 CAN 设备接口。",
             device_name_.c_str()
         );
         return on_configure(init_frames);
@@ -104,7 +104,7 @@ public:
     CallbackReturn activate(std::vector<can_frame>& enable_frames){
         RCLCPP_INFO(
             *logger_,
-            "Activating CAN device interface for device '%s'.",
+            "正在使能设备 '%s' 的 CAN 设备接口。",
             device_name_.c_str()
         );
         return on_activate(enable_frames);
@@ -113,7 +113,7 @@ public:
     CallbackReturn deactivate(std::vector<can_frame>& disable_frames){
         RCLCPP_INFO(
             *logger_,
-            "Deactivating CAN device interface for device '%s'.",
+            "正在失能设备 '%s' 的 CAN 设备接口。",
             device_name_.c_str()
         );
         return on_deactivate(disable_frames);
@@ -122,7 +122,7 @@ public:
     CallbackReturn cleanup(std::vector<can_frame>& cleanup_frames){
         RCLCPP_INFO(
             *logger_,
-            "Cleaning up CAN device interface for device '%s'.",
+            "正在清理设备 '%s' 的 CAN 设备接口。",
             device_name_.c_str()
         );
         return on_cleanup(cleanup_frames);
@@ -132,7 +132,7 @@ public:
         if(logger_){
             RCLCPP_INFO(
                 *logger_,
-                "Shutting down CAN device interface for device '%s'.",
+                "正在关闭设备 '%s' 的 CAN 设备接口。",
                 device_name_.c_str()
             );
         }

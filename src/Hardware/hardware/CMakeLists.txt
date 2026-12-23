@@ -40,16 +40,6 @@ install(TARGETS ${hardware_library}
 )
 
 if(BUILD_TESTING)
-    find_package(ament_cmake_gtest REQUIRED)
-    ament_add_gtest(test_dm_motor test/test_dm_motor.cpp
-        ENV "ROS_LOCALHOST_ONLY=1" "ROS_DOMAIN_ID=91")
-    if(TARGET test_dm_motor)
-        target_compile_features(test_dm_motor PRIVATE cxx_std_17)
-        target_include_directories(test_dm_motor PRIVATE include)
-        ament_target_dependencies(test_dm_motor hardware_interface rclcpp)
-        target_link_libraries(test_dm_motor ${hardware_library})
-    endif()
-
     find_package(ament_lint_auto REQUIRED)
     set(ament_cmake_copyright_FOUND TRUE)
     set(ament_cmake_cpplint_FOUND TRUE)

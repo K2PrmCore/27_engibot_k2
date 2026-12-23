@@ -1,0 +1,6 @@
+gimbal_motion_controller:
+    ros__parameters:
+        joint: gimbal_yaw_joint
+        mit_controller_name: gimbal_mit_controller
+        operator_command_topic: "/robot/command"
+        max_yaw_rate: 2.0

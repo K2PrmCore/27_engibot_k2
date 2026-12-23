@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/mobile.xacro"/>
+    <xacro:mobile_geometry/>
+    <xacro:include filename="control/gazebo_control.xacro"/>
+    <xacro:gazebo_ros2_control/>
+</robot>

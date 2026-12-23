@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+    <name>engibot_worlds</name>
+    <version>0.0.0</version>
+    <description>Scene data for Engibot MuJoCo worlds.</description>
+    <maintainer email="k2kk16@outlook.com">k2tok3</maintainer>
+    <license>TODO: License declaration</license>
+
+    <buildtool_depend>ament_cmake</buildtool_depend>
+
+    <export>
+        <build_type>ament_cmake</build_type>
+    </export>
+</package>

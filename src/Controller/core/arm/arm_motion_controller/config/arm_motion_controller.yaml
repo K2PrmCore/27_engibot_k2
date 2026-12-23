@@ -1,0 +1,28 @@
+arm_motion_controller:
+  ros__parameters:
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+
+    mit_controller_name: arm_mit_controller
+    model_urdf_path: ""
+
+    operator_command_topic: "/robot/command"
+    # 仅 Manager 显式选择 joint_follow 后消费；无效输入锁姿。
+    leader_topic: "/leader_joint_states"
+    joint_follow_duration_s: 0.1
+    joint_follow_max_velocity: 0.5
+    # 新名称 dynamics_param_path 优先；旧名 dynamic_param_path 仍兼容。
+    dynamics_param_path: ""
+
+    # TELEOP Cartesian (Pinocchio DLS differential IK)
+    tip_link: link_6
+    teleop_dls_lambda: 0.05
+    teleop_position_gain: 3.0
+    teleop_rotation_gain: 3.0
+    teleop_joint_velocity_limit: [2.0, 1.5, 2.0, 3.0, 3.0, 3.0]
+    soft_limit_margin: 0.05

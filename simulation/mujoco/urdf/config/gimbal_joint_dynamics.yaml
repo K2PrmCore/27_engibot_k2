@@ -1,0 +1,8 @@
+# MuJoCo-only dynamics for gimbal_yaw_joint, in joint output-side SI units.
+# URDF <dynamics friction=... damping=...>: friction -> MuJoCo frictionloss (N*m),
+# damping -> MuJoCo damping (N*m*s/rad). Hardware, Gazebo and Pinocchio do not read this file.
+# gimbal_yaw_joint: OpenArm V1 motor_DM8009 class, same-series DM8009 approximation (not measured),
+# same source and values as joint_3 in arm_joint_dynamics.yaml.
+gimbal_yaw_joint:
+    friction: 0.2
+    damping: 1.0

@@ -1,9 +1,0 @@
-uint8 MODE_DISABLE=0
-uint8 MODE_GRAVITY=1
-uint8 MODE_TRACKING=2
-uint8 MODE_LOCK=3
-
-uint8 mode
----
-bool accepted
-string message

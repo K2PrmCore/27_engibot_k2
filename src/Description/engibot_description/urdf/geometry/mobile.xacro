@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="arm.xacro"/>
+    <xacro:include filename="gimbal.xacro"/>
+    <xacro:include filename="swerve.xacro"/>
+
+    <!-- 各入口共用整车装配，只有需要关节阻尼的入口提供参数文件。 -->
+    <xacro:macro name="mobile_geometry"
+        params="include_effector:=false arm_dynamics_file:='' gimbal_dynamics_file:=''">
+        <xacro:swerve_chassis parent_link="dummy_link"/>
+        <xacro:gimbal parent_link="dummy_link" child_link="base_link"
+            dynamics_file="${gimbal_dynamics_file}"/>
+        <xacro:arm mount_joint="false" include_effector="${include_effector}"
+            dynamics_file="${arm_dynamics_file}"/>
+    </xacro:macro>
+</robot>

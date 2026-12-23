@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="gimbal_mit_controller">
+    <class
+        name="gimbal_mit_controller/GimbalMitController"
+        type="engibot_controller::GimbalMitController"
+        base_class_type="controller_interface::ChainableControllerInterface">
+        <description>Chainable MIT controller for the gimbal yaw joint.</description>
+    </class>
+</library>

@@ -48,7 +48,7 @@ int make_can_socket(bool can_fd)
             ::close(fd);
             throw std::system_error(
                 errno, std::generic_category(),
-                "setsockopt(CAN_RAW_FD_FRAMES) — does this interface support CAN-FD?");
+                "setsockopt(CAN_RAW_FD_FRAMES) 失败 — 该接口是否支持 CAN-FD？");
         }
     }
 
@@ -66,18 +66,18 @@ void bind_can_socket(int fd, const std::string & can_port)
     if (::ioctl(fd, SIOCGIFINDEX, &ifr) < 0) {
         throw std::system_error(
             errno, std::generic_category(),
-            "ioctl(SIOCGIFINDEX) for interface " + can_port);
+            "ioctl(SIOCGIFINDEX) 失败，接口 " + can_port);
     }
     const int interface_index = ifr.ifr_ifindex;
 
     if (::ioctl(fd, SIOCGIFFLAGS, &ifr) < 0) {
         throw std::system_error(
             errno, std::generic_category(),
-            "ioctl(SIOCGIFFLAGS) for interface " + can_port);
+            "ioctl(SIOCGIFFLAGS) 失败，接口 " + can_port);
     }
     if ((ifr.ifr_flags & IFF_UP) == 0) {
         throw std::system_error(
-            ENETDOWN, std::generic_category(), "CAN interface is down: " + can_port);
+            ENETDOWN, std::generic_category(), "CAN 接口未开启：" + can_port);
     }
 
     struct ::sockaddr_can addr;
@@ -87,7 +87,7 @@ void bind_can_socket(int fd, const std::string & can_port)
 
     if (::bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0) {
         throw std::system_error(
-            errno, std::generic_category(), "bind() to interface " + can_port);
+            errno, std::generic_category(), "bind() 绑定接口失败：" + can_port);
     }
 }
 
@@ -99,7 +99,7 @@ SocketCanBus::SocketCanBus(
     : can_port_(can_port), can_fd_(can_fd), fd_(-1)
 {
     if (can_port_.empty() || can_port_.size() >= IFNAMSIZ) {
-        throw std::invalid_argument("Invalid CAN can_port: " + can_port_);
+        throw std::invalid_argument("无效的 CAN 接口名 can_port：" + can_port_);
     }
     fd_ = make_can_socket(can_fd_);
     try {
@@ -157,13 +157,13 @@ CanIOResult SocketCanBus::send(
     std::uint32_t arbitration_id, const std::uint8_t * data, std::size_t len)     //arbitration_id仲裁id，小的先发
 {
     if (fd_ < 0) {
-        std::cerr << "SocketCAN bus not open " << '\n';
+        std::cerr << "SocketCAN 总线尚未打开" << '\n';
         return CanIOResult::ERROR;
     }
 
     if ((arbitration_id & (CAN_RTR_FLAG | CAN_ERR_FLAG)) != 0U) {
-        std::cerr << "CAN write failed on " << can_port_
-            << ": remote and error frames are not supported\n";
+        std::cerr << "CAN 写入失败，接口 " << can_port_
+            << "：不支持远程帧和错误帧\n";
         return CanIOResult::ERROR;
     }
 
@@ -177,7 +177,7 @@ CanIOResult SocketCanBus::send(
         // 导致 EAGAIN。达妙固件要求 FD+BRS（candump 显示为 ##1）。
         frame.flags = CANFD_BRS;
         if (len > CANFD_MAX_DLEN) {
-            std::cerr << "CAN-FD data exceeds 64 bytes on " << can_port_ << '\n';
+            std::cerr << "CAN-FD 数据超过 64 字节，接口 " << can_port_ << '\n';
             return CanIOResult::ERROR;
         }
         std::memcpy(frame.data, data, len);
@@ -191,16 +191,16 @@ CanIOResult SocketCanBus::send(
         if (sent < 0) {
             const int error = errno;
             if (error == EAGAIN || error == EWOULDBLOCK || error == ENOBUFS) {
-                return CanIOResult::TX_BUSY_NO_SEND;
+                return CanIOResult::TX_BUSY;
             }
 
-            std::cerr << "CAN write failed on " << can_port_ << ": "
+            std::cerr << "CAN 写入失败，接口 " << can_port_ << "："
                 << std::error_code(error, std::generic_category()).message() << '\n';
             return CanIOResult::ERROR;
         }
 
         if (static_cast<std::size_t>(sent) != sizeof(frame)) {
-            std::cerr << "Short CAN write on " << can_port_ << '\n';
+            std::cerr << "CAN 写入长度不足，接口 " << can_port_ << '\n';
             return CanIOResult::ERROR;
         }
     } else {
@@ -209,7 +209,7 @@ CanIOResult SocketCanBus::send(
         frame.can_id = arbitration_id;
         frame.can_dlc = static_cast<std::uint8_t>(len);
         if (len > CAN_MAX_DLEN) {
-            std::cerr << "CAN data exceeds 8 bytes on " << can_port_ << '\n';
+            std::cerr << "CAN 数据超过 8 字节，接口 " << can_port_ << '\n';
             return CanIOResult::ERROR;
         }
         std::memcpy(frame.data, data, len);
@@ -221,15 +221,15 @@ CanIOResult SocketCanBus::send(
         if (sent < 0) {
             const int error = errno;
             if (error == EAGAIN || error == EWOULDBLOCK || error == ENOBUFS) {
-                return CanIOResult::TX_BUSY_NO_SEND;
+                return CanIOResult::TX_BUSY;
             }
 
-            std::cerr << "CAN write failed on " << can_port_ << ": "
+            std::cerr << "CAN 写入失败，接口 " << can_port_ << "："
                 << std::error_code(error, std::generic_category()).message() << '\n';
             return CanIOResult::ERROR;
         }
         if (static_cast<std::size_t>(sent) != sizeof(frame)) {
-            std::cerr << "Short CAN write on " << can_port_ << '\n';
+            std::cerr << "CAN 写入长度不足，接口 " << can_port_ << '\n';
             return CanIOResult::ERROR;
         }
     }
@@ -266,9 +266,9 @@ CanIOResult SocketCanBus::receive(
 
     if (nbytes < 0) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
-            return CanIOResult::RX_EMPTY_OVER;    //非阻塞 recvmsg() 返回 EAGAIN 或 EWOULDBLOCK，表示此刻队列里没帧，可以结束本轮读取。
+            return CanIOResult::RX_EMPTY;    //非阻塞 recvmsg() 返回 EAGAIN 或 EWOULDBLOCK，表示此刻队列里没帧，可以结束本轮读取。
         }
-        std::cerr << "CAN receive failed on " << can_port_ << ": "
+        std::cerr << "CAN 接收失败，接口 " << can_port_ << "："
             << std::error_code(errno, std::generic_category()).message() << '\n';
         return CanIOResult::ERROR;
     }
@@ -290,12 +290,12 @@ CanIOResult SocketCanBus::receive(
     const canid_t raw_can_id = frame.can_id;
     if ((raw_can_id & CAN_ERR_FLAG) != 0U) {
         if ((raw_can_id & CAN_ERR_BUSOFF) != 0U) {
-            std::cerr << "SocketCAN reported BUS-OFF on interface " << can_port_ << '\n';
+            std::cerr << "SocketCAN 报告 BUS-OFF，接口 " << can_port_ << '\n';
             return CanIOResult::ERROR;      //收到了 BUS-OFF 通知，CAN 总线已离线
         }
         len = 0;
         arbitration_id = raw_can_id;
-        return CanIOResult::RX_SKIPPED_A_FRAME;     //收到了其他总线通知，比如重启通知。继续读后面的电机反馈。
+        return CanIOResult::RX_SKIPPED;     //收到了其他总线通知，比如重启通知。继续读后面的电机反馈。
     }
 
     // 只向电机层交付标准数据帧，忽略本机回显、远程帧和扩展帧。
@@ -303,7 +303,7 @@ CanIOResult SocketCanBus::receive(
         (raw_can_id & (CAN_EFF_FLAG | CAN_RTR_FLAG)) != 0U) {
         len = 0;
         arbitration_id = raw_can_id;
-        return CanIOResult::RX_SKIPPED_A_FRAME;     //收到了本机回环、扩展帧或远程帧。按当前的达妙接收规则跳过它。
+        return CanIOResult::RX_SKIPPED;     //收到了本机回环、扩展帧或远程帧。按当前的达妙接收规则跳过它。
     }
 
     arbitration_id = raw_can_id & CAN_SFF_MASK;
@@ -321,12 +321,12 @@ CanIOResult SocketCanBus::receive(
         // false would incorrectly look like EAGAIN and leave later valid frames
         // for another control cycle.
         arbitration_id = raw_can_id & CAN_SFF_MASK;
-        return CanIOResult::RX_SKIPPED_A_FRAME;     //recvmsg() 交回的整帧大小既不是经典 CAN 的 16 字节，也不是 FD 的 72 字节。
+        return CanIOResult::RX_SKIPPED;     //recvmsg() 交回的整帧大小既不是经典 CAN 的 16 字节，也不是 FD 的 72 字节。
     }
 
     if (len > 64) {
         len = 0;
-        return CanIOResult::RX_SKIPPED_A_FRAME;     //帧内声明的载荷 len 超过 64，跳过这帧，避免后面的 memcpy() 越界。
+        return CanIOResult::RX_SKIPPED;     //帧内声明的载荷 len 超过 64，跳过这帧，避免后面的 memcpy() 越界。
     }
 
     std::memcpy(data, frame.data, len);
@@ -337,7 +337,7 @@ void SocketCanBus::set_receive_filters(
     const std::vector<std::uint32_t> & arbitration_ids)
 {
     if (fd_ < 0) {
-        throw std::runtime_error("SocketCAN bus not open");
+        throw std::runtime_error("SocketCAN 总线尚未打开");
     }
 
     if (arbitration_ids.empty()) {
@@ -346,7 +346,7 @@ void SocketCanBus::set_receive_filters(
         if (::setsockopt(fd_, SOL_CAN_RAW, CAN_RAW_FILTER, nullptr, 0) < 0) {
             throw std::system_error(
                 errno, std::generic_category(),
-                "setsockopt(CAN_RAW_FILTER) — clear filters");
+                "setsockopt(CAN_RAW_FILTER) 失败 — 清除过滤器");
         }
         return;
     }
@@ -356,7 +356,7 @@ void SocketCanBus::set_receive_filters(
     for (const auto id : arbitration_ids) {
         if (id > CAN_SFF_MASK) {
             throw std::invalid_argument(
-                "SocketCAN receive filter ID exceeds standard CAN range");
+                "SocketCAN 接收过滤器 ID 超出标准 CAN 范围");
         }
         struct ::can_filter filter{};
         filter.can_id = static_cast<canid_t>(id);
@@ -370,7 +370,7 @@ void SocketCanBus::set_receive_filters(
     {
         throw std::system_error(
             errno, std::generic_category(),
-            "setsockopt(CAN_RAW_FILTER) — install feedback filters");
+            "setsockopt(CAN_RAW_FILTER) 失败 — 安装反馈过滤器");
     }
 }
 
@@ -388,7 +388,7 @@ bool SocketCanBus::reopen(const std::string & can_port)
         return true;
     }
     catch (const std::exception & e) {
-        std::cerr << "CAN reopen failed: " << e.what() << std::endl;
+        std::cerr << "CAN 重新打开失败：" << e.what() << std::endl;
         return false;
     }
 }

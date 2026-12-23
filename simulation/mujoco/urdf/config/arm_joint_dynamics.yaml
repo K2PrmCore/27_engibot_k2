@@ -1,0 +1,27 @@
+# MuJoCo-only dynamics for arm joint_1..joint_6, in joint output-side SI units.
+# URDF <dynamics friction=... damping=...>: friction -> MuJoCo frictionloss (N*m),
+# damping -> MuJoCo damping (N*m*s/rad). Hardware, Gazebo and Pinocchio do not read this file.
+# joint_1: ref old arm6_identified.yml fc/fv symmetric terms (trial; low confidence, unverified)
+# joint_2: ref old arm6_identified.yml fc/fv symmetric terms (trial; low confidence, unverified)
+# joint_3: OpenArm V1 motor_DM8009 class, same-series DM8009 approximation (not measured)
+# joint_4: OpenArm V1 motor_DM4310 class, matched model simulation reference (not measured)
+# joint_5: OpenArm V1 motor_DM4310 class, matched model simulation reference (not measured)
+# joint_6: ref old arm6_identified.yml fc/fv symmetric terms (trial; low confidence, unverified)
+joint_1:
+    friction: 0.3512336196347991
+    damping: 1.8730653503706878
+joint_2:
+    friction: 0.6319999957840692
+    damping: 3.2058474570798388
+joint_3:
+    friction: 0.2
+    damping: 1.0
+joint_4:
+    friction: 0.04
+    damping: 0.9
+joint_5:
+    friction: 0.04
+    damping: 0.9
+joint_6:
+    friction: 0.08757704686980465
+    damping: 0.2550102807410262

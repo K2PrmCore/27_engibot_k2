@@ -37,7 +37,7 @@ bool read_integer_parameter(
     int parsed = 0;
     const auto result = std::from_chars(text.data(), end, parsed);
     if (result.ec != std::errc{} || result.ptr != end || parsed < minimum) {
-        RCLCPP_ERROR(logger, "%s must be an integer >= %d, got '%s'.", name, minimum, text.c_str());
+        RCLCPP_ERROR(logger, "%s 必须是 >= %d 的整数，实际为 '%s'。", name, minimum, text.c_str());
         return false;
     }
 
@@ -55,7 +55,7 @@ HardwareInterface::~HardwareInterface()
         try {
             force_disable_all_devices();
         } catch (const std::exception & error) {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to disable devices: %s", error.what());
+            RCLCPP_ERROR(hardware_node_->get_logger(), "使设备失能失败：%s", error.what());
         }
     }
 }
@@ -74,7 +74,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
     if (can_port == parameters.end() || can_port->second.empty() ||
         can_port->second.find_first_of(" \t\r\n") != std::string::npos)
     {
-        RCLCPP_ERROR(logger, "Hardware '%s' requires a valid can_port parameter.", info_.name.c_str());
+        RCLCPP_ERROR(logger, "硬件 '%s' 需要有效的 can_port 参数。", info_.name.c_str());
         return CallbackReturn::ERROR;
     }
     can_port_ = can_port->second;
@@ -91,7 +91,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
             info_.name.empty() ? "engibot_can_hardware" : info_.name + "_communication";
         hardware_node_ = std::make_shared<rclcpp::Node>(node_name);
     } catch (const std::exception & error) {
-        RCLCPP_ERROR(logger, "Failed to create hardware node: %s", error.what());
+        RCLCPP_ERROR(logger, "创建硬件节点失败：%s", error.what());
         return CallbackReturn::ERROR;
     }
 
@@ -105,7 +105,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
         device.interface = std::make_unique<DMMotor>();
         if (device.interface->initialize(hardware_node_, joint.name, joint) != CallbackReturn::SUCCESS) 
         {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to initialize joint '%s'.", joint.name.c_str());
+            RCLCPP_ERROR(hardware_node_->get_logger(), "初始化关节 '%s' 失败。", joint.name.c_str());
             return CallbackReturn::ERROR;
         }
         devices_.push_back(std::move(device));
@@ -121,7 +121,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_configure(
     try {
         can_bus = std::make_unique<SocketCanBus>(can_port_);
     } catch (const std::exception & error) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to open CAN port '%s': %s", can_port_.c_str(), error.what());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "打开 CAN 接口 '%s' 失败：%s", can_port_.c_str(), error.what());
         return CallbackReturn::ERROR;
     }
 
@@ -131,13 +131,13 @@ hardware_interface::CallbackReturn HardwareInterface::on_configure(
     }
 
     can_bus_ = std::move(can_bus);
-    if (!send_frames(initialization_frames, "configure")) {
+    if (!send_frames(initialization_frames, "配置")) {
         force_disable_all_devices();
         can_bus_.reset();
         return CallbackReturn::ERROR;
     }
 
-    RCLCPP_INFO(hardware_node_->get_logger(), "Opened CAN port '%s'.", can_port_.c_str());
+    RCLCPP_INFO(hardware_node_->get_logger(), "已打开 CAN 接口 '%s'。", can_port_.c_str());
     return CallbackReturn::SUCCESS;
 }
 
@@ -145,17 +145,17 @@ hardware_interface::CallbackReturn HardwareInterface::on_activate(
     const rclcpp_lifecycle::State &)
 {
     if (!can_bus_) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "Cannot activate before opening '%s'.", can_port_.c_str());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "打开 '%s' 之前无法使能。", can_port_.c_str());
         return CallbackReturn::ERROR;
     }
 
     for (auto & device : devices_) {
         std::vector<can_frame> activation_frames;
         if (device.interface->activate(activation_frames) != CallbackReturn::SUCCESS) {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to activate joint '%s'.", device.interface->get_name().c_str());
+            RCLCPP_ERROR(hardware_node_->get_logger(), "使能关节 '%s' 失败。", device.interface->get_name().c_str());
             return CallbackReturn::ERROR;
         }
-        if (!send_frames(activation_frames, "activate")) {
+        if (!send_frames(activation_frames, "使能")) {
             return CallbackReturn::ERROR;
         }
     }
@@ -166,14 +166,14 @@ hardware_interface::CallbackReturn HardwareInterface::on_activate(
 hardware_interface::CallbackReturn HardwareInterface::on_deactivate(
     const rclcpp_lifecycle::State &)
 {
-    const bool disable_frames_sent = stop_all_devices(&CANDeviceInterface::deactivate, "deactivate");
+    const bool disable_frames_sent = stop_all_devices(&CANDeviceInterface::deactivate, "失能");
     return disable_frames_sent ? CallbackReturn::SUCCESS : CallbackReturn::ERROR;
 }
 
 hardware_interface::CallbackReturn HardwareInterface::on_cleanup(
     const rclcpp_lifecycle::State &)
 {
-    const bool disable_frames_sent = stop_all_devices(&CANDeviceInterface::cleanup, "cleanup");
+    const bool disable_frames_sent = stop_all_devices(&CANDeviceInterface::cleanup, "清理");
     can_bus_.reset();
     return disable_frames_sent ? CallbackReturn::SUCCESS : CallbackReturn::ERROR;
 }
@@ -182,7 +182,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_shutdown(
     const rclcpp_lifecycle::State &)
 {
     const bool disable_frames_sent = stop_all_devices(
-        &CANDeviceInterface::shutdown, "shutdown", disable_send_times_, disable_send_interval_);
+        &CANDeviceInterface::shutdown, "关闭", disable_send_times_, disable_send_interval_);
     can_bus_.reset();
     return disable_frames_sent ? CallbackReturn::SUCCESS : CallbackReturn::ERROR;
 }
@@ -201,7 +201,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_error(
             disable_frames_sent = force_disable_all_devices();
         }
     } catch (const std::exception & error) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to disable devices: %s", error.what());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "使设备失能失败：%s", error.what());
     }
     can_bus_.reset();
 
@@ -238,7 +238,7 @@ hardware_interface::return_type HardwareInterface::read(
     const rclcpp::Time &, const rclcpp::Duration &)
 {
     if (!can_bus_) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "CAN port '%s' is closed in read().", can_port_.c_str());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "read() 中 CAN 接口 '%s' 处于关闭状态。", can_port_.c_str());
         return return_type::ERROR;
     }
 
@@ -255,10 +255,10 @@ hardware_interface::return_type HardwareInterface::read(
             std::uint32_t can_id = 0;
             const auto result = can_bus_->receive(data.data(), len, can_id);
 
-            if (result == CanIOResult::RX_EMPTY_OVER) { break; }
-            if (result == CanIOResult::RX_SKIPPED_A_FRAME) { continue; }
+            if (result == CanIOResult::RX_EMPTY) { break; }
+            if (result == CanIOResult::RX_SKIPPED) { continue; }
             if (result != CanIOResult::OK) {
-                RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to read CAN port '%s'.", can_port_.c_str());
+                RCLCPP_ERROR(hardware_node_->get_logger(), "读取 CAN 接口 '%s' 失败。", can_port_.c_str());
                 return return_type::ERROR;
             }
             if (len > CAN_MAX_DLEN) { continue; }
@@ -280,7 +280,7 @@ hardware_interface::return_type HardwareInterface::read(
             } else if (++device.missed_feedback_cycles > kFeedbackWarningCycles) {
                 RCLCPP_WARN(
                     hardware_node_->get_logger(),
-                    "Joint '%s' has no valid feedback for %zu read cycles.",
+                    "关节 '%s' 已连续 %zu 个读取周期没有有效反馈。",
                     device.interface->get_name().c_str(),
                     device.missed_feedback_cycles);
                 device.missed_feedback_cycles = 0;
@@ -292,7 +292,7 @@ hardware_interface::return_type HardwareInterface::read(
             }
         }
     } catch (const std::exception & error) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "CAN read failed: %s", error.what());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "CAN 读取失败：%s", error.what());
         return return_type::ERROR;
     }
 
@@ -306,7 +306,7 @@ hardware_interface::return_type HardwareInterface::write(
         return return_type::OK;
     }
     if (!can_bus_) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "CAN port '%s' is closed in write().", can_port_.c_str());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "write() 中 CAN 接口 '%s' 处于关闭状态。", can_port_.c_str());
         return return_type::ERROR;
     }
 
@@ -314,14 +314,14 @@ hardware_interface::return_type HardwareInterface::write(
         std::unordered_map<std::uint32_t, can_frame> frames_to_send;
         for (auto & device : devices_) {
             if (device.interface->write(frames_to_send) != CanWriteResult::SUCCESS) {
-                RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to prepare CAN command for joint '%s'.", device.interface->get_name().c_str());
+                RCLCPP_ERROR(hardware_node_->get_logger(), "准备关节 '%s' 的 CAN 命令失败。", device.interface->get_name().c_str());
                 return return_type::ERROR;
             }
         }
 
         for (const auto & entry : frames_to_send) {
-            const auto result = send_frame(entry.second, "write");
-            if (result == CanIOResult::TX_BUSY_NO_SEND) {
+            const auto result = send_frame(entry.second, "写入");
+            if (result == CanIOResult::TX_BUSY) {
                 continue;
             }
             if (result != CanIOResult::OK) {
@@ -329,7 +329,7 @@ hardware_interface::return_type HardwareInterface::write(
             }
         }
     } catch (const std::exception & error) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "CAN write failed: %s", error.what());
+        RCLCPP_ERROR(hardware_node_->get_logger(), "CAN 写入失败：%s", error.what());
         return return_type::ERROR;
     }
 
@@ -344,7 +344,7 @@ bool HardwareInterface::configure_devices(std::vector<can_frame> & initializatio
         auto & device = devices_[device_index];
         std::vector<can_frame> device_frames;
         if (device.interface->configure(device_frames) != CallbackReturn::SUCCESS) {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to configure joint '%s'.", device.interface->get_name().c_str());
+            RCLCPP_ERROR(hardware_node_->get_logger(), "配置关节 '%s' 失败。", device.interface->get_name().c_str());
             return false;
         }
         initialization_frames.insert(initialization_frames.end(), device_frames.begin(), device_frames.end());
@@ -376,7 +376,7 @@ void HardwareInterface::dispatch_frame_to_devices(const can_frame & frame)
         if (result == CanReadResult::SUCCESS) {
             device.received_valid_feedback = true;
         } else if (result == CanReadResult::ERROR) {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "Joint '%s' failed to process CAN frame 0x%X.", device.interface->get_name().c_str(), frame.can_id);
+            RCLCPP_ERROR(hardware_node_->get_logger(), "关节 '%s' 处理 CAN 帧 0x%X 失败。", device.interface->get_name().c_str(), frame.can_id);
         }
     }
 }
@@ -388,10 +388,10 @@ CanIOResult HardwareInterface::send_frame(
     const auto result = can_bus_->send(frame.can_id, frame.data, frame.can_dlc);
     const auto logger = hardware_node_->get_logger();
 
-    if (result == CanIOResult::TX_BUSY_NO_SEND) {
-        RCLCPP_WARN_THROTTLE(logger, *hardware_node_->get_clock(), 5000, "CAN port '%s' busy during %s, skipping frame 0x%X.", can_port_.c_str(), operation, frame.can_id);
+    if (result == CanIOResult::TX_BUSY) {
+        RCLCPP_WARN_THROTTLE(logger, *hardware_node_->get_clock(), 5000, "CAN 接口 '%s' 在 %s 期间繁忙，跳过帧 0x%X。", can_port_.c_str(), operation, frame.can_id);
     } else if (result != CanIOResult::OK) {
-        RCLCPP_ERROR(logger, "CAN port '%s' failed to send frame 0x%X during %s.", can_port_.c_str(), frame.can_id, operation);
+        RCLCPP_ERROR(logger, "CAN 接口 '%s' 发送帧 0x%X 失败，阶段：%s。", can_port_.c_str(), frame.can_id, operation);
     }
 
     return result;
@@ -423,7 +423,7 @@ bool HardwareInterface::stop_all_devices(
     for (auto & device : devices_) {
         std::vector<can_frame> disable_frames;
         if (std::invoke(stop, *device.interface, disable_frames) != CallbackReturn::SUCCESS) {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "Failed to %s joint '%s'.", operation, device.interface->get_name().c_str());
+            RCLCPP_ERROR(hardware_node_->get_logger(), "执行 %s 操作时关节 '%s' 失败。", operation, device.interface->get_name().c_str());
             sent_all = false;
             disable_frames = device.interface->get_disable_frames();
         }
@@ -444,7 +444,7 @@ bool HardwareInterface::force_disable_all_devices()
 {
     bool sent_all = true;
     for (auto & device : devices_) {
-        if (!send_frames(device.interface->get_disable_frames(), "force disable")) {
+        if (!send_frames(device.interface->get_disable_frames(), "强制失能")) {
             sent_all = false;
         }
     }

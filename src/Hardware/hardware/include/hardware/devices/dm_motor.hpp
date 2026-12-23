@@ -6,7 +6,7 @@
 
 namespace engibot_hardware{
 
-enum class CANFrameProcessorError : uint8_t{
+enum class MotorStatus : uint8_t{
     ERR_DISABLE = 0,         ///< 电机失能
     OK_ENABLE = 1,          ///< 电机使能
     ERR_OVERVOLTAGE = 8,     ///< 电机过压
@@ -23,9 +23,9 @@ enum class CANFrameProcessorError : uint8_t{
  * @brief 电机反馈数据结构体
  * 
  */
-struct MotorFeedBackTypeDef{
+struct RawMotorFeedback{
     uint8_t ID : 4;            ///< 电机载荷里的ID slave_id
-    CANFrameProcessorError ERR : 4; ///< 电机状态码, 0：失能，1：使能，8：超压，9欠压，A：过电流，B：MOS过温，C：电机线圈过温，D：通讯丢失，E：过载
+    MotorStatus ERR : 4; ///< 电机状态码, 0：失能，1：使能，8：超压，9欠压，A：过电流，B：MOS过温，C：电机线圈过温，D：通讯丢失，E：过载
     uint16_t PositionFdb : 16;     ///< 电机当前位置反馈
     uint16_t SpeedFdb : 12;        ///< 电机当前速度反馈
     uint16_t TorqueFdb : 12;       ///< 电机当前扭矩反馈
@@ -33,7 +33,7 @@ struct MotorFeedBackTypeDef{
     uint16_t TemRotor : 8;        ///< 表示电机内部线圈的平均温度，单位℃
 }__attribute__((packed));
 
-struct MotorLimitTypeDef{
+struct MotorLimits{
     float MaxPosition;     ///< 最大位置，单位弧度
     float MinPosition;     ///< 最小位置，单位弧度
     float MaxVelocity;     ///< 最大速度，单位弧度每秒
@@ -104,27 +104,27 @@ private:
         return 6;
     }
 
-    static std::string can_frame_processor_error_to_string_(CANFrameProcessorError error) {
-        switch (error) {
-            case CANFrameProcessorError::ERR_DISABLE:
+    static std::string status_name(MotorStatus status) {
+        switch (status) {
+            case MotorStatus::ERR_DISABLE:
                 return "ERR_DISABLE";
-            case CANFrameProcessorError::OK_ENABLE:
+            case MotorStatus::OK_ENABLE:
                 return "OK_ENABLE";
-            case CANFrameProcessorError::ERR_OVERVOLTAGE:
+            case MotorStatus::ERR_OVERVOLTAGE:
                 return "ERR_OVERVOLTAGE";
-            case CANFrameProcessorError::ERR_UNDERVOLTAGE:
+            case MotorStatus::ERR_UNDERVOLTAGE:
                 return "ERR_UNDERVOLTAGE";
-            case CANFrameProcessorError::ERR_OVERCURRENT:
+            case MotorStatus::ERR_OVERCURRENT:
                 return "ERR_OVERCURRENT";
-            case CANFrameProcessorError::ERR_MOS_OVERTEMP:
+            case MotorStatus::ERR_MOS_OVERTEMP:
                 return "ERR_MOS_OVERTEMP";
-            case CANFrameProcessorError::ERR_COIL_OVERTEMP:
+            case MotorStatus::ERR_COIL_OVERTEMP:
                 return "ERR_COIL_OVERTEMP";
-            case CANFrameProcessorError::ERR_COMM_LOST:
+            case MotorStatus::ERR_COMM_LOST:
                 return "ERR_COMM_LOST";
-            case CANFrameProcessorError::ERR_OVERLOAD:
+            case MotorStatus::ERR_OVERLOAD:
                 return "ERR_OVERLOAD";
-            case CANFrameProcessorError::ERR_CANID:
+            case MotorStatus::ERR_CANID:
                 return "ERR_CANID";
             default:
                 return "UNKNOWN_ERROR";
@@ -135,7 +135,7 @@ private:
 private:
     uint8_t slave_id_;
     uint32_t master_id_;
-    MotorLimitTypeDef limits_ = {};
+    MotorLimits limits_ = {};
     bool error_occurred_ = false;
 
     // 安全温度阈值

@@ -4,28 +4,14 @@
     <xacro:arg name="backend" default="hardware"/>
     <xacro:property name="backend" value="$(arg backend)"/>
 
-    <xacro:include filename="geometry/arm.xacro"/>
-    <xacro:include filename="geometry/gimbal.xacro"/>
-    <xacro:include filename="geometry/swerve.xacro"/>
-
-    <xacro:swerve_chassis parent_link="dummy_link"/>
-    <xacro:gimbal parent_link="dummy_link" child_link="base_link"/>
-    <xacro:arm mount_joint="false" include_effector="${backend == 'hardware'}"/>
+    <!-- 保留后端判断，旧的非实机调用不能展开 CAN 硬件。 -->
+    <xacro:include filename="geometry/mobile.xacro"/>
+    <xacro:mobile_geometry include_effector="${backend == 'hardware'}"/>
 
     <xacro:if value="${backend == 'hardware'}">
         <xacro:include filename="control/hardware_control.xacro"/>
         <xacro:hardware_ros2_control name="Swerve" can_port="can0"/>
         <xacro:hardware_ros2_control name="Gimbal" can_port="can1"/>
         <xacro:hardware_ros2_control name="Arm" can_port="can1"/>
-    </xacro:if>
-
-    <xacro:if value="${backend == 'gazebo'}">
-        <xacro:include filename="control/gazebo_control.xacro"/>
-        <xacro:gazebo_ros2_control/>
-    </xacro:if>
-
-    <xacro:if value="${backend == 'mujoco'}">
-        <xacro:include filename="control/mujoco_control.xacro"/>
-        <xacro:mujoco_ros2_control mobile="true"/>
     </xacro:if>
 </robot>
