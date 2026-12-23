@@ -95,6 +95,5 @@ endif()
 pluginlib_export_plugin_description_file(hardware_interface engibot_mujoco.xml)
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib)
 install(DIRECTORY launch urdf DESTINATION share/${PROJECT_NAME})
-install(FILES README.md DESTINATION share/${PROJECT_NAME})
 
 ament_package()

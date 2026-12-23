@@ -122,6 +122,32 @@ inline constexpr std::array<const char *, 4> upper_state_interface_names{
 inline constexpr char reference_sequence_interface_name[] = "reference_sequence";
 inline constexpr char enable_epoch_interface_name[] = "enable_epoch";
 
+// 参考接口统一由业务字段、序号槽、授权代次槽组成。
+inline constexpr std::array<const char *, 2> position_velocity_interface_names{
+    hardware_interface::HW_IF_POSITION,
+    hardware_interface::HW_IF_VELOCITY,
+};
+inline constexpr std::array<const char *, 1> effort_interface_names{
+    hardware_interface::HW_IF_EFFORT,
+};
+
+template<std::size_t FieldCount>
+inline void append_joint_reference_names(
+    std::vector<std::string> & names,
+    const std::string & joint_name,
+    const std::array<const char *, FieldCount> & field_names)
+{
+    for (const char * field_name : field_names) {
+        names.emplace_back(joint_name + "/" + field_name);
+    }
+}
+
+inline void append_reference_metadata(std::vector<std::string> & names)
+{
+    names.emplace_back(reference_sequence_interface_name);
+    names.emplace_back(enable_epoch_interface_name);
+}
+
 // DMMotor 通过 error_label 导出 ERR_DISABLE (0) 与 OK_ENABLE (1)。
 inline constexpr double feedback_disabled = 0.0;
 inline constexpr double feedback_enabled = 1.0;

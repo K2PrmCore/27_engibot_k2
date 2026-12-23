@@ -14,7 +14,6 @@ namespace engibot_controller::swerve_reference
 // 八个力矩槽位按配置的驱动/转向关节顺序排列（0..7），随后是
 // reference_sequence（8）与 enable_epoch（9）。
 inline constexpr std::size_t joint_count = 8;
-// 前四个为驱动轮关节，后四个为转向关节；两组均按左前、左后、右后、右前排列。
 inline constexpr std::array<const char *, joint_count> joint_names{
     "front_left_wheel2steer_joint",
     "rear_left_wheel2steer_joint",
@@ -43,10 +42,10 @@ inline std::vector<std::string> names(const JointNames & joint_names)
     std::vector<std::string> result;
     result.reserve(count);
     for (std::size_t joint_index = 0; joint_index < joint_count; ++joint_index) {
-        result.emplace_back(std::string(joint_names[joint_index]) + "/effort");
+        mit::append_joint_reference_names(
+            result, std::string(joint_names[joint_index]), mit::effort_interface_names);
     }
-    result.emplace_back(mit::reference_sequence_interface_name);
-    result.emplace_back(mit::enable_epoch_interface_name);
+    mit::append_reference_metadata(result);
     return result;
 }
 

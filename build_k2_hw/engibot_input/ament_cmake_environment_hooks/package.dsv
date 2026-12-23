@@ -1,0 +1,4 @@
+source;share/engibot_input/local_setup.bash
+source;share/engibot_input/local_setup.dsv
+source;share/engibot_input/local_setup.sh
+source;share/engibot_input/local_setup.zsh

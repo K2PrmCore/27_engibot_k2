@@ -4,6 +4,6 @@
         name="gimbal_motion_controller/GimbalMotionController"
         type="engibot_controller::GimbalMotionController"
         base_class_type="controller_interface::ControllerInterface">
-        <description>Authorized relative yaw velocity references for the gimbal MIT controller.</description>
+        <description>Authorized yaw position-hold and relative velocity references for the gimbal MIT controller.</description>
     </class>
 </library>

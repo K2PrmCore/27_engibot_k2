@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/libengibot_manager_core.a" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/engibot_manager_node" "TARGETS" "engibot_manager_core" "engibot_manager_node" "ARCHIVE_DESTINATION" "lib" "LIBRARY_DESTINATION" "lib" "RUNTIME_DESTINATION" "lib/engibot_manager")

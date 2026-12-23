@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_typesupport_fastrtps_cpp/input_interface/msg/detail/operator_command__rosidl_typesupport_fastrtps_cpp.hpp

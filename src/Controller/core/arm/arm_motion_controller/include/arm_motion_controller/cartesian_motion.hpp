@@ -8,7 +8,7 @@
 #include "arm_motion_controller/motion_types.hpp"
 #include "arm_dynamics/arm_model.hpp"
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
 struct CartesianConfig
@@ -19,7 +19,7 @@ struct CartesianConfig
     double position_gain{3.0};
     double rotation_gain{3.0};
 
-    std::array<double, joint_count> joint_velocity_limit{};
+    std::array<double, arm_reference::joint_count> joint_velocity_limit{};
     double soft_limit_margin{0.05};
 };
 
@@ -56,20 +56,20 @@ public:
 private:
     ArmModel pinocchio_model_;
     CartesianConfig config_{};
-    std::array<double, joint_count> lower_limit_{};
-    std::array<double, joint_count> upper_limit_{};
-    std::array<double, joint_count> soft_lower_limit_{};
-    std::array<double, joint_count> soft_upper_limit_{};
-    std::array<double, joint_count> max_velocity_{};
+    std::array<double, arm_reference::joint_count> lower_limit_{};
+    std::array<double, arm_reference::joint_count> upper_limit_{};
+    std::array<double, arm_reference::joint_count> soft_lower_limit_{};
+    std::array<double, arm_reference::joint_count> soft_upper_limit_{};
+    std::array<double, arm_reference::joint_count> max_velocity_{};
 
     // 跨控制周期传递的参考状态
-    JointVector q_ref_;
+    arm_model::JointVector q_ref_;
     pinocchio::SE3 target_pose_;
 
     bool pose_ready_{false};
     bool configured_{false};
 };
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller
 
 #endif  // ARM_MOTION_CONTROLLER__CARTESIAN_MOTION_HPP_

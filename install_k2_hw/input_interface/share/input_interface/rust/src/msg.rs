@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_rs/input_interface/rust/src/msg.rs

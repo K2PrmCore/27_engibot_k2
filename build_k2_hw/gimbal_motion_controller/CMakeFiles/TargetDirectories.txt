@@ -1,0 +1,10 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/uninstall.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/gimbal_motion_controller_uninstall.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/gimbal_motion_controller.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/test.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/edit_cache.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/rebuild_cache.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/list_install_components.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/install.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/install/local.dir
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_motion_controller/CMakeFiles/install/strip.dir

@@ -1,5 +1,6 @@
 #include "arm_motion_controller/arm_motion_controller.hpp"
 
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <stdexcept>
@@ -10,28 +11,21 @@
 #include <pluginlib/class_list_macros.hpp>
 #include <rclcpp/logging.hpp>
 
-#include "arm_mit_controller/arm_reference.hpp"
+#include "input_interface/timeouts.hpp"
 #include "operator_command/operator_command.hpp"
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
-namespace operator_command = engibot_controller::operator_command;
-
-static_assert(joint_count == ArmModel::kDof, "机械臂关节数必须与动力学模型自由度一致");
+static_assert(
+    arm_reference::joint_count == ArmModel::kDof,
+    "机械臂关节数必须与动力学模型自由度一致");
 
 controller_interface::InterfaceConfiguration
 ArmMotionController::state_interface_configuration() const
 {
     return {controller_interface::interface_configuration_type::INDIVIDUAL,
-        engibot_controller::UpperJointStates<joint_count>::state_names(joint_names_)};
-}
-
-ArmMotionController::CallbackReturn ArmMotionController::on_error(
-    const LifecycleState & state)
-{
-    // 错误恢复只撤销激活并清空命令通道快照，保留已配置的命令接收器订阅。
-    return on_deactivate(state);
+        UpperJointStates<arm_reference::joint_count>::state_names(joint_names_)};
 }
 
 ArmMotionController::CallbackReturn ArmMotionController::declare_parameters()
@@ -39,9 +33,7 @@ ArmMotionController::CallbackReturn ArmMotionController::declare_parameters()
     declare_command_parameters("arm_mit_controller");
     auto_declare<std::vector<std::string>>("joints", {});
     auto_declare<std::string>("model_urdf_path", "");
-    // 新参数名 dynamics_param_path；dynamic_param_path 为旧别名。
     auto_declare<std::string>("dynamics_param_path", "");
-    auto_declare<std::string>("dynamic_param_path", "");
     auto_declare<double>("feedback_timeout_s", input_interface::default_timeout_s());
     auto_declare<std::string>("leader_topic", "/leader_joint_states");
     auto_declare<double>("leader_timeout_s", input_interface::default_timeout_s());
@@ -62,10 +54,10 @@ ArmMotionController::CallbackReturn ArmMotionController::configure_controller()
     const auto node = get_node();
     const auto configured_joints = node->get_parameter("joints").as_string_array();
     const std::string command_error = read_command_parameters(node);
-    if (configured_joints.size() != joint_count) {
+    if (configured_joints.size() != arm_reference::joint_count) {
         throw std::invalid_argument("机械臂参数 joints 必须包含 6 个关节");
     }
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         joint_names_[i] = configured_joints[i];
     }
     feedback_timeout_s_ = node->get_parameter("feedback_timeout_s").as_double();
@@ -101,19 +93,15 @@ void ArmMotionController::configure_cartesian()
     config.rotation_gain = node->get_parameter("teleop_rotation_gain").as_double();
     config.soft_limit_margin = node->get_parameter("soft_limit_margin").as_double();
     const auto limits = node->get_parameter("teleop_joint_velocity_limit").as_double_array();
-    if (limits.size() != joint_count) {
+    if (limits.size() != arm_reference::joint_count) {
         throw std::invalid_argument("teleop_joint_velocity_limit 必须包含六个值");
     }
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         config.joint_velocity_limit[i] = limits[i];
     }
 
-    const auto new_dynamics_param_path =
+    std::string dynamics_param_path =
         node->get_parameter("dynamics_param_path").as_string();
-    const auto legacy_dynamics_param_path =
-        node->get_parameter("dynamic_param_path").as_string();
-    std::string dynamics_param_path = !new_dynamics_param_path.empty() ?
-        new_dynamics_param_path : legacy_dynamics_param_path;
     if (dynamics_param_path.empty()) {
         dynamics_param_path =
             ament_index_cpp::get_package_share_directory("arm_dynamics")
@@ -157,19 +145,18 @@ bool ArmMotionController::read_feedback(Feedback & feedback)
 bool ArmMotionController::read_target(
     const CommandContext & context, Target & target)
 {
-    namespace ref = engibot_controller::arm_reference;
-    std::uint8_t execution_mode = ref::execution_release;
+    std::uint8_t execution_mode = arm_reference::execution_release;
     const auto mode = operator_command::resolve_arm_mode(context.snapshot);
     switch (mode) {
         case operator_command::ArmMode::JointFollow:
         case operator_command::ArmMode::Teleop:
-            execution_mode = ref::execution_tracking;
+            execution_mode = arm_reference::execution_tracking;
             break;
         case operator_command::ArmMode::IdleGravity:
-            execution_mode = ref::execution_gravity;
+            execution_mode = arm_reference::execution_gravity;
             break;
         case operator_command::ArmMode::IdleLock:
-            execution_mode = ref::execution_hold;
+            execution_mode = arm_reference::execution_hold;
             break;
         case operator_command::ArmMode::Disabled:
         case operator_command::ArmMode::Unsupported:
@@ -197,7 +184,6 @@ bool ArmMotionController::read_target(
 bool ArmMotionController::compute_reference(
     const CommandContext & context, const Target & target, Reference & reference)
 {
-    namespace ref = engibot_controller::arm_reference;
     const double dt = context.dt;
     Feedback feedback{};
     if (!std::isfinite(dt) || dt <= 0.0 || !read_feedback(feedback)) {
@@ -214,7 +200,7 @@ bool ArmMotionController::compute_reference(
         reference.frame.status = MotionStatus::Running;
         return true;
     };
-    if (target.execution_mode != ref::execution_tracking) {
+    if (target.execution_mode != arm_reference::execution_tracking) {
         stop_motion();
         return stationary();
     }
@@ -235,17 +221,17 @@ bool ArmMotionController::compute_reference(
             following_ = false;
             follow_after_ = std::chrono::steady_clock::now();
         }
-        reference.execution_mode = ref::execution_hold;
+        reference.execution_mode = arm_reference::execution_hold;
         return stationary();
     }
     if (follow_after_ != operator_command::TimePoint{}) {
         // 即使中间的 Manager 锁姿帧丢失，两条跟踪路径也不直接互接。
         stop_motion();
-        reference.execution_mode = ref::execution_hold;
+        reference.execution_mode = arm_reference::execution_hold;
         return stationary();
     }
 
-    const bool sync = exported_reference_sequence() == sync_reference_sequence;
+    const bool sync = exported_reference_sequence() == arm_reference::sync_reference_sequence;
     const bool entering = active_epoch_ != context.epoch;
     if (entering || sync) {
         stop_motion();
@@ -265,11 +251,6 @@ void ArmMotionController::on_invalid_command()
     stop_motion();
 }
 
-void ArmMotionController::on_reference_rejected()
-{
-    stop_motion();
-}
-
 void ArmMotionController::stop_motion()
 {
     if (active_epoch_ != 0) {
@@ -281,8 +262,8 @@ void ArmMotionController::stop_motion()
     }
 }
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller
 
 PLUGINLIB_EXPORT_CLASS(
-    engibot_arm_controller::ArmMotionController,
+    engibot_controller::ArmMotionController,
     controller_interface::ControllerInterface)

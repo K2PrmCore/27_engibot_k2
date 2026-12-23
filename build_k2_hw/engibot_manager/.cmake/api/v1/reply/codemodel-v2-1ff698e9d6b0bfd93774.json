@@ -1,0 +1,88 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-e35844f842833a967d44.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "engibot_manager",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_manager_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_manager_core-e4a29f60fa38ba04c5d2.json",
+					"name" : "engibot_manager_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_manager_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_manager_node-2aecf4bfeac42197c35a.json",
+					"name" : "engibot_manager_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_manager_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_manager_uninstall-0fc08e32b0870183d055.json",
+					"name" : "engibot_manager_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-46f339714fef23a259f1.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager",
+		"source" : "/home/k2tok3/myk/27_engibot_k2/src/Management/manager"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

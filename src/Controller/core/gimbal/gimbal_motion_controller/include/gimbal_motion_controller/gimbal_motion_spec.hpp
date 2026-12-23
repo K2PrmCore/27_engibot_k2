@@ -2,7 +2,6 @@
 #define GIMBAL_MOTION_CONTROLLER__GIMBAL_MOTION_SPEC_HPP_
 
 #include <array>
-#include <chrono>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -13,20 +12,20 @@
 namespace engibot_controller
 {
 
-// 云台 5 槽布局与释放协议：会话/代次首拍和失效走连续零帧，有效零速保留时间戳与代次。
+// 云台 4 槽布局：位置、速度、序号、授权代次。
 struct GimbalMotionSpec
 {
-    // 读到的目标只保留角速度与原命令接收时间；代次由基类统一注入。
     struct Target
     {
+        double yaw_position{0.0};
         double yaw_rate{0.0};
-        gimbal_reference::TimePoint received_at{};
+        bool hold{false};
     };
 
     struct Reference
     {
+        double yaw_position{0.0};
         double yaw_rate{0.0};
-        gimbal_reference::TimePoint received_at{};
     };
 
     using Frame = std::array<double, gimbal_reference::count>;
@@ -36,8 +35,6 @@ struct GimbalMotionSpec
     static constexpr std::size_t epoch_slot = gimbal_reference::enable_epoch;
     static constexpr operator_command::Channel channel =
         operator_command::Channel::Gimbal;
-    static constexpr ReferenceReleasePolicy release_policy =
-        ReferenceReleasePolicy::ZeroFrameContinuous;
 
     static std::vector<std::string> reference_names(const std::string & joint_name)
     {
@@ -46,14 +43,8 @@ struct GimbalMotionSpec
 
     static void encode(const Reference & reference, Frame & frame)
     {
-        using namespace std::chrono;
-        namespace ref = gimbal_reference;
-        const auto elapsed = reference.received_at.time_since_epoch();
-        const auto sec = duration_cast<seconds>(elapsed);
-        const auto nsec = duration_cast<nanoseconds>(elapsed - sec);
-        frame[ref::velocity] = reference.yaw_rate;
-        frame[ref::command_received_sec] = static_cast<double>(sec.count());
-        frame[ref::command_received_nsec] = static_cast<double>(nsec.count());
+        frame[gimbal_reference::position] = reference.yaw_position;
+        frame[gimbal_reference::velocity] = reference.yaw_rate;
     }
 };
 

@@ -7,7 +7,7 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
 void ArmMotionController::configure_leader_input()
@@ -50,12 +50,12 @@ void ArmMotionController::configure_leader_input()
                 return;
             }
             LeaderSample sample;
-            if (msg.name.size() != joint_count || msg.position.size() != joint_count ||
-                msg.velocity.size() != joint_count) {
+            if (msg.name.size() != arm_reference::joint_count || msg.position.size() != arm_reference::joint_count ||
+                msg.velocity.size() != arm_reference::joint_count) {
                 buffer->latest.writeFromNonRT(sample);
                 return;
             }
-            for (std::size_t i = 0; i < joint_count; ++i) {
+            for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
                 const auto it = std::find(msg.name.begin(), msg.name.end(), names[i]);
                 if (it == msg.name.end()) {
                     buffer->latest.writeFromNonRT(LeaderSample{});
@@ -96,7 +96,7 @@ bool ArmMotionController::update_joint_follow(
     }
 
     // 下层首次进入跟踪和首次实际执行时均可能要求同步。
-    const bool sync = exported_reference_sequence() == sync_reference_sequence;
+    const bool sync = exported_reference_sequence() == arm_reference::sync_reference_sequence;
     if (!following_ || sync) {
         joint_motion_.enter(feedback);
     }
@@ -110,4 +110,4 @@ bool ArmMotionController::update_joint_follow(
     return true;
 }
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller

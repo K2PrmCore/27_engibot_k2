@@ -1,0 +1,3 @@
+source;share/swerve_vehicle_mhe/environment/ament_prefix_path.sh
+source;share/swerve_vehicle_mhe/environment/library_path.sh
+source;share/swerve_vehicle_mhe/environment/path.sh

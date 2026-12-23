@@ -1,0 +1,8 @@
+gantry_mit_controller:
+  ros__parameters:
+    joints:
+      - x_joint
+      - y_joint
+    enable_topic: "/robot/enable"
+    # mit_kp、mit_kd 默认值由 engibot_controller_base/config/mit_gains.yaml 提供；
+    # 显式 ROS 参数覆盖优先；kp 为 0 表示速度控制、不保持位置。

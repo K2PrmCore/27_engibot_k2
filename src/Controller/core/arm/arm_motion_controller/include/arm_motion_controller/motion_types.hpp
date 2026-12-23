@@ -7,9 +7,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "arm_controller_interface/arm_constants.hpp"
+#include "arm_mit_controller/arm_reference.hpp"
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
 enum class MotionStatus : std::uint8_t {
@@ -20,14 +20,14 @@ enum class MotionStatus : std::uint8_t {
 
 struct MotionState
 {
-    std::array<double, joint_count> position{};
-    std::array<double, joint_count> velocity{};
+    std::array<double, arm_reference::joint_count> position{};
+    std::array<double, arm_reference::joint_count> velocity{};
 };
 
 struct MotionOutput
 {
-    std::array<double, joint_count> position{};
-    std::array<double, joint_count> velocity{};
+    std::array<double, arm_reference::joint_count> position{};
+    std::array<double, arm_reference::joint_count> velocity{};
     bool valid{false};
     MotionStatus status{MotionStatus::Idle};
 };
@@ -43,10 +43,10 @@ struct CartesianTarget
 // 绝对关节目标。旧点到点输入省略速度和时标时仍为静止终点。
 struct JointTrajectoryTarget
 {
-    std::array<double, joint_count> position{};
+    std::array<double, arm_reference::joint_count> position{};
     double duration_s{0.0};
     bool valid{false};
-    std::array<double, joint_count> velocity{};
+    std::array<double, arm_reference::joint_count> velocity{};
     std::int64_t stamp_ns{0};
 };
 
@@ -54,18 +54,17 @@ struct JointTrajectoryTarget
 struct JointLimits
 {
     double max_joint_velocity{0.5};
-    std::array<double, joint_count> lower_limit{};
-    std::array<double, joint_count> upper_limit{};
-    std::array<double, joint_count> max_velocity{};
+    std::array<double, arm_reference::joint_count> lower_limit{};
+    std::array<double, arm_reference::joint_count> upper_limit{};
+    std::array<double, arm_reference::joint_count> max_velocity{};
 };
 
-// 校验关节限值，并通过时把每轴速度上限裁剪到 max_joint_velocity 以内。
 inline bool validate_motion_limits(const JointLimits & config, JointLimits & effective)
 {
     if (!std::isfinite(config.max_joint_velocity) || config.max_joint_velocity <= 0.0) {
         return false;
     }
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!std::isfinite(config.lower_limit[i]) || !std::isfinite(config.upper_limit[i]) ||
             config.lower_limit[i] >= config.upper_limit[i] ||
             !std::isfinite(config.max_velocity[i]) || config.max_velocity[i] <= 0.0) {
@@ -73,7 +72,7 @@ inline bool validate_motion_limits(const JointLimits & config, JointLimits & eff
         }
     }
     effective = config;
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         effective.max_velocity[i] =
             std::min(effective.max_velocity[i], effective.max_joint_velocity);
     }
@@ -81,9 +80,10 @@ inline bool validate_motion_limits(const JointLimits & config, JointLimits & eff
 }
 
 inline bool within_joint_limits(
-    const JointLimits & limits, const std::array<double, joint_count> & position)
+    const JointLimits & limits,
+    const std::array<double, arm_reference::joint_count> & position)
 {
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!std::isfinite(position[i]) ||
             position[i] < limits.lower_limit[i] ||
             position[i] > limits.upper_limit[i]) {
@@ -93,6 +93,6 @@ inline bool within_joint_limits(
     return true;
 }
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller
 
 #endif  // ARM_MOTION_CONTROLLER__MOTION_TYPES_HPP_

@@ -24,14 +24,7 @@
 namespace engibot_controller
 {
 
-// 无有效参考帧时导出槽位的释放协议。
-enum class ReferenceReleasePolicy : std::uint8_t
-{
-    ClearSlots,           // 所有槽写 NaN，不消耗序号
-    ZeroFrameContinuous,  // 每拍写 epoch=0 零帧并递增序号
-    ZeroFrameOnExit,      // 仅活动参考退出时写一次 epoch=0 零帧
-};
-
+// 表示 commit_reference() 的执行结果
 enum class ReferenceWriteResult : std::uint8_t
 {
     Ok,
@@ -53,7 +46,6 @@ public:
     static constexpr std::size_t reference_count = Spec::reference_count;
     static constexpr std::size_t sequence_slot = Spec::sequence_slot;
     static constexpr std::size_t epoch_slot = Spec::epoch_slot;
-    static constexpr ReferenceReleasePolicy release_policy = Spec::release_policy;
 
     static_assert(reference_count > 0, "参考布局必须至少包含一个槽位");
     static_assert(sequence_slot < reference_count, "序号槽超出参考槽范围");
@@ -74,9 +66,7 @@ public:
     ReturnType update(
         const rclcpp::Time & time, const rclcpp::Duration & period) final
     {
-        if (!reference_bound_ ||
-            (release_policy == ReferenceReleasePolicy::ZeroFrameContinuous &&
-             !can_commit_reference())) {
+        if (!reference_bound_ || !can_commit_reference()) {
             release_reference();
             return ReturnType::ERROR;
         }
@@ -86,7 +76,8 @@ public:
         const auto snapshot = raw_snapshot ?
             *raw_snapshot : operator_command::CommandSnapshot{};
         const bool fresh = operator_command::is_fresh(snapshot, now, command_timeout_s_);
-        const std::uint64_t epoch = fresh ? operator_command::channel_epoch(snapshot, Spec::channel) : 0;
+        const std::uint64_t epoch =
+            fresh ? operator_command::channel_epoch(snapshot, Spec::channel) : 0;
         const std::uint64_t session = fresh ? snapshot.session : 0;
         const bool boundary_changed =
             epoch != last_command_epoch_ || session != last_command_session_;
@@ -165,17 +156,20 @@ protected:
     virtual void on_invalid_command() {}
 
     // 模块阶段：返回 true 表示本阶段成功；false 表示撤回本拍参考（含等待/算法失败），
-    // 由基类按释放协议处理槽位。有效 epoch 已由基类保证。
+    // 由基类按统一释放机制处理槽位。有效 epoch 已由基类保证。
     virtual bool read_target(
         const CommandContext & context, Target & target) = 0;
     virtual bool compute_reference(
         const CommandContext & context, const Target & target,
         Reference & reference) = 0;
 
-    // 已计算参考无法提交（载荷无效或序号耗尽）时调用，供模块清理策略状态。
-    virtual void on_reference_rejected() {}
+    // 已计算参考无法提交（载荷无效或序号耗尽）时调用；默认转业务失效清理。
+    virtual void on_reference_rejected()
+    {
+        on_invalid_command();
+    }
 
-    // ZeroFrameOnExit 释放活动参考后调用，供模块做物理失效；槽位写入不由该钩子负责。
+    // 活动参考退出时调用，供模块做物理失效；槽位写入不由该钩子负责。
     virtual void on_reference_exit() {}
 
     void declare_command_parameters(const std::string & default_mit_controller_name)
@@ -273,18 +267,12 @@ protected:
         return command_interfaces_[reference_slots_[sequence_slot]].get_value();
     }
 
-    // 统一释放入口：只按协议处理槽位；物理状态清理由模块边界处理和退出钩子负责。
+    // 统一释放入口：所有上层在无效、失效、停用和序号耗尽时持续写零载荷、epoch=0 零帧，
+    // 并递增序号；最后再调用模块退出钩子。
     void release_reference() final
     {
         const bool was_active = reference_active_;
         reference_active_ = false;
-        if (release_policy == ReferenceReleasePolicy::ClearSlots) {
-            clear_reference_slots();
-            return;
-        }
-        if (release_policy == ReferenceReleasePolicy::ZeroFrameOnExit && !was_active) {
-            return;
-        }
         if (can_write_release_frame()) {
             Frame frame{};
             const std::uint64_t next_sequence = reference_sequence_ + 1;
@@ -296,7 +284,7 @@ protected:
                 reference_sequence_ = next_sequence;
             }
         }
-        if (release_policy == ReferenceReleasePolicy::ZeroFrameOnExit && was_active) {
+        if (was_active) {
             on_reference_exit();
         }
     }
@@ -308,11 +296,7 @@ protected:
 private:
     bool can_commit_reference() const
     {
-        const std::uint64_t limit =
-            release_policy == ReferenceReleasePolicy::ClearSlots ?
-            operator_command::kMaxExactInteger :
-            operator_command::kMaxExactInteger - 1;
-        return reference_sequence_ < limit;
+        return reference_sequence_ < operator_command::kMaxExactInteger - 1;
     }
 
     bool valid_bound_slots() const

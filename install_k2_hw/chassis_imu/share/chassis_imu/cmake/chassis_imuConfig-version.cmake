@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/chassis_imu/ament_cmake_core/chassis_imuConfig-version.cmake

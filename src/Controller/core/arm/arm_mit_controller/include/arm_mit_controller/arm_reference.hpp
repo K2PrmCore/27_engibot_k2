@@ -7,13 +7,23 @@
 #include <string>
 #include <vector>
 
-#include "arm_controller_interface/arm_constants.hpp"
 #include "engibot_controller_base/mit_joint_interfaces.hpp"
+#include "operator_command/operator_command.hpp"
 
 namespace engibot_controller::arm_reference
 {
 
-// 六个关节各占 position/velocity 一对槽位，随后是链式元数据槽位。
+inline constexpr std::size_t joint_count = 6;
+
+// 正常序号为正整数，精确范围 1..2^53-1：MIT 用 -1 请求 Motion 从实测位置重新同步。
+inline constexpr double sync_reference_sequence = -1.0;
+static_assert(
+    operator_command::kMaxExactInteger == 9007199254740991ULL,
+    "公共精确整数上限必须为 2^53-1");
+inline constexpr double max_reference_sequence =
+    static_cast<double>(operator_command::kMaxExactInteger);
+
+// 六个关节各占 position/velocity 一对槽位；执行模式属于载荷，序号与代次固定放在末尾。
 inline constexpr std::size_t position(std::size_t joint)
 {
     return joint * 2;
@@ -26,17 +36,16 @@ inline constexpr std::size_t velocity(std::size_t joint)
 
 enum Slot : std::size_t
 {
-    reference_sequence = engibot_arm_controller::joint_count * 2,
+    execution_mode = joint_count * 2,
+    reference_sequence,
     enable_epoch,
-    execution_mode,
+    count,
 };
-
-inline constexpr std::size_t count = execution_mode + 1;
 
 // 正常序号为正整数，精确范围 1..2^53-1；-1 仅用于请求 Motion 重新同步。
 inline bool decode_reference_sequence(double value, std::uint64_t & sequence)
 {
-    if (!(value >= 1.0 && value <= engibot_arm_controller::max_reference_sequence) ||
+    if (!(value >= 1.0 && value <= max_reference_sequence) ||
         value != std::trunc(value)) {
         return false;
     }
@@ -58,12 +67,11 @@ inline std::vector<std::string> names(const std::vector<std::string> & joints)
     std::vector<std::string> result;
     result.reserve(count);
     for (const auto & joint : joints) {
-        result.emplace_back(joint + "/position");
-        result.emplace_back(joint + "/velocity");
+        mit::append_joint_reference_names(
+            result, joint, mit::position_velocity_interface_names);
     }
-    result.emplace_back(mit::reference_sequence_interface_name);
-    result.emplace_back(mit::enable_epoch_interface_name);
     result.emplace_back(execution_mode_name);
+    mit::append_reference_metadata(result);
     return result;
 }
 

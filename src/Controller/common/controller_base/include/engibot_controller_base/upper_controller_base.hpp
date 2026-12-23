@@ -119,6 +119,7 @@ protected:
     virtual void finish_cleanup() {}
 
     // 按完整层级名称绑定单个接口；允许乱序绑定，缺失或重复名称失败且不改变索引。
+    // 在给的interfaces里面找到一个叫full_name的，然后把下标存进index
     template<typename Interfaces>
     static bool bind_interface(
         const Interfaces & interfaces, const std::string & full_name, std::size_t & index)
@@ -143,6 +144,7 @@ protected:
     }
 
     // 名称绑定前与部分激活失败时都可安全调用。
+    // 在 on_activate() 开始时，以及激活失败时调用，清除残留的参考值，设为NaN
     void clear_reference_slots()
     {
         for (auto & slot : command_interfaces_) {

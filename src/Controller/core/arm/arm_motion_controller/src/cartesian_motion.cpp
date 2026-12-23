@@ -7,10 +7,10 @@
 #include <algorithm>
 #include <cmath>
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
-static_assert(joint_count == ArmModel::kDof, "机械臂关节数必须与动力学模型自由度一致");
+static_assert(arm_reference::joint_count == ArmModel::kDof, "机械臂关节数必须与动力学模型自由度一致");
 
 bool CartesianMotion::configure(
     const CartesianConfig & config,
@@ -45,7 +45,7 @@ bool CartesianMotion::configure(
     }
 
     const auto & params = pinocchio_model_.get_joint_params();
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!std::isfinite(params[i].lower_limit) ||
             !std::isfinite(params[i].upper_limit) ||
             params[i].lower_limit >= params[i].upper_limit ||
@@ -81,14 +81,14 @@ void CartesianMotion::enter(const MotionState & state)
         return;
     }
 
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!std::isfinite(state.position[i])) {
             return;
         }
         q_ref_[static_cast<Eigen::Index>(i)] = state.position[i];
     }
 
-    Kinematics & kinematics = pinocchio_model_;
+    arm_model::Kinematics & kinematics = pinocchio_model_;
     pose_ready_ =
         kinematics.compute_fk(q_ref_, config_.tip_link, target_pose_);
 }
@@ -110,7 +110,7 @@ bool CartesianMotion::update(
         return false;
     }
 
-    Twist twist_input;
+    arm_model::Twist twist_input;
     twist_input <<
         target.linear_velocity[0],
         target.linear_velocity[1],
@@ -122,8 +122,8 @@ bool CartesianMotion::update(
         return false;
     }
 
-    JointVector q_cur;
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    arm_model::JointVector q_cur;
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!std::isfinite(state.position[i])) {
             return false;
         }
@@ -136,7 +136,7 @@ bool CartesianMotion::update(
     requested_pose.rotation() =
         pinocchio::exp3(angular_velocity * dt) * requested_pose.rotation();
 
-    Kinematics & kinematics = pinocchio_model_;
+    arm_model::Kinematics & kinematics = pinocchio_model_;
     pinocchio::SE3 current_pose = pinocchio::SE3::Identity();
     if (!kinematics.compute_fk(q_cur, config_.tip_link, current_pose)) {
         return false;
@@ -147,28 +147,28 @@ bool CartesianMotion::update(
     const Eigen::Vector3d rotation_error = pinocchio::log3(
         requested_pose.rotation() * current_pose.rotation().transpose());
 
-    Twist target_twist;
+    arm_model::Twist target_twist;
     target_twist.head<3>() =
         twist_input.head<3>() + config_.position_gain * position_error;
     target_twist.tail<3>() =
         twist_input.tail<3>() + config_.rotation_gain * rotation_error;
 
-    Jacobian jacobian =
-        Jacobian::Zero();
+    arm_model::Jacobian jacobian =
+        arm_model::Jacobian::Zero();
     if (!kinematics.compute_spatial_jacobian(
             q_cur, config_.tip_link, jacobian)) {
         return false;
     }
 
-    JointVector dq_ref = JointVector::Zero();
+    arm_model::JointVector dq_ref = arm_model::JointVector::Zero();
     if (!engibot_control::solve_dls_ik(
             jacobian, target_twist, config_.dls_lambda, dq_ref)) {
         return false;
     }
 
-    JointVector q_next = JointVector::Zero();
-    std::array<double, joint_count> dq_applied{};
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    arm_model::JointVector q_next = arm_model::JointVector::Zero();
+    std::array<double, arm_reference::joint_count> dq_applied{};
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         const auto index = static_cast<Eigen::Index>(i);
         const double previous = q_ref_[index];
         const double q_min = soft_lower_limit_[i];
@@ -203,7 +203,7 @@ bool CartesianMotion::update(
     q_ref_ = q_next;
     target_pose_ = next_pose;
 
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         const auto index = static_cast<Eigen::Index>(i);
         output.position[i] = q_ref_[index];
         output.velocity[i] = dq_applied[i];
@@ -213,4 +213,4 @@ bool CartesianMotion::update(
     return true;
 }
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller

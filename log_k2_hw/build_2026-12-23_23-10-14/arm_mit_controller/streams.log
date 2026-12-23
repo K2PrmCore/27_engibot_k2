@@ -1,0 +1,110 @@
+[1.545s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller -DBUILD_TESTING=OFF -DACADOS_SOURCE_DIR=/home/k2tok3/myk/deps/acados-v0.6.0 -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_mit_controller
+[1.933s] -- The C compiler identification is GNU 11.4.0
+[3.556s] -- The CXX compiler identification is GNU 11.4.0
+[4.944s] -- Detecting C compiler ABI info
+[5.307s] -- Detecting C compiler ABI info - done
+[5.314s] -- Check for working C compiler: /usr/bin/cc - skipped
+[5.314s] -- Detecting C compile features
+[5.314s] -- Detecting C compile features - done
+[5.317s] -- Detecting CXX compiler ABI info
+[5.659s] -- Detecting CXX compiler ABI info - done
+[5.666s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[5.666s] -- Detecting CXX compile features
+[5.667s] -- Detecting CXX compile features - done
+[5.671s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[5.815s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[5.885s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[5.915s] -- Found engibot_controller_base: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake)
+[6.320s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[6.325s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[6.334s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[6.346s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[6.361s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[10.489s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[10.493s] -- Found rmw_cyclonedds_cpp: 1.3.4 (/opt/ros/humble/share/rmw_cyclonedds_cpp/cmake)
+[10.513s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[10.522s] -- Looking for pthread.h
+[10.815s] -- Looking for pthread.h - found
+[10.815s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[11.140s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[11.141s] -- Found Threads: TRUE  
+[11.224s] -- Found engibot_control: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control/share/engibot_control/cmake)
+[11.231s] -- Found arm_controller_interface: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface/share/arm_controller_interface/cmake)
+[11.234s] -- Found arm_dynamics: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/share/arm_dynamics/cmake)
+[46.619s] -- eigenpy FOUND. eigenpy at /opt/ros/humble/lib/x86_64-linux-gnu/libeigenpy.so
+[46.639s] -- Checking for NumPy
+[46.827s] --   NUMPY_INCLUDE_DIRS=/usr/lib/python3/dist-packages/numpy/core/include
+[46.908s] --   NUMPY_VERSION=1.21.5
+[47.109s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter Development.Module NumPy 
+[47.110s] -- PythonLibraryDirs: 
+[47.110s] -- PythonLibVersionString: 3.10.12
+[47.125s] -- Python site lib: lib/python3.10/site-packages
+[47.125s] -- Python include dirs: /usr/include/python3.10
+[47.157s] -- Checking for NumPy
+[47.235s] --   NUMPY_INCLUDE_DIRS=/usr/lib/python3/dist-packages/numpy/core/include
+[47.314s] --   NUMPY_VERSION=1.21.5
+[47.314s] -- NumPy include dir: /usr/lib/python3/dist-packages/numpy/core/include
+[47.318s] [33mCMake Warning at /usr/share/cmake-3.22/Modules/FindBoost.cmake:2201 (message):
+[47.318s]   No header defined for python310; skipping header check (note: header-only
+[47.318s]   libraries have no designated component)
+[47.318s] Call Stack (most recent call first):
+[47.319s]   /opt/ros/humble/lib/x86_64-linux-gnu/cmake/eigenpy/boost.cmake:146 (find_package)
+[47.319s]   /opt/ros/humble/lib/x86_64-linux-gnu/cmake/eigenpy/eigenpyConfig.cmake:172 (SEARCH_FOR_BOOST_PYTHON)
+[47.319s]   /usr/share/cmake-3.22/Modules/CMakeFindDependencyMacro.cmake:47 (find_package)
+[47.319s]   /opt/ros/humble/lib/x86_64-linux-gnu/cmake/pinocchio/pinocchioConfig.cmake:184 (find_dependency)
+[47.319s]   /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/share/arm_dynamics/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+[47.319s]   /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/share/arm_dynamics/cmake/arm_dynamicsConfig.cmake:41 (include)
+[47.319s]   CMakeLists.txt:18 (find_package)
+[47.319s] 
+[47.319s] [0m
+[47.320s] -- Found Boost: /usr/include (found version "1.74.0") found components: python310 
+[47.811s] -- Default C++ standard: 201703
+[47.811s] -- Minimal C++ standard upgraded to 11
+[47.811s] -- C++ standard sufficient: Minimal required 11, currently defined: 17
+[47.811s] -- CMAKE_CXX_STANDARD was not set: automatically set to currently defined standard 17
+[47.814s] -- coal FOUND. coal at /opt/ros/humble/lib/x86_64-linux-gnu/libcoal.so
+[47.825s] -- C++ standard sufficient: Minimal required 11, currently defined: 17
+[47.827s] -- Minimal C++ standard upgraded to 17
+[47.827s] -- C++ standard sufficient: Minimal required 17, currently defined: 17
+[47.899s] -- Configuring done
+[47.922s] -- Generating done
+[47.923s] [33mCMake Warning:
+[47.923s]   Manually-specified variables were not used by the project:
+[47.923s] 
+[47.923s]     ACADOS_SOURCE_DIR
+[47.923s] 
+[47.923s] [0m
+[47.927s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller
+[47.939s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller -DBUILD_TESTING=OFF -DACADOS_SOURCE_DIR=/home/k2tok3/myk/deps/acados-v0.6.0 -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_mit_controller
+[47.941s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller -- -j12 -l12
+[47.987s] [ 66%] [32mBuilding CXX object CMakeFiles/arm_mit_controller.dir/src/arm_mit_controller.cpp.o[0m
+[47.987s] [ 66%] [32mBuilding CXX object CMakeFiles/arm_mit_controller.dir/src/arm_control_law.cpp.o[0m
+[50.553s] In file included from [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/src/arm_control_law.cpp:1[m[K:
+[50.553s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:[m[K In function ‘[01m[Kengibot_arm_controller::ArmControlState engibot_arm_controller::control_state_from_execution_mode(uint8_t)[m[K’:
+[50.553s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:28:14:[m[K [01;31m[Kerror: [m[K‘[01m[Karm_reference[m[K’ has not been declared
+[50.553s]    28 |         case [01;31m[Karm_reference[m[K::execution_gravity:
+[50.553s]       |              [01;31m[K^~~~~~~~~~~~~[m[K
+[50.553s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:30:14:[m[K [01;31m[Kerror: [m[K‘[01m[Karm_reference[m[K’ has not been declared
+[50.553s]    30 |         case [01;31m[Karm_reference[m[K::execution_tracking:
+[50.553s]       |              [01;31m[K^~~~~~~~~~~~~[m[K
+[50.553s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:32:14:[m[K [01;31m[Kerror: [m[K‘[01m[Karm_reference[m[K’ has not been declared
+[50.553s]    32 |         case [01;31m[Karm_reference[m[K::execution_hold:
+[50.553s]       |              [01;31m[K^~~~~~~~~~~~~[m[K
+[51.074s] gmake[2]: *** [CMakeFiles/arm_mit_controller.dir/build.make:90: CMakeFiles/arm_mit_controller.dir/src/arm_control_law.cpp.o] Error 1
+[51.074s] gmake[2]: *** Waiting for unfinished jobs....
+[54.426s] In file included from [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_mit_controller.hpp:12[m[K,
+[54.426s]                  from [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/src/arm_mit_controller.cpp:1[m[K:
+[54.426s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:[m[K In function ‘[01m[Kengibot_arm_controller::ArmControlState engibot_arm_controller::control_state_from_execution_mode(uint8_t)[m[K’:
+[54.426s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:28:14:[m[K [01;31m[Kerror: [m[K‘[01m[Karm_reference[m[K’ has not been declared
+[54.426s]    28 |         case [01;31m[Karm_reference[m[K::execution_gravity:
+[54.426s]       |              [01;31m[K^~~~~~~~~~~~~[m[K
+[54.426s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:30:14:[m[K [01;31m[Kerror: [m[K‘[01m[Karm_reference[m[K’ has not been declared
+[54.426s]    30 |         case [01;31m[Karm_reference[m[K::execution_tracking:
+[54.426s]       |              [01;31m[K^~~~~~~~~~~~~[m[K
+[54.426s] [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_mit_controller/include/arm_mit_controller/arm_control_law.hpp:32:14:[m[K [01;31m[Kerror: [m[K‘[01m[Karm_reference[m[K’ has not been declared
+[54.426s]    32 |         case [01;31m[Karm_reference[m[K::execution_hold:
+[54.426s]       |              [01;31m[K^~~~~~~~~~~~~[m[K
+[55.228s] gmake[2]: *** [CMakeFiles/arm_mit_controller.dir/build.make:76: CMakeFiles/arm_mit_controller.dir/src/arm_mit_controller.cpp.o] Error 1
+[55.228s] gmake[1]: *** [CMakeFiles/Makefile2:137: CMakeFiles/arm_mit_controller.dir/all] Error 2
+[55.228s] gmake: *** [Makefile:146: all] Error 2
+[55.231s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller' returned '2': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_mit_controller -- -j12 -l12

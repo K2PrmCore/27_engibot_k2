@@ -1,0 +1,15 @@
+[35m[1mConsolidate compiler generated dependencies of target gimbal_motion_controller[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/gimbal_motion_controller.dir/src/gimbal_motion_controller.cpp.o[0m
+In file included from [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_motion_controller/include/gimbal_motion_controller/gimbal_motion_controller.hpp:7[m[K,
+                 from [01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_motion_controller/src/gimbal_motion_controller.cpp:1[m[K:
+[01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_motion_controller/include/gimbal_motion_controller/gimbal_motion_spec.hpp:22:9:[m[K [01;31m[Kerror: [m[K‘[01m[Kdoubel[m[K’ does not name a type; did you mean ‘[01m[Kdouble[m[K’?
+   22 |         [01;31m[Kdoubel[m[K yaw_position{0.0};
+      |         [01;31m[K^~~~~~[m[K
+      |         [32m[Kdouble[m[K
+[01m[K/home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_motion_controller/include/gimbal_motion_controller/gimbal_motion_spec.hpp:22:33:[m[K [01;35m[Kwarning: [m[Kextra ‘[01m[K;[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wpedantic-Wpedantic]8;;[m[K]
+   22 |         doubel yaw_position{0.0}[01;35m[K;[m[K
+      |                                 [01;35m[K^[m[K
+      |                                 [31m[K-[m[K
+gmake[2]: *** [CMakeFiles/gimbal_motion_controller.dir/build.make:76: CMakeFiles/gimbal_motion_controller.dir/src/gimbal_motion_controller.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:137: CMakeFiles/gimbal_motion_controller.dir/all] Error 2
+gmake: *** [Makefile:146: all] Error 2

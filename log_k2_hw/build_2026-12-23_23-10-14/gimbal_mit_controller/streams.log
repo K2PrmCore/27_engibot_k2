@@ -1,0 +1,72 @@
+[0.537s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_mit_controller -DBUILD_TESTING=OFF -DACADOS_SOURCE_DIR=/home/k2tok3/myk/deps/acados-v0.6.0 -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller
+[1.158s] -- The C compiler identification is GNU 11.4.0
+[2.602s] -- The CXX compiler identification is GNU 11.4.0
+[3.452s] -- Detecting C compiler ABI info
+[3.760s] -- Detecting C compiler ABI info - done
+[3.765s] -- Check for working C compiler: /usr/bin/cc - skipped
+[3.765s] -- Detecting C compile features
+[3.766s] -- Detecting C compile features - done
+[3.768s] -- Detecting CXX compiler ABI info
+[4.089s] -- Detecting CXX compiler ABI info - done
+[4.099s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[4.099s] -- Detecting CXX compile features
+[4.100s] -- Detecting CXX compile features - done
+[4.104s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[4.322s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[4.400s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[4.442s] -- Found engibot_controller_base: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake)
+[4.865s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[4.869s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[4.878s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[4.890s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[4.912s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[8.239s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[8.241s] -- Found rmw_cyclonedds_cpp: 1.3.4 (/opt/ros/humble/share/rmw_cyclonedds_cpp/cmake)
+[8.260s] -- Using RMW implementation 'rmw_cyclonedds_cpp' as default
+[8.270s] -- Looking for pthread.h
+[8.518s] -- Looking for pthread.h - found
+[8.518s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[8.824s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[8.824s] -- Found Threads: TRUE  
+[8.998s] -- Configuring done
+[9.030s] -- Generating done
+[9.031s] [33mCMake Warning:
+[9.031s]   Manually-specified variables were not used by the project:
+[9.031s] 
+[9.031s]     ACADOS_SOURCE_DIR
+[9.031s] 
+[9.031s] [0m
+[9.037s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller
+[9.059s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_mit_controller -DBUILD_TESTING=OFF -DACADOS_SOURCE_DIR=/home/k2tok3/myk/deps/acados-v0.6.0 -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller
+[9.063s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller -- -j12 -l12
+[9.144s] [ 50%] [32mBuilding CXX object CMakeFiles/gimbal_mit_controller.dir/src/gimbal_mit_controller.cpp.o[0m
+[13.529s] [100%] [32m[1mLinking CXX shared library libgimbal_mit_controller.so[0m
+[14.384s] [100%] Built target gimbal_mit_controller
+[14.416s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller -- -j12 -l12
+[14.418s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller
+[14.427s] -- Install configuration: ""
+[14.427s] -- Execute custom install script
+[14.429s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller//gimbal_mit_controller.xml
+[14.440s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/lib/libgimbal_mit_controller.so
+[14.451s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/include/gimbal_mit_controller/gimbal_mit_controller.hpp
+[14.461s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/include/gimbal_mit_controller/gimbal_reference.hpp
+[14.470s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/config/gimbal_mit_controller.yaml
+[14.481s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/ament_index/resource_index/package_run_dependencies/gimbal_mit_controller
+[14.492s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/ament_index/resource_index/parent_prefix_path/gimbal_mit_controller
+[14.503s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/environment/ament_prefix_path.sh
+[14.512s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/environment/ament_prefix_path.dsv
+[14.520s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/environment/path.sh
+[14.531s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/environment/path.dsv
+[14.543s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/local_setup.bash
+[14.554s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/local_setup.sh
+[14.564s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/local_setup.zsh
+[14.575s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/local_setup.dsv
+[14.586s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/package.dsv
+[14.598s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/ament_index/resource_index/packages/gimbal_mit_controller
+[14.609s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/ament_index/resource_index/controller_interface__pluginlib__plugin/gimbal_mit_controller
+[14.620s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/cmake/ament_cmake_export_include_directories-extras.cmake
+[14.630s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/cmake/ament_cmake_export_dependencies-extras.cmake
+[14.639s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/cmake/gimbal_mit_controllerConfig.cmake
+[14.649s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/cmake/gimbal_mit_controllerConfig-version.cmake
+[14.661s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gimbal_mit_controller/share/gimbal_mit_controller/package.xml
+[14.673s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/operator_command/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/input_interface/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gimbal_mit_controller

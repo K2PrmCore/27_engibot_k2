@@ -1,0 +1,12 @@
+setup.py
+input_interface/__init__.py
+input_interface.egg-info/PKG-INFO
+input_interface.egg-info/SOURCES.txt
+input_interface.egg-info/dependency_links.txt
+input_interface.egg-info/top_level.txt
+input_interface/msg/__init__.py
+input_interface/msg/_enable_command.py
+input_interface/msg/_et08_input.py
+input_interface/msg/_gamepad_input.py
+input_interface/msg/_keyboard_input.py
+input_interface/msg/_operator_command.py

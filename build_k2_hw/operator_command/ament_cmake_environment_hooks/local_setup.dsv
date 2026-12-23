@@ -1,0 +1,3 @@
+source;share/operator_command/environment/ament_prefix_path.sh
+source;share/operator_command/environment/library_path.sh
+source;share/operator_command/environment/path.sh

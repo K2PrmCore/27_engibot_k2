@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver/ament_cmake_core/swerve_mpc_solverConfig.cmake

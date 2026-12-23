@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "engibot_controller_base/mit_joint_interfaces.hpp"
+
 namespace engibot_controller::gantry_reference
 {
 
@@ -38,14 +40,11 @@ inline std::vector<std::string> names(const JointNames & joint_names)
     std::vector<std::string> result;
     result.reserve(count);
     for (std::size_t joint = 0; joint < joint_count; ++joint) {
-        result.emplace_back(
-            std::string(joint_names[joint]) + "/position");
-
-        result.emplace_back(
-            std::string(joint_names[joint]) + "/velocity");
+        mit::append_joint_reference_names(
+            result, std::string(joint_names[joint]),
+            mit::position_velocity_interface_names);
     }
-    result.emplace_back("reference_sequence");
-    result.emplace_back("enable_epoch");
+    mit::append_reference_metadata(result);
     return result;
 }
 

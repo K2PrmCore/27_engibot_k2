@@ -2,5 +2,5 @@ gimbal_mit_controller:
     ros__parameters:
         joint: gimbal_yaw_joint
         enable_topic: "/robot/enable"
-        # mit_kp、mit_kd 默认值由 engibot_controller_base/config/mit_gains.yaml 提供；
-        # 显式 ROS 参数覆盖优先。
+        # mit_kp 用于位置闭环锁定、mit_kd 用于速度阻尼；默认值由
+        # engibot_controller_base/config/mit_gains.yaml 提供，显式 ROS 参数优先。

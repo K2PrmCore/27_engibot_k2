@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mit_controller/libswerve_mit_controller.so" "TARGETS" "swerve_mit_controller" "ARCHIVE_DESTINATION" "lib" "LIBRARY_DESTINATION" "lib" "RUNTIME_DESTINATION" "bin")

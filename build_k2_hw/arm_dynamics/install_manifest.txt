@@ -1,0 +1,3 @@
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/lib/libarm_dynamics.so
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/share/arm_dynamics/cmake/export_arm_dynamicsExport.cmake
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_dynamics/share/arm_dynamics/cmake/export_arm_dynamicsExport-noconfig.cmake

@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_cmake/rosidl_cmake_export_typesupport_targets-extras.cmake

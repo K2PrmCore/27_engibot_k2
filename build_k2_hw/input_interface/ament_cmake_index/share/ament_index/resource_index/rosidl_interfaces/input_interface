@@ -1,0 +1,10 @@
+msg/EnableCommand.idl
+msg/EnableCommand.msg
+msg/Et08Input.idl
+msg/Et08Input.msg
+msg/GamepadInput.idl
+msg/GamepadInput.msg
+msg/KeyboardInput.idl
+msg/KeyboardInput.msg
+msg/OperatorCommand.idl
+msg/OperatorCommand.msg

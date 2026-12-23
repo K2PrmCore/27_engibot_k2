@@ -1,0 +1,4 @@
+[35m[1mConsolidate compiler generated dependencies of target swerve_mpc_controller[0m
+[ 33%] [32mBuilding CXX object CMakeFiles/swerve_mpc_controller.dir/src/swerve_mpc_controller.cpp.o[0m
+[ 66%] [32m[1mLinking CXX shared library libswerve_mpc_controller.so[0m
+[100%] Built target swerve_mpc_controller

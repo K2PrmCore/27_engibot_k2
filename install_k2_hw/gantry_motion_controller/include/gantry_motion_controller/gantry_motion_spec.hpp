@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/src/Controller/core/gantry/gantry_motion_controller/include/gantry_motion_controller/gantry_motion_spec.hpp

@@ -1,0 +1,43 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/acados_solver_ocp_swerve_predictive_allocator_7b12a28d.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/acados_solver_ocp_swerve_predictive_allocator_7b12a28d.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_0_fun.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_0_fun.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_0_fun_jac_uxt_zt.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_0_fun_jac_uxt_zt.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_fun.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_fun.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_fun_jac_uxt_zt.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_constraints/swerve_predictive_allocator_constr_h_fun_jac_uxt_zt.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_0_fun.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_0_fun.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_0_fun_jac_ut_xt.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_0_fun_jac_ut_xt.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_0_hess.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_0_hess.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_fun.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_fun.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_fun_jac_ut_xt.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_fun_jac_ut_xt.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_hess.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_e_hess.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_fun.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_fun.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_fun_jac_ut_xt.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_fun_jac_ut_xt.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_hess.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_cost/swerve_predictive_allocator_cost_y_hess.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_model/swerve_predictive_allocator_dyn_disc_phi_fun.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_model/swerve_predictive_allocator_dyn_disc_phi_fun.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_model/swerve_predictive_allocator_dyn_disc_phi_fun_jac.c.o"
+  "CMakeFiles/swerve_mpc_solver.dir/generated/swerve_predictive_allocator/swerve_predictive_allocator_model/swerve_predictive_allocator_dyn_disc_phi_fun_jac.c.o.d"
+  "CMakeFiles/swerve_mpc_solver.dir/src/swerve_mpc_solver.cpp.o"
+  "CMakeFiles/swerve_mpc_solver.dir/src/swerve_mpc_solver.cpp.o.d"
+  "libswerve_mpc_solver.pdb"
+  "libswerve_mpc_solver.so"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang C CXX)
+  include(CMakeFiles/swerve_mpc_solver.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

@@ -11,6 +11,7 @@
 
     <depend>engibot_controller_base</depend>
     <depend>controller_interface</depend>
+    <depend>hardware_interface</depend>
     <depend>pluginlib</depend>
     <depend>rclcpp</depend>
     <depend>rclcpp_lifecycle</depend>

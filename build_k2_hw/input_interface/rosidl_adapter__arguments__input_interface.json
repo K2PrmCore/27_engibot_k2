@@ -1,0 +1,10 @@
+{
+  "package_name": "input_interface",
+  "non_idl_tuples": [
+    "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface:msg/Et08Input.msg",
+    "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface:msg/GamepadInput.msg",
+    "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface:msg/KeyboardInput.msg",
+    "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface:msg/OperatorCommand.msg",
+    "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface:msg/EnableCommand.msg"
+  ]
+}

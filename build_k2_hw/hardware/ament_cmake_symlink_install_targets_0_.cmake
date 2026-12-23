@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/hardware/libengibot_hardware_system_hardware.so" "TARGETS" "engibot_hardware_system_hardware" "LIBRARY_DESTINATION" "lib")

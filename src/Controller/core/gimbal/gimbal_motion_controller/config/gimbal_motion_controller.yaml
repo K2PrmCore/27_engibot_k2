@@ -4,3 +4,5 @@ gimbal_motion_controller:
         mit_controller_name: gimbal_mit_controller
         operator_command_topic: "/robot/command"
         max_yaw_rate: 2.0
+        # Hold（无角速度指令）时锁存有效实测 yaw 角作为位置目标，下层用 mit_kp/mit_kd 闭环保持；
+        # Velocity 时位置目标跟随实测角，下层仅使用速度阻尼。

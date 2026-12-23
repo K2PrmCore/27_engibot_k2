@@ -15,7 +15,7 @@
 #include <pinocchio/parsers/urdf.hpp>
 
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
 ArmModel::ArmModel() = default;
@@ -126,7 +126,7 @@ bool ArmModel::initialize(
 }
 
 bool ArmModel::compute_gravity(
-    const JointVector & q, JointVector & gravity)
+    const arm_model::JointVector & q, arm_model::JointVector & gravity)
 {
     gravity.setZero();
     if (!initialized_ || !data_ || !q.allFinite()) {
@@ -147,8 +147,8 @@ bool ArmModel::compute_gravity(
 }
 
 bool ArmModel::compute_rnea(
-    const JointVector & q, const JointVector & dq,
-    const JointVector & ddq, JointVector & tau)
+    const arm_model::JointVector & q, const arm_model::JointVector & dq,
+    const arm_model::JointVector & ddq, arm_model::JointVector & tau)
 {
     tau.setZero();
     if (!initialized_ || !data_ || !q.allFinite() || !dq.allFinite() || !ddq.allFinite()) {
@@ -169,8 +169,8 @@ bool ArmModel::compute_rnea(
 }
 
 bool ArmModel::compute_forward_dynamics(
-    const JointVector & q, const JointVector & dq,
-    const JointVector & tau, JointVector & ddq)
+    const arm_model::JointVector & q, const arm_model::JointVector & dq,
+    const arm_model::JointVector & tau, arm_model::JointVector & ddq)
 {
     ddq.setZero();
     if (!initialized_ || !data_ || !q.allFinite() || !dq.allFinite() || !tau.allFinite()) {
@@ -191,7 +191,7 @@ bool ArmModel::compute_forward_dynamics(
 }
 
 bool ArmModel::compute_friction(
-    const JointVector & dq, JointVector & tau_f,
+    const arm_model::JointVector & dq, arm_model::JointVector & tau_f,
     const double velocity_deadband)
 {
     tau_f.setZero();
@@ -214,7 +214,7 @@ bool ArmModel::compute_friction(
 }
 
 bool ArmModel::compute_fk(
-    const JointVector & q, const std::string & frame_name,
+    const arm_model::JointVector & q, const std::string & frame_name,
     pinocchio::SE3 & pose)
 {
     pose = pinocchio::SE3::Identity();
@@ -241,8 +241,8 @@ bool ArmModel::compute_fk(
 }
 
 bool ArmModel::compute_spatial_jacobian(
-    const JointVector & q, const std::string & frame_name,
-    Jacobian & J_spatial)
+    const arm_model::JointVector & q, const std::string & frame_name,
+    arm_model::Jacobian & J_spatial)
 {
     J_spatial.setZero();
     if (!initialized_ || !data_ || !q.allFinite()) {
@@ -255,7 +255,7 @@ bool ArmModel::compute_spatial_jacobian(
         pinocchio::computeJointJacobians(model_, *data_, q);
         pinocchio::updateFramePlacements(model_, *data_);
         const auto frame_id = model_.getFrameId(frame_name);
-        Jacobian J = Jacobian::Zero();
+        arm_model::Jacobian J = arm_model::Jacobian::Zero();
         pinocchio::getFrameJacobian(model_, *data_, frame_id, pinocchio::LOCAL_WORLD_ALIGNED, J);
         if (!J.allFinite()) {
             return false;
@@ -268,4 +268,4 @@ bool ArmModel::compute_spatial_jacobian(
     }
 }
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller

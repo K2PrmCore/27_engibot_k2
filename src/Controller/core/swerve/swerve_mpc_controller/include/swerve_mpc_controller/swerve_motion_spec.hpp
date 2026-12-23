@@ -13,7 +13,7 @@
 namespace engibot_controller
 {
 
-// 底盘 10 槽布局与释放协议：仅活动跟踪退出时写一次零帧并失效物理观测状态。
+// 底盘 10 槽布局：0-7 力矩，8 序号，9 授权代次。
 struct SwerveMotionSpec
 {
     struct Target
@@ -33,8 +33,6 @@ struct SwerveMotionSpec
     static constexpr std::size_t epoch_slot = swerve_reference::enable_epoch;
     static constexpr operator_command::Channel channel =
         operator_command::Channel::Swerve;
-    static constexpr ReferenceReleasePolicy release_policy =
-        ReferenceReleasePolicy::ZeroFrameOnExit;
 
     static std::vector<std::string> reference_names()
     {
@@ -43,9 +41,8 @@ struct SwerveMotionSpec
 
     static void encode(const Reference & reference, Frame & frame)
     {
-        namespace ref = swerve_reference;
-        for (std::size_t joint = 0; joint < ref::joint_count; ++joint) {
-            frame[ref::effort(joint)] = reference.effort[joint];
+        for (std::size_t joint = 0; joint < swerve_reference::joint_count; ++joint) {
+            frame[swerve_reference::effort(joint)] = reference.effort[joint];
         }
     }
 };

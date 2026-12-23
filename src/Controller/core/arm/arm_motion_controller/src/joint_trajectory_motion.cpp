@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace engibot_arm_controller
+namespace engibot_controller
 {
 
 bool JointTrajectoryMotion::configure(const JointLimits & limits)
@@ -26,7 +26,7 @@ void JointTrajectoryMotion::enter(const MotionState & state)
     if (!configured_ || !within_joint_limits(limits_, state.position)) {
         return;
     }
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!std::isfinite(state.velocity[i]) ||
             std::abs(state.velocity[i]) > limits_.max_velocity[i]) {
             return;
@@ -57,7 +57,7 @@ bool JointTrajectoryMotion::update(
     }
     // 连续跟随时，若执行臂已落后超过一段可达行程，禁止继续累积位置误差。
     if (target.stamp_ns != 0) {
-        for (std::size_t i = 0; i < joint_count; ++i) {
+        for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
             if (std::abs(target.position[i] - state.position[i]) >
                 limits_.max_velocity[i] * target.duration_s) {
                 return false;
@@ -73,8 +73,8 @@ bool JointTrajectoryMotion::update(
 
     if (state_ == State::Ready || changed) {
         // 只在六轴全部满足整段限值后提交，不缩放目标，也不按反馈逐帧重置。
-        std::array<engibot_control::QuinticTrajectory, joint_count> next{};
-        for (std::size_t i = 0; i < joint_count; ++i) {
+        std::array<engibot_control::QuinticTrajectory, arm_reference::joint_count> next{};
+        for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
             const engibot_control::TrajectoryPoint end{
                 target.position[i], target.velocity[i], 0.0};
             if (!next[i].set_trajectory(reference_[i], end, target.duration_s) ||
@@ -97,7 +97,7 @@ bool JointTrajectoryMotion::update(
     goal_ = target;
     elapsed_s_ = std::min(elapsed_s_ + dt, goal_.duration_s);
     auto sample = reference_;
-    for (std::size_t i = 0; i < joint_count; ++i) {
+    for (std::size_t i = 0; i < arm_reference::joint_count; ++i) {
         if (!quintic_[i].sample(elapsed_s_, sample[i]) ||
             std::abs(sample[i].velocity) > limits_.max_velocity[i]) {
             return false;
@@ -114,4 +114,4 @@ bool JointTrajectoryMotion::update(
     return true;
 }
 
-}  // namespace engibot_arm_controller
+}  // namespace engibot_controller

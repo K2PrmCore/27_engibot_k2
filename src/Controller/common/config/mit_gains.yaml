@@ -20,13 +20,9 @@ gimbal_mit_controller:
     mit_kd: 5.0
 gantry_mit_controller:
   ros__parameters:
-    # 双轴龙门速度控制 MIT 增益，数组顺序 x_joint、y_joint，单位 N·m/rad。
-    # 默认速度跟踪；kp 为 0 表示不保持位置。
+    # 双轴龙门位置/速度控制 MIT 增益，数组顺序 x_joint、y_joint。
+    # mit_kp 为位置刚度，默认 0 表示只做速度控制、不保持位置；位置锁定需先标定。
     mit_kp: [0.0, 0.0]
-    # 双轴龙门速度控制 MIT 阻尼，数组顺序 x_joint、y_joint，单位 N·m·s/rad。
-    # kd 为速度控制待标定初值 2.5，按达妙编码区间 0 到 5 的中点暂取，尚未调参，
-    # 不代表已调好或安全。
+    # 双轴龙门速度阻尼，数组顺序 x_joint、y_joint。
+    # 2.5 为待标定初值（达妙编码区间 0 到 5 的中点），不代表已调好或安全。
     mit_kd: [2.5, 2.5]
-    # 锁位增益待龙门电机选型标定，数组顺序 x_joint、y_joint。
-    # locking_kp:
-    # locking_kd:

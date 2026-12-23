@@ -1,0 +1,2 @@
+/usr/bin/ar qc libengibot_manager_core.a CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o
+/usr/bin/ranlib libengibot_manager_core.a

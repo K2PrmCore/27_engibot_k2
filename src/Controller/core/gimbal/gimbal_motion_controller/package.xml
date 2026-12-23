@@ -3,7 +3,7 @@
 <package format="3">
     <name>gimbal_motion_controller</name>
     <version>0.0.0</version>
-    <description>云台 MIT 下层的相对 yaw 角速度上层参考控制器。</description>
+    <description>云台上层参考控制器：无速度指令时锁存实测 yaw 位置闭环保持，速度模式输出相对角速度。</description>
     <maintainer email="k2kk16@outlook.com">k2tok3</maintainer>
     <license>TODO: License declaration</license>
 
@@ -13,8 +13,10 @@
     <depend>controller_interface</depend>
     <depend>gimbal_mit_controller</depend>
     <depend>hardware_interface</depend>
+    <depend>input_interface</depend>
     <depend>pluginlib</depend>
     <depend>rclcpp</depend>
+    <depend>rclcpp_lifecycle</depend>
     <depend>operator_command</depend>
 
     <export>

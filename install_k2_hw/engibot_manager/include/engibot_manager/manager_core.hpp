@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/src/Management/manager/include/engibot_manager/manager_core.hpp

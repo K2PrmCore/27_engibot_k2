@@ -1,0 +1,67 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Found xacro: 2.1.1 (/opt/ros/humble/share/xacro/cmake)
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description
+[100%] [34m[1mGenerating engibot_arm_dynamic.urdf[0m
+[100%] Built target arm_dynamic_urdf
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engibot_arm_dynamic.urdf
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/config/dm_motor_params.yaml
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/control/hardware_control.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/control/joint_interfaces.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engibot_arm_dynamic.urdf.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engibot_arm_hardware.urdf.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engobot_urdf.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/arm.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/gimbal.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/mobile.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/swerve.xacro
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/robot_description.csv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/base_link.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/dummy_link.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_1.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_2.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_3.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_4.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_5.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_6.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/steer.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/wheel.stl
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/base_link.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_1.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_2.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_3.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_4.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_5.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_6.STL
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/ament_index/resource_index/package_run_dependencies/engibot_description
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/ament_index/resource_index/parent_prefix_path/engibot_description
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/ament_prefix_path.sh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/ament_prefix_path.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/path.sh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/path.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.bash
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.sh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.zsh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/ament_index/resource_index/packages/engibot_description
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/cmake/engibot_descriptionConfig.cmake
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/cmake/engibot_descriptionConfig-version.cmake
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.xml
