@@ -1,7 +1,7 @@
 CMakeFiles/engibot_input_core.dir/et08/src/et08_decoder.cpp.o: \
- /home/k2tok3/myk/27_engibot_k2/src/Management/input/et08/src/et08_decoder.cpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/et08/src/et08_decoder.cpp \
  /usr/include/stdc-predef.h \
- /home/k2tok3/myk/27_engibot_k2/src/Management/input/et08/include/engibot_input/et08_decoder.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/et08/include/engibot_input/et08_decoder.hpp \
  /usr/include/c++/11/array /usr/include/c++/11/utility \
  /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/11/bits/os_defines.h \

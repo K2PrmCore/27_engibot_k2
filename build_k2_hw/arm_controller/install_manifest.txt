@@ -1,0 +1,3 @@
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/lib/libarm_controller.so
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/export_arm_controllerExport.cmake
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/export_arm_controllerExport-noconfig.cmake

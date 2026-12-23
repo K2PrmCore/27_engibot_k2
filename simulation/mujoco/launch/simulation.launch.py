@@ -97,32 +97,23 @@ def start_simulation(context):
     plugins = {"joint_state_broadcaster": "joint_state_broadcaster/JointStateBroadcaster"}
     arguments = []
     if controllers:
-        # Load every lower chainable controller before the upper controller
-        # that claims its reference interfaces. All controllers use their
-        # formal base YAML; operator only selects the gimbal/operator nodes.
-        plugins["arm_mit_controller"] = "arm_mit_controller/ArmMitController"
+        # 每机构只加载一个合并控制器；所有控制器使用各自 YAML，
+        # operator 只决定是否加载 Gimbal 与操作输入节点。
+        plugins["arm_controller"] = "arm_controller/ArmController"
         if mobile:
-            plugins["swerve_mit_controller"] = "swerve_mit_controller/SwerveMitController"
+            plugins["swerve_controller"] = "swerve_controller/SwerveController"
         if operator:
-            plugins["gimbal_mit_controller"] = "gimbal_mit_controller/GimbalMitController"
-        plugins["arm_motion_controller"] = "arm_motion_controller/ArmMotionController"
+            plugins["gimbal_controller"] = "gimbal_controller/GimbalController"
+        config = Path(get_package_share_directory("arm_controller")) / "config" / "arm_controller.yaml"
+        arguments.extend(["--param-file", str(config)])
         if mobile:
-            plugins["swerve_mpc_controller"] = "swerve_mpc_controller/SwerveMpcController"
-        if operator:
-            plugins["gimbal_motion_controller"] = "gimbal_motion_controller/GimbalMotionController"
-        for name in ("arm_mit_controller", "arm_motion_controller"):
-            config = Path(get_package_share_directory(name)) / "config" / f"{name}.yaml"
+            config = Path(get_package_share_directory("swerve_controller")) / "config" / "swerve_controller.yaml"
             arguments.extend(["--param-file", str(config)])
-        if mobile:
-            for name in ("swerve_mit_controller", "swerve_mpc_controller"):
-                config = Path(get_package_share_directory(name)) / "config" / f"{name}.yaml"
-                arguments.extend(["--param-file", str(config)])
         if operator:
-            for name in ("gimbal_mit_controller", "gimbal_motion_controller"):
-                config = Path(get_package_share_directory(name)) / "config" / f"{name}.yaml"
-                arguments.extend(["--param-file", str(config)])
+            config = Path(get_package_share_directory("gimbal_controller")) / "config" / "gimbal_controller.yaml"
+            arguments.extend(["--param-file", str(config)])
         if mhe:
-            config = Path(get_package_share_directory("swerve_mpc_controller")) / "config" / "mhe.yaml"
+            config = Path(get_package_share_directory("swerve_controller")) / "config" / "mhe.yaml"
             arguments.extend(["--param-file", str(config)])
 
     parameters = {

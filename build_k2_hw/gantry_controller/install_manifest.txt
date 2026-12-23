@@ -1,0 +1,3 @@
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/lib/libgantry_controller.so
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/export_gantry_controllerExport.cmake
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/export_gantry_controllerExport-noconfig.cmake

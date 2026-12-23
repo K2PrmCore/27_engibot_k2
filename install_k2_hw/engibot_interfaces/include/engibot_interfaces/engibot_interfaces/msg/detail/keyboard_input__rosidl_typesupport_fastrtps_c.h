@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_typesupport_fastrtps_c/engibot_interfaces/msg/detail/keyboard_input__rosidl_typesupport_fastrtps_c.h

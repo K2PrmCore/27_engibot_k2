@@ -57,7 +57,7 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/mpc/swerve
+CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver
 
 # The top-level build directory on which CMake was run.
 CMAKE_BINARY_DIR = /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver

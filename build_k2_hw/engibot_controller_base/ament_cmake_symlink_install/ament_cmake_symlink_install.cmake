@@ -316,55 +316,52 @@ message(STATUS "Execute custom install script")
 # begin of custom install code
 
 # install(DIRECTORY "include/" "DESTINATION" "include")
-ament_cmake_symlink_install_directory("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" DIRECTORY "include/" "DESTINATION" "include")
-
-# install(FILES "/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base/../config/mit_gains.yaml" "DESTINATION" "share/engibot_controller_base/config")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base/../config/mit_gains.yaml" "DESTINATION" "share/engibot_controller_base/config")
+ament_cmake_symlink_install_directory("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" DIRECTORY "include/" "DESTINATION" "include")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
 
 # install(FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/engibot_controller_base/environment")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/engibot_controller_base/environment")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/engibot_controller_base/environment")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/engibot_controller_base/environment")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/engibot_controller_base/environment")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/engibot_controller_base/environment")
 
 # install(FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/engibot_controller_base/environment")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/engibot_controller_base/environment")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/opt/ros/humble/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/engibot_controller_base/environment")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/engibot_controller_base/environment")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/engibot_controller_base/environment")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/engibot_controller_base/environment")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/engibot_controller_base")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/engibot_controller_base")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/engibot_controller_base")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/engibot_controller_base")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/engibot_controller_base")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/engibot_controller_base")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/engibot_controller_base")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/engibot_controller_base")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/engibot_controller_base")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/engibot_controller_base")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/engibot_controller_base")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/engibot_controller_base")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/engibot_controller_base")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/engibot_controller_base")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/engibot_controller_base")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/packages/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/packages")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/packages/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/packages")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_index/share/ament_index/resource_index/packages/engibot_controller_base" "DESTINATION" "share/ament_index/resource_index/packages")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_export_include_directories/ament_cmake_export_include_directories-extras.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_export_include_directories/ament_cmake_export_include_directories-extras.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_export_include_directories/ament_cmake_export_include_directories-extras.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_export_dependencies/ament_cmake_export_dependencies-extras.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_export_dependencies/ament_cmake_export_dependencies-extras.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_export_dependencies/ament_cmake_export_dependencies-extras.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_core/engibot_controller_baseConfig.cmake" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_core/engibot_controller_baseConfig-version.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_core/engibot_controller_baseConfig.cmake" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_core/engibot_controller_baseConfig-version.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_core/engibot_controller_baseConfig.cmake" "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base/ament_cmake_core/engibot_controller_baseConfig-version.cmake" "DESTINATION" "share/engibot_controller_base/cmake")
 
-# install(FILES "/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base/package.xml" "DESTINATION" "share/engibot_controller_base")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base/package.xml" "DESTINATION" "share/engibot_controller_base")
+# install(FILES "/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base/package.xml" "DESTINATION" "share/engibot_controller_base")
+ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base" FILES "/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base/package.xml" "DESTINATION" "share/engibot_controller_base")

@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/src/Controller/core/gimbal/gimbal_motion_controller/include/gimbal_motion_controller/gimbal_motion_spec.hpp

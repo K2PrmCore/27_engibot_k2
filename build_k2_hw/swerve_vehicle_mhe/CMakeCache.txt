@@ -305,7 +305,7 @@ swerve_vehicle_mhe_BINARY_DIR:STATIC=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/
 swerve_vehicle_mhe_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-swerve_vehicle_mhe_SOURCE_DIR:STATIC=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve
+swerve_vehicle_mhe_SOURCE_DIR:STATIC=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe
 
 
 ########################
@@ -394,7 +394,7 @@ CMAKE_HAVE_LIBC_PTHREAD:INTERNAL=1
 CMAKE_HAVE_PTHREAD_H:INTERNAL=1
 //Source directory with the top level CMakeLists.txt file for this
 // project
-CMAKE_HOME_DIRECTORY:INTERNAL=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe
 //Install .so files without execute permission.
 CMAKE_INSTALL_SO_NO_EXE:INTERNAL=1
 //ADVANCED property for variable: CMAKE_LINKER

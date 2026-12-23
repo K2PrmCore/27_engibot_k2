@@ -53,7 +53,7 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/input
+CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input
 
 # The top-level build directory on which CMake was run.
 CMAKE_BINARY_DIR = /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input
@@ -82,6 +82,6 @@ CMakeFiles/engibot_input_uninstall.dir/clean:
 .PHONY : CMakeFiles/engibot_input_uninstall.dir/clean
 
 CMakeFiles/engibot_input_uninstall.dir/depend:
-	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Management/input /home/k2tok3/myk/27_engibot_k2/src/Management/input /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input/CMakeFiles/engibot_input_uninstall.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input/CMakeFiles/engibot_input_uninstall.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/engibot_input_uninstall.dir/depend
 

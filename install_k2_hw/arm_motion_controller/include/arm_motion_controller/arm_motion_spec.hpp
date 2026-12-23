@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm/arm_motion_controller/include/arm_motion_controller/arm_motion_spec.hpp

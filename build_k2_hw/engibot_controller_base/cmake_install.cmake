@@ -1,4 +1,4 @@
-# Install script for directory: /home/k2tok3/myk/27_engibot_k2/src/Controller/common/controller_base
+# Install script for directory: /home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

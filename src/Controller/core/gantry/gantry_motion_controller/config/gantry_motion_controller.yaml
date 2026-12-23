@@ -1,7 +1,0 @@
-gantry_motion_controller:
-  ros__parameters:
-    mit_controller_name: gantry_mit_controller
-    operator_command_topic: "/robot/command"
-    # 无量纲 ET08 比例乘以各轴物理速度上限；单位与对应龙门轴坐标一致（坐标/秒）。
-    max_vx: 0.5
-    max_vy: 0.5

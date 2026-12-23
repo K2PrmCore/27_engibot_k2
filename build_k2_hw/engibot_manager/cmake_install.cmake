@@ -1,4 +1,4 @@
-# Install script for directory: /home/k2tok3/myk/27_engibot_k2/src/Management/manager
+# Install script for directory: /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

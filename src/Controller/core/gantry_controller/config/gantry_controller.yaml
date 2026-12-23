@@ -1,0 +1,15 @@
+gantry_controller:
+  ros__parameters:
+    command_topic: "/robot/control"
+    joints:
+      - x_joint
+      - y_joint
+    # Manager 已输出物理速度（对应龙门轴坐标/秒），这里只做最终安全限幅。
+    max_vx: 0.5
+    max_vy: 0.5
+    # 数组顺序 x_joint、y_joint；hold_kp 默认 [0, 0] 表示位置保持需先实机标定。
+    # 2.5 为待标定初值（达妙编码区间 0 到 5 的中点），不代表已调好或安全。
+    hold_kp: [0.0, 0.0]
+    hold_kd: [2.5, 2.5]
+    # Velocity 模式固定 kp=0，仅使用 velocity_kd 做速度阻尼。
+    velocity_kd: [2.5, 2.5]

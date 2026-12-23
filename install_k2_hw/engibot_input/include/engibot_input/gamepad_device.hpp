@@ -1,1 +1,1 @@
-/home/k2tok3/myk/27_engibot_k2/src/Management/input/gamepad/include/engibot_input/gamepad_device.hpp
+/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/gamepad/include/engibot_input/gamepad_device.hpp

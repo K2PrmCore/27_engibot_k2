@@ -53,7 +53,7 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/mpc/swerve
+CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver
 
 # The top-level build directory on which CMake was run.
 CMAKE_BINARY_DIR = /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver
@@ -82,6 +82,6 @@ CMakeFiles/swerve_mpc_solver_uninstall.dir/clean:
 .PHONY : CMakeFiles/swerve_mpc_solver_uninstall.dir/clean
 
 CMakeFiles/swerve_mpc_solver_uninstall.dir/depend:
-	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/mpc/swerve /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/mpc/swerve /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver/CMakeFiles/swerve_mpc_solver_uninstall.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver/CMakeFiles/swerve_mpc_solver_uninstall.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/swerve_mpc_solver_uninstall.dir/depend
 

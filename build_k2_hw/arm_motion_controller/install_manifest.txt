@@ -1,2 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_motion_controller/share/arm_motion_controller/cmake/export_arm_motion_controllerExport.cmake
-/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_motion_controller/share/arm_motion_controller/cmake/export_arm_motion_controllerExport-noconfig.cmake

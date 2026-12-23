@@ -1,1 +1,0 @@
-engibot_controller_base;engibot_control;controller_interface;rclcpp;rclcpp_lifecycle;pluginlib;hardware_interface;arm_dynamics;ament_index_cpp;operator_command;engibot_description

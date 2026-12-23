@@ -1,4 +1,0 @@
-source;share/operator_command/local_setup.bash
-source;share/operator_command/local_setup.dsv
-source;share/operator_command/local_setup.sh
-source;share/operator_command/local_setup.zsh

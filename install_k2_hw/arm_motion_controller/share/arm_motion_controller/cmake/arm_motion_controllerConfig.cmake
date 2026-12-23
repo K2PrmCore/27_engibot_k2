@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_motion_controller/ament_cmake_core/arm_motion_controllerConfig.cmake

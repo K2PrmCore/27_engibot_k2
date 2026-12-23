@@ -1,5 +1,0 @@
-swerve_mit_controller:
-  ros__parameters:
-    enable_topic: "/robot/enable"
-    # joints is fixed by the constexpr table in swerve_reference.hpp; do not
-    # copy the eight-joint table here.

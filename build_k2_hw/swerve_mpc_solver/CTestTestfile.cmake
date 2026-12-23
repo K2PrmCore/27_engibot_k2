@@ -1,5 +1,5 @@
 # CMake generated Testfile for 
-# Source directory: /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/mpc/swerve
+# Source directory: /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver
 # Build directory: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_mpc_solver
 # 
 # This file includes the relevant testing commands required for 

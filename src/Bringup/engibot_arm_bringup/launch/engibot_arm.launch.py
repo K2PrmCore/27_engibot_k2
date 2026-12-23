@@ -33,16 +33,10 @@ def generate_launch_description():
         "controllers.yaml",
     ])
 
-    mit_params_file = PathJoinSubstitution([
-        FindPackageShare("arm_mit_controller"),
+    arm_params_file = PathJoinSubstitution([
+        FindPackageShare("arm_controller"),
         "config",
-        "arm_mit_controller.yaml",
-    ])
-
-    motion_params_file = PathJoinSubstitution([
-        FindPackageShare("arm_motion_controller"),
-        "config",
-        "arm_motion_controller.yaml",
+        "arm_controller.yaml",
     ])
 
     robot_description = {
@@ -79,18 +73,15 @@ def generate_launch_description():
         output="screen",
     )
 
-    # Load the lower chainable controller before the upper controller that
-    # claims its reference interfaces. Keep both inactive on real hardware so
-    # startup never activates or authorizes the arm implicitly.
-    chain_spawner = Node(
+    # Keep the merged arm controller inactive on real hardware so startup never
+    # activates or authorizes the arm implicitly.
+    arm_spawner = Node(
         package="controller_manager",
         executable="spawner",
         arguments=[
-            "arm_mit_controller",
-            "arm_motion_controller",
+            "arm_controller",
             "--controller-manager", "/controller_manager",
-            "--param-file", mit_params_file,
-            "--param-file", motion_params_file,
+            "--param-file", arm_params_file,
             "--inactive",
         ],
         output="screen",
@@ -106,5 +97,5 @@ def generate_launch_description():
         state_publisher,
         control_node,
         joint_state_spawner,
-        chain_spawner,
+        arm_spawner,
     ])

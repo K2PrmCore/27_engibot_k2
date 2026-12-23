@@ -1,5 +1,5 @@
 # CMake generated Testfile for 
-# Source directory: /home/k2tok3/myk/27_engibot_k2/src/Management/input
+# Source directory: /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input
 # Build directory: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input
 # 
 # This file includes the relevant testing commands required for 

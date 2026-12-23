@@ -1,7 +1,7 @@
 CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
- /home/k2tok3/myk/27_engibot_k2/src/Management/manager/src/manager_node.cpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/manager_node.cpp \
  /usr/include/stdc-predef.h \
- /home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface/include/input_interface/timeouts.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces/include/engibot_interfaces/timeouts.hpp \
  /usr/include/c++/11/cstdint \
  /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/11/bits/os_defines.h \
@@ -276,42 +276,30 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /opt/ros/humble/include/rcl_yaml_param_parser/rcl_yaml_param_parser/parser.h \
  /opt/ros/humble/include/rcl_yaml_param_parser/rcl_yaml_param_parser/types.h \
  /opt/ros/humble/include/rcl_yaml_param_parser/rcl_yaml_param_parser/visibility_control.h \
- /home/k2tok3/myk/27_engibot_k2/src/Management/manager/include/engibot_manager/manager_core.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/include/engibot_manager/manager_core.hpp \
  /usr/include/c++/11/chrono /usr/include/c++/11/ratio \
  /usr/include/c++/11/limits /usr/include/c++/11/bits/parse_numbers.h \
- /usr/include/c++/11/cstddef \
- /home/k2tok3/myk/27_engibot_k2/src/RosInterface/input_interface/include/input_interface/command_constants.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/enable_command.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/enable_command__struct.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/enable_command__builder.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/enable_command__traits.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/enable_command__type_support.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/rosidl_generator_cpp__visibility_control.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/et08_input.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/et08_input__struct.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/include/engibot_manager/input_mapping.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces/include/engibot_interfaces/command_constants.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/control_command.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/control_command__struct.hpp \
  /opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__struct.hpp \
  /opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__struct.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/et08_input__builder.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/et08_input__traits.hpp \
- /opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__traits.hpp \
- /opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__traits.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/et08_input__type_support.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/gamepad_input.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/gamepad_input__struct.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/gamepad_input__builder.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/gamepad_input__traits.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/gamepad_input__type_support.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/operator_command.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/operator_command__struct.hpp \
- /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/twist_stamped__struct.hpp \
  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/twist__struct.hpp \
  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__struct.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/operator_command__builder.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/operator_command__traits.hpp \
- /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/twist_stamped__traits.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/control_command__builder.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/control_command__traits.hpp \
+ /opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__traits.hpp \
+ /opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__traits.hpp \
  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/twist__traits.hpp \
  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__traits.hpp \
- /home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/operator_command__type_support.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/control_command__type_support.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/rosidl_generator_cpp__visibility_control.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/input_state.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/input_state__struct.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/input_state__builder.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/input_state__traits.hpp \
+ /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/input_state__type_support.hpp \
  /usr/include/c++/11/cmath /usr/include/math.h \
  /usr/include/x86_64-linux-gnu/bits/math-vector.h \
  /usr/include/x86_64-linux-gnu/bits/libm-simd-decl-stubs.h \
@@ -339,26 +327,6 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/set_parameters_result__builder.hpp \
  /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/set_parameters_result__traits.hpp \
  /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/set_parameters_result__type_support.hpp \
- /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_parameters_interface.hpp \
- /usr/include/c++/11/map /usr/include/c++/11/bits/stl_tree.h \
- /usr/include/c++/11/bits/stl_map.h \
- /usr/include/c++/11/bits/stl_multimap.h \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/list_parameters_result.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__struct.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__builder.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__traits.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__type_support.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/parameter_descriptor.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__struct.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/floating_point_range__struct.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/integer_range__struct.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__builder.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__traits.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/floating_point_range__traits.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/integer_range__traits.hpp \
- /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__type_support.hpp \
- /opt/ros/humble/include/rclcpp/rclcpp/macros.hpp \
- /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/detail/node_interfaces_helpers.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp \
  /usr/include/c++/11/csignal /usr/include/signal.h \
  /usr/include/x86_64-linux-gnu/bits/signum-generic.h \
@@ -397,12 +365,15 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /usr/include/c++/11/bits/atomic_futex.h \
  /usr/include/c++/11/bits/std_thread.h \
  /opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp \
- /usr/include/c++/11/set /usr/include/c++/11/bits/stl_set.h \
+ /usr/include/c++/11/set /usr/include/c++/11/bits/stl_tree.h \
+ /usr/include/c++/11/bits/stl_set.h \
  /usr/include/c++/11/bits/stl_multiset.h /usr/include/c++/11/thread \
  /usr/include/c++/11/bits/this_thread_sleep.h \
  /opt/ros/humble/include/rclcpp/rclcpp/executor.hpp \
  /usr/include/c++/11/cassert /usr/include/c++/11/list \
  /usr/include/c++/11/bits/stl_list.h /usr/include/c++/11/bits/list.tcc \
+ /usr/include/c++/11/map /usr/include/c++/11/bits/stl_map.h \
+ /usr/include/c++/11/bits/stl_multimap.h \
  /opt/ros/humble/include/rcl/rcl/guard_condition.h \
  /opt/ros/humble/include/rcl/rcl/allocator.h \
  /opt/ros/humble/include/rcl/rcl/context.h \
@@ -438,6 +409,7 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /usr/include/c++/11/typeindex /usr/include/c++/11/unordered_set \
  /usr/include/c++/11/bits/unordered_set.h \
  /opt/ros/humble/include/rclcpp/rclcpp/init_options.hpp \
+ /opt/ros/humble/include/rclcpp/rclcpp/macros.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/contexts/default_context.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/guard_condition.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp \
@@ -463,6 +435,7 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /opt/ros/humble/include/rmw/rmw/topic_endpoint_info_array.h \
  /opt/ros/humble/include/rmw/rmw/topic_endpoint_info.h \
  /opt/ros/humble/include/rclcpp/rclcpp/event.hpp \
+ /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/detail/node_interfaces_helpers.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/qos.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/duration.hpp \
  /opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/duration.hpp \
@@ -569,6 +542,20 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /opt/ros/humble/include/rclcpp/rclcpp/future_return_code.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/executors/single_threaded_executor.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/node.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/list_parameters_result.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__struct.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__builder.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__traits.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/list_parameters_result__type_support.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/parameter_descriptor.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__struct.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/floating_point_range__struct.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/integer_range__struct.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__builder.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__traits.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/floating_point_range__traits.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/integer_range__traits.hpp \
+ /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_descriptor__type_support.hpp \
  /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/parameter_event.hpp \
  /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_event__struct.hpp \
  /opt/ros/humble/include/rcl_interfaces/rcl_interfaces/msg/detail/parameter_event__builder.hpp \
@@ -585,6 +572,7 @@ CMakeFiles/engibot_manager_node.dir/src/manager_node.cpp.o: \
  /opt/ros/humble/include/rclcpp/rclcpp/generic_subscription.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_clock_interface.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_logging_interface.hpp \
+ /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_parameters_interface.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_services_interface.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_time_source_interface.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/node_interfaces/node_waitables_interface.hpp \

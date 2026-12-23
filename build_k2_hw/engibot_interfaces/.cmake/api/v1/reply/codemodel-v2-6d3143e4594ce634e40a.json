@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-e991d0eab7fb93ae6179.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "engibot_interfaces__py",
+					"jsonFile" : "directory-engibot_interfaces__py-8f6dda7352c6b2dfdc7f.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/engibot_interfaces__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "engibot_interfaces__rs",
+					"jsonFile" : "directory-engibot_interfaces__rs-9ba28339505317412c9e.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/engibot_interfaces__rs",
+					"targetIndexes" : 
+					[
+						16
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "engibot_interfaces",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_engibot_interfaces_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_engibot_interfaces_egg-e539bf02580d2804c3d9.json",
+					"name" : "ament_cmake_python_build_engibot_interfaces_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_engibot_interfaces::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_engibot_interfaces-5d40b82e33a64af21d21.json",
+					"name" : "ament_cmake_python_symlink_engibot_interfaces",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces-e2caea21b76cca3b9af3.json",
+					"name" : "engibot_interfaces",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__cpp-88f705b4a286838b48a8.json",
+					"name" : "engibot_interfaces__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "engibot_interfaces__py::@a93c28bfed31e7d1f6c4",
+					"jsonFile" : "target-engibot_interfaces__py-c8dc1356d6e00f39b5e4.json",
+					"name" : "engibot_interfaces__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_generator_c-ae4be1077827fb25305b.json",
+					"name" : "engibot_interfaces__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_generator_py-87bce34be98607e5ae14.json",
+					"name" : "engibot_interfaces__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_c-b7e2bf4bb84571ded2a3.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_c__pyext-f34958bd649ed16abf44.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_cpp-744a8380cf79b4fd41ed.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_fastrtps_c-1d3c3f0420f1ae069f36.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_fastrtps_c__pyext-753596e71ae69c60989c.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_fastrtps_cpp-3c2decb702c5f0c3645d.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_introspection_c-28484e4951364ad20322.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_introspection_c__pyext-25a2a0bbc8a4837185ca.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces__rosidl_typesupport_introspection_cpp-554dfb7d7c4b6453fa33.json",
+					"name" : "engibot_interfaces__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "engibot_interfaces__rs::@1fd7e95b6740af786c60",
+					"jsonFile" : "target-engibot_interfaces__rs-dc9061bdc634423503b5.json",
+					"name" : "engibot_interfaces__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_interfaces_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_interfaces_uninstall-5c63732be5efc65ba9f4.json",
+					"name" : "engibot_interfaces_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-3c3ff8dad2ad86a54f33.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces",
+		"source" : "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

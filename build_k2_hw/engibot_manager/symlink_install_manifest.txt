@@ -1,5 +1,6 @@
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/lib/libengibot_manager_core.a
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/lib/engibot_manager/engibot_manager_node
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/include/engibot_manager/input_mapping.hpp
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/include/engibot_manager/manager_core.hpp
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/ament_index/resource_index/package_run_dependencies/engibot_manager
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/ament_index/resource_index/parent_prefix_path/engibot_manager

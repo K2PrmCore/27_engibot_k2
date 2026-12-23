@@ -1,7 +1,7 @@
 CMakeFiles/engibot_input_core.dir/gamepad/src/gamepad_protocol.cpp.o: \
- /home/k2tok3/myk/27_engibot_k2/src/Management/input/gamepad/src/gamepad_protocol.cpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/gamepad/src/gamepad_protocol.cpp \
  /usr/include/stdc-predef.h \
- /home/k2tok3/myk/27_engibot_k2/src/Management/input/gamepad/include/engibot_input/gamepad_protocol.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/gamepad/include/engibot_input/gamepad_protocol.hpp \
  /usr/include/c++/11/array /usr/include/c++/11/utility \
  /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/11/bits/os_defines.h \

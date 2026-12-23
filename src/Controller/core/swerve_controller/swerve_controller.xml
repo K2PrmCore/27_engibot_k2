@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="swerve_controller">
+    <class
+        name="swerve_controller/SwerveController"
+        type="engibot_controller::SwerveController"
+        base_class_type="controller_interface::ControllerInterface">
+        <description>Merged eight-axis swerve controller with MPC, optional MHE and MIT effort output.</description>
+    </class>
+</library>

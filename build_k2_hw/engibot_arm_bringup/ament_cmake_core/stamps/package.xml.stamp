@@ -3,8 +3,8 @@
 <package format="3">
   <name>engibot_arm_bringup</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="k2kk16@outlook.com">sunrise</maintainer>
+  <description>Fixed six-axis arm bringup using the merged arm_controller.</description>
+  <maintainer email="k2kk16@outlook.com">k2tok3</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -17,10 +17,9 @@
   <exec_depend>joint_state_broadcaster</exec_depend>
 
   <exec_depend>engibot_description</exec_depend>
-  <exec_depend>hardware</exec_depend>
-  <exec_depend>arm_dynamics</exec_depend>
-  <exec_depend>arm_mit_controller</exec_depend>
-  <exec_depend>arm_motion_controller</exec_depend>
+  <exec_depend>engibot_hardware</exec_depend>
+  <exec_depend>arm_model</exec_depend>
+  <exec_depend>arm_controller</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

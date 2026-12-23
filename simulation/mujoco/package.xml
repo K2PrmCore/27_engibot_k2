@@ -21,20 +21,17 @@
     <!-- libglfw3-dev is optional. CMake detects it only for window executables. -->
 
     <exec_depend>ament_index_python</exec_depend>
-    <exec_depend>arm_mit_controller</exec_depend>
-    <exec_depend>arm_motion_controller</exec_depend>
+    <exec_depend>arm_controller</exec_depend>
     <exec_depend>controller_manager</exec_depend>
     <exec_depend>engibot_description</exec_depend>
     <exec_depend>engibot_input</exec_depend>
     <exec_depend>input_interface</exec_depend>
     <exec_depend>engibot_manager</exec_depend>
-    <exec_depend>gimbal_mit_controller</exec_depend>
-    <exec_depend>gimbal_motion_controller</exec_depend>
+    <exec_depend>gimbal_controller</exec_depend>
     <exec_depend>joint_state_broadcaster</exec_depend>
     <exec_depend>launch</exec_depend>
     <exec_depend>launch_ros</exec_depend>
-    <exec_depend>swerve_mit_controller</exec_depend>
-    <exec_depend>swerve_mpc_controller</exec_depend>
+    <exec_depend>swerve_controller</exec_depend>
     <exec_depend>xacro</exec_depend>
 
     <export>

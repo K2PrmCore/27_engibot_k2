@@ -1,0 +1,3 @@
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/lib/libarm_model.so
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/export_arm_modelExport.cmake
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/export_arm_modelExport-noconfig.cmake

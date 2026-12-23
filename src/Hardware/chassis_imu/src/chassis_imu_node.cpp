@@ -8,7 +8,7 @@
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <serial/serial.h>
 
-#include "input_interface/timeouts.hpp"
+#include "engibot_interfaces/timeouts.hpp"
 #include "yesense_buffer_utils.hpp"
 #include "yesense_decoder_comm.h"
 #include "yesense_decoder.h"
@@ -67,7 +67,7 @@ private:
         publisher_->publish(imu);
     }
 
-    const double timeout_s_{input_interface::default_timeout_s()};
+    const double timeout_s_{engibot_interfaces::default_timeout_s()};
     serial::Serial serial_;
     yesense::yesense_decoder decoder_;
     double yaw_rate_{};

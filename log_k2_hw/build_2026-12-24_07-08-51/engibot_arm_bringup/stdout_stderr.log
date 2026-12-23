@@ -1,0 +1,43 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done
+-- Generating done
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CMAKE_EXPORT_COMPILE_COMMANDS
+
+
+-- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_arm_bringup
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/launch/engibot_arm.launch.py
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/config/controllers.yaml
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/ament_index/resource_index/package_run_dependencies/engibot_arm_bringup
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/ament_index/resource_index/parent_prefix_path/engibot_arm_bringup
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/environment/ament_prefix_path.sh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/environment/ament_prefix_path.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/environment/path.sh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/environment/path.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/local_setup.bash
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/local_setup.sh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/local_setup.zsh
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/local_setup.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/package.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/ament_index/resource_index/packages/engibot_arm_bringup
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/cmake/engibot_arm_bringupConfig.cmake
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/cmake/engibot_arm_bringupConfig-version.cmake
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_arm_bringup/share/engibot_arm_bringup/package.xml

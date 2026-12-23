@@ -1,1 +1,1 @@
-/home/k2tok3/myk/27_engibot_k2/src/Management/input/keyboard/include/engibot_input/keyboard_device.hpp
+/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/keyboard/include/engibot_input/keyboard_device.hpp

@@ -57,7 +57,7 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/manager
+CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager
 
 # The top-level build directory on which CMake was run.
 CMAKE_BINARY_DIR = /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager
@@ -223,6 +223,30 @@ engibot_manager_node/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_manager_node.dir/build.make CMakeFiles/engibot_manager_node.dir/build
 .PHONY : engibot_manager_node/fast
 
+src/input_mapping.o: src/input_mapping.cpp.o
+.PHONY : src/input_mapping.o
+
+# target to build an object file
+src/input_mapping.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_manager_core.dir/build.make CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o
+.PHONY : src/input_mapping.cpp.o
+
+src/input_mapping.i: src/input_mapping.cpp.i
+.PHONY : src/input_mapping.i
+
+# target to preprocess a source file
+src/input_mapping.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_manager_core.dir/build.make CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.i
+.PHONY : src/input_mapping.cpp.i
+
+src/input_mapping.s: src/input_mapping.cpp.s
+.PHONY : src/input_mapping.s
+
+# target to generate assembly for a file
+src/input_mapping.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_manager_core.dir/build.make CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.s
+.PHONY : src/input_mapping.cpp.s
+
 src/manager_core.o: src/manager_core.cpp.o
 .PHONY : src/manager_core.o
 
@@ -288,6 +312,9 @@ help:
 	@echo "... uninstall"
 	@echo "... engibot_manager_core"
 	@echo "... engibot_manager_node"
+	@echo "... src/input_mapping.o"
+	@echo "... src/input_mapping.i"
+	@echo "... src/input_mapping.s"
 	@echo "... src/manager_core.o"
 	@echo "... src/manager_core.i"
 	@echo "... src/manager_core.s"

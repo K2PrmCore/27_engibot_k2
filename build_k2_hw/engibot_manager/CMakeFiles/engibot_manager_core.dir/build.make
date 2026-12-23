@@ -53,7 +53,7 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/manager
+CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager
 
 # The top-level build directory on which CMake was run.
 CMAKE_BINARY_DIR = /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager
@@ -69,31 +69,47 @@ include CMakeFiles/engibot_manager_core.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/engibot_manager_core.dir/flags.make
 
+CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o: CMakeFiles/engibot_manager_core.dir/flags.make
+CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/input_mapping.cpp
+CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o: CMakeFiles/engibot_manager_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o -MF CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o.d -o CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/input_mapping.cpp
+
+CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/input_mapping.cpp > CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.i
+
+CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/input_mapping.cpp -o CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.s
+
 CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o: CMakeFiles/engibot_manager_core.dir/flags.make
-CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Management/manager/src/manager_core.cpp
+CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/manager_core.cpp
 CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o: CMakeFiles/engibot_manager_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o -MF CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o.d -o CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Management/manager/src/manager_core.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o -MF CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o.d -o CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/manager_core.cpp
 
 CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/k2tok3/myk/27_engibot_k2/src/Management/manager/src/manager_core.cpp > CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/manager_core.cpp > CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.i
 
 CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/k2tok3/myk/27_engibot_k2/src/Management/manager/src/manager_core.cpp -o CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager/src/manager_core.cpp -o CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.s
 
 # Object files for target engibot_manager_core
 engibot_manager_core_OBJECTS = \
+"CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o" \
 "CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o"
 
 # External object files for target engibot_manager_core
 engibot_manager_core_EXTERNAL_OBJECTS =
 
+libengibot_manager_core.a: CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o
 libengibot_manager_core.a: CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o
 libengibot_manager_core.a: CMakeFiles/engibot_manager_core.dir/build.make
 libengibot_manager_core.a: CMakeFiles/engibot_manager_core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX static library libengibot_manager_core.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX static library libengibot_manager_core.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/engibot_manager_core.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/engibot_manager_core.dir/link.txt --verbose=$(VERBOSE)
 
@@ -106,6 +122,6 @@ CMakeFiles/engibot_manager_core.dir/clean:
 .PHONY : CMakeFiles/engibot_manager_core.dir/clean
 
 CMakeFiles/engibot_manager_core.dir/depend:
-	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Management/manager /home/k2tok3/myk/27_engibot_k2/src/Management/manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles/engibot_manager_core.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles/engibot_manager_core.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/engibot_manager_core.dir/depend
 

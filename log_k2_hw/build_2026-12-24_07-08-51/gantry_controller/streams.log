@@ -1,0 +1,77 @@
+[0.316s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/gantry_controller -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller
+[0.583s] -- The C compiler identification is GNU 11.4.0
+[1.663s] -- The CXX compiler identification is GNU 11.4.0
+[2.527s] -- Detecting C compiler ABI info
+[2.881s] -- Detecting C compiler ABI info - done
+[2.891s] -- Check for working C compiler: /usr/bin/cc - skipped
+[2.891s] -- Detecting C compile features
+[2.891s] -- Detecting C compile features - done
+[2.896s] -- Detecting CXX compiler ABI info
+[3.256s] -- Detecting CXX compiler ABI info - done
+[3.270s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[3.271s] -- Detecting CXX compile features
+[3.271s] -- Detecting CXX compile features - done
+[3.276s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[3.486s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[3.586s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[3.623s] -- Found geometry_msgs: 4.9.1 (/opt/ros/humble/share/geometry_msgs/cmake)
+[3.946s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[3.954s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[3.966s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[3.983s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[4.008s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[4.066s] -- Found ament_index_cpp: 1.4.1 (/opt/ros/humble/share/ament_index_cpp/cmake)
+[4.069s] -- Found realtime_tools: 2.15.0 (/opt/ros/humble/share/realtime_tools/cmake)
+[4.124s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[4.130s] -- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+[5.603s] -- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.2")  
+[7.396s] -- Found FastRTPS: /opt/ros/humble/include  
+[15.089s] -- Using RMW implementation 'rmw_fastrtps_cpp' as default
+[15.113s] -- Looking for pthread.h
+[16.349s] -- Looking for pthread.h - found
+[16.350s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[16.807s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[16.810s] -- Found Threads: TRUE  
+[16.959s] -- Found controller_interface: 2.53.1 (/opt/ros/humble/share/controller_interface/cmake)
+[21.551s] -- Found engibot_controller_base: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake)
+[21.697s] -- Configuring done
+[21.732s] -- Generating done
+[21.742s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller
+[21.762s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/gantry_controller -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller
+[21.765s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller -- -j12 -l12
+[21.837s] [ 50%] Building CXX object CMakeFiles/gantry_controller.dir/src/gantry_controller.cpp.o
+[30.530s] [100%] Linking CXX shared library libgantry_controller.so
+[31.209s] [100%] Built target gantry_controller
+[31.225s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller -- -j12 -l12
+[31.227s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller
+[31.233s] -- Install configuration: ""
+[31.233s] -- Execute custom install script
+[31.234s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller//gantry_controller.xml
+[31.243s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/include/gantry_controller/gantry_controller.hpp
+[31.251s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/config/gantry_controller.yaml
+[31.260s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/library_path.sh
+[31.267s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/library_path.dsv
+[31.279s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/package_run_dependencies/gantry_controller
+[31.288s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/parent_prefix_path/gantry_controller
+[31.297s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/ament_prefix_path.sh
+[31.306s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/ament_prefix_path.dsv
+[31.315s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/path.sh
+[31.325s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/path.dsv
+[31.334s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.bash
+[31.342s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.sh
+[31.352s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.zsh
+[31.362s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.dsv
+[31.370s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/package.dsv
+[31.380s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/packages/gantry_controller
+[31.389s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/controller_interface__pluginlib__plugin/gantry_controller
+[31.398s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/ament_cmake_export_targets-extras.cmake
+[31.409s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/ament_cmake_export_include_directories-extras.cmake
+[31.417s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/ament_cmake_export_dependencies-extras.cmake
+[31.425s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/gantry_controllerConfig.cmake
+[31.434s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/gantry_controllerConfig-version.cmake
+[31.443s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/package.xml
+[31.452s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/lib/libgantry_controller.so
+[31.456s] -- Set runtime path of "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/lib/libgantry_controller.so" to ""
+[31.456s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/export_gantry_controllerExport.cmake
+[31.457s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/export_gantry_controllerExport-noconfig.cmake
+[31.459s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller

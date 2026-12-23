@@ -1,0 +1,3 @@
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_controller/lib/libswerve_controller.so
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_controller/share/swerve_controller/cmake/export_swerve_controllerExport.cmake
+/home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_controller/share/swerve_controller/cmake/export_swerve_controllerExport-noconfig.cmake

@@ -1,0 +1,71 @@
+[0.019s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe
+[0.418s] -- The C compiler identification is GNU 11.4.0
+[1.353s] -- The CXX compiler identification is GNU 11.4.0
+[2.055s] -- Detecting C compiler ABI info
+[2.338s] -- Detecting C compiler ABI info - done
+[2.345s] -- Check for working C compiler: /usr/bin/cc - skipped
+[2.345s] -- Detecting C compile features
+[2.346s] -- Detecting C compile features - done
+[2.349s] -- Detecting CXX compiler ABI info
+[2.719s] -- Detecting CXX compiler ABI info - done
+[2.726s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[2.726s] -- Detecting CXX compile features
+[2.727s] -- Detecting CXX compile features - done
+[2.755s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[2.916s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[2.993s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[3.071s] -- Looking for pthread.h
+[3.385s] -- Looking for pthread.h - found
+[3.385s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[3.708s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[3.708s] -- Found Threads: TRUE  
+[3.743s] -- Configuring done
+[3.758s] -- Generating done
+[3.760s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe
+[3.766s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe
+[3.766s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe -- -j12 -l12
+[3.809s] [ 21%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_model/swerve_vehicle_mhe_dyn_disc_phi_fun_jac.c.o
+[3.811s] [ 21%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/acados_solver_swerve_vehicle_mhe.c.o
+[3.811s] [ 28%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_0_hess.c.o
+[3.813s] [ 42%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_fun.c.o
+[3.813s] [ 42%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_0_fun.c.o
+[3.816s] [ 50%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_hess.c.o
+[3.816s] [ 57%] Building CXX object CMakeFiles/swerve_vehicle_mhe.dir/src/swerve_vehicle_mhe.cpp.o
+[3.816s] [ 64%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_0_fun_jac_ut_xt.c.o
+[3.818s] [ 21%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_model/swerve_vehicle_mhe_dyn_disc_phi_fun.c.o
+[3.820s] [ 71%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_fun_jac_ut_xt.c.o
+[3.820s] [ 85%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_e_fun_jac_ut_xt.c.o
+[3.821s] [ 85%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_e_fun.c.o
+[3.905s] [ 92%] Building C object CMakeFiles/swerve_vehicle_mhe.dir/generated/swerve_vehicle_mhe/swerve_vehicle_mhe_cost/swerve_vehicle_mhe_cost_y_e_hess.c.o
+[10.936s] [100%] Linking CXX shared library libswerve_vehicle_mhe.so
+[11.408s] [100%] Built target swerve_vehicle_mhe
+[11.418s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe -- -j12 -l12
+[11.420s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe
+[11.426s] -- Install configuration: ""
+[11.427s] -- Execute custom install script
+[11.428s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include/swerve_vehicle_mhe/swerve_vehicle_estimate.hpp
+[11.436s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include/swerve_vehicle_mhe/swerve_vehicle_mhe.hpp
+[11.444s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include/swerve_vehicle_mhe/model.hpp
+[11.453s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/environment/library_path.sh
+[11.460s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/environment/library_path.dsv
+[11.469s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/ament_index/resource_index/package_run_dependencies/swerve_vehicle_mhe
+[11.479s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/ament_index/resource_index/parent_prefix_path/swerve_vehicle_mhe
+[11.488s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/environment/ament_prefix_path.sh
+[11.498s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/environment/ament_prefix_path.dsv
+[11.509s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/environment/path.sh
+[11.520s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/environment/path.dsv
+[11.532s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/local_setup.bash
+[11.542s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/local_setup.sh
+[11.553s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/local_setup.zsh
+[11.564s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/local_setup.dsv
+[11.572s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/package.dsv
+[11.581s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/ament_index/resource_index/packages/swerve_vehicle_mhe
+[11.591s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/cmake/ament_cmake_export_targets-extras.cmake
+[11.601s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/cmake/swerve_vehicle_mheConfig.cmake
+[11.609s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/cmake/swerve_vehicle_mheConfig-version.cmake
+[11.618s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/package.xml
+[11.628s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/lib/libswerve_vehicle_mhe.so
+[11.632s] -- Set runtime path of "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/lib/libswerve_vehicle_mhe.so" to ""
+[11.632s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/cmake/export_swerve_vehicle_mheExport.cmake
+[11.632s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/share/swerve_vehicle_mhe/cmake/export_swerve_vehicle_mheExport-noconfig.cmake
+[11.634s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/swerve_vehicle_mhe

@@ -5,8 +5,5 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-    arm_mit_controller:
-      type: arm_mit_controller/ArmMitController
-
-    arm_motion_controller:
-      type: arm_motion_controller/ArmMotionController
+    arm_controller:
+      type: arm_controller/ArmController

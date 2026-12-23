@@ -1,0 +1,11 @@
+gimbal_controller:
+  ros__parameters:
+    command_topic: "/robot/control"
+    joints:
+      - gimbal_yaw_joint
+    max_yaw_rate: 2.0
+    # Hold 锁存进入时有效实测 yaw 角并用 hold_kp/hold_kd 闭环保持；
+    # Velocity 使用纯速度阻尼（kp=0, kd=velocity_kd）。实机增益尚待核验。
+    hold_kp: [20.0]
+    hold_kd: [5.0]
+    velocity_kd: [5.0]

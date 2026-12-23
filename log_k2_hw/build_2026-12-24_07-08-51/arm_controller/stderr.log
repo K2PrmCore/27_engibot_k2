@@ -1,0 +1,13 @@
+CMake Warning at /usr/share/cmake-3.22/Modules/FindBoost.cmake:2201 (message):
+  No header defined for python310; skipping header check (note: header-only
+  libraries have no designated component)
+Call Stack (most recent call first):
+  /opt/ros/humble/lib/x86_64-linux-gnu/cmake/eigenpy/boost.cmake:146 (find_package)
+  /opt/ros/humble/lib/x86_64-linux-gnu/cmake/eigenpy/eigenpyConfig.cmake:172 (SEARCH_FOR_BOOST_PYTHON)
+  /usr/share/cmake-3.22/Modules/CMakeFindDependencyMacro.cmake:47 (find_package)
+  /opt/ros/humble/lib/x86_64-linux-gnu/cmake/pinocchio/pinocchioConfig.cmake:184 (find_dependency)
+  /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/ament_cmake_export_dependencies-extras.cmake:21 (find_package)
+  /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/arm_modelConfig.cmake:41 (include)
+  CMakeLists.txt:10 (find_package)
+
+

@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/src/Controller/core/swerve/swerve_mit_controller/include/swerve_mit_controller/swerve_mit_controller.hpp

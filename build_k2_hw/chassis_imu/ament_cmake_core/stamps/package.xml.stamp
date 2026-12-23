@@ -8,7 +8,7 @@
     <buildtool_depend>ament_cmake</buildtool_depend>
     <depend>rclcpp</depend>
     <depend>sensor_msgs</depend>
-    <depend>input_interface</depend>
+    <depend>engibot_interfaces</depend>
     <exec_depend>launch_ros</exec_depend>
     <exec_depend>launch</exec_depend>
     <export><build_type>ament_cmake</build_type></export>

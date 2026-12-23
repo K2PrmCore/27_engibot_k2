@@ -5,13 +5,13 @@
 # compile CXX with /usr/bin/c++
 C_DEFINES = -Dswerve_vehicle_mhe_EXPORTS
 
-C_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve/generated -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve/generated/swerve_vehicle_mhe -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /usr/include/eigen3
+C_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe/generated -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe/generated/swerve_vehicle_mhe -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /usr/include/eigen3
 
 C_FLAGS = -fPIC
 
 CXX_DEFINES = -Dswerve_vehicle_mhe_EXPORTS
 
-CXX_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve/generated -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/estimation/mhe/swerve/generated/swerve_vehicle_mhe -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /usr/include/eigen3
+CXX_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe/generated -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_vehicle_mhe/generated/swerve_vehicle_mhe -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /usr/include/eigen3
 
 CXX_FLAGS = -fPIC
 

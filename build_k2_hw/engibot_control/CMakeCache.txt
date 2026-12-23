@@ -14,9 +14,6 @@
 # EXTERNAL cache entries
 ########################
 
-//No help, variable specified on the command line.
-ACADOS_SOURCE_DIR:UNINITIALIZED=/home/k2tok3/myk/deps/acados-v0.6.0
-
 //Generate environment files in the CMAKE_INSTALL_PREFIX
 AMENT_CMAKE_ENVIRONMENT_GENERATION:BOOL=OFF
 
@@ -296,7 +293,7 @@ engibot_control_BINARY_DIR:STATIC=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/eng
 engibot_control_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-engibot_control_SOURCE_DIR:STATIC=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/engibot_control
+engibot_control_SOURCE_DIR:STATIC=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/engibot_control
 
 
 ########################
@@ -381,7 +378,7 @@ CMAKE_GENERATOR_PLATFORM:INTERNAL=
 CMAKE_GENERATOR_TOOLSET:INTERNAL=
 //Source directory with the top level CMakeLists.txt file for this
 // project
-CMAKE_HOME_DIRECTORY:INTERNAL=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/engibot_control
+CMAKE_HOME_DIRECTORY:INTERNAL=/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/engibot_control
 //Install .so files without execute permission.
 CMAKE_INSTALL_SO_NO_EXE:INTERNAL=1
 //ADVANCED property for variable: CMAKE_LINKER

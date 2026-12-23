@@ -1,3 +1,0 @@
-source;share/swerve_mpc_controller/environment/ament_prefix_path.sh
-source;share/swerve_mpc_controller/environment/library_path.sh
-source;share/swerve_mpc_controller/environment/path.sh

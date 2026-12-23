@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="gantry_controller">
+    <class
+        name="gantry_controller/GantryController"
+        type="engibot_controller::GantryController"
+        base_class_type="controller_interface::ControllerInterface">
+        <description>Merged dual-axis gantry controller with position hold and velocity MIT control.</description>
+    </class>
+</library>

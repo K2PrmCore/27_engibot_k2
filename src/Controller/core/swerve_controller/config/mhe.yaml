@@ -1,0 +1,12 @@
+swerve_controller:
+    ros__parameters:
+        mhe:
+            enabled: true
+            apply_corrections: true
+            use_effort: true
+            rate_hz: 100.0
+            timeout_s: 0.2
+            observation_timeout_s: 0.03
+            # Optional independent, time-stamped chassis observations in dummy_link.
+            body_velocity_topic: ""
+            use_imu_acceleration: false

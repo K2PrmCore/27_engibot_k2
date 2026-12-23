@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_typesupport_introspection_c/input_interface/msg/detail/keyboard_input__rosidl_typesupport_introspection_c.h

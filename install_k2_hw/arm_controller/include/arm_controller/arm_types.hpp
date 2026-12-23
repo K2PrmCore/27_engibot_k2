@@ -1,0 +1,1 @@
+/home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm_controller/include/arm_controller/arm_types.hpp

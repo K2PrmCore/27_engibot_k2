@@ -1,4 +1,4 @@
-# Install script for directory: /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control/mpc/swerve
+# Install script for directory: /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

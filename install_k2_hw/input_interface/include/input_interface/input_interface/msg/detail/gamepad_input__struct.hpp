@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/build_k2_hw/input_interface/rosidl_generator_cpp/input_interface/msg/detail/gamepad_input__struct.hpp

@@ -1,4 +1,6 @@
 file(REMOVE_RECURSE
+  "CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o"
+  "CMakeFiles/engibot_manager_core.dir/src/input_mapping.cpp.o.d"
   "CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o"
   "CMakeFiles/engibot_manager_core.dir/src/manager_core.cpp.o.d"
   "libengibot_manager_core.a"

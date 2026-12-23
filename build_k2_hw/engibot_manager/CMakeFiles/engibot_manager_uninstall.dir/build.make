@@ -53,7 +53,7 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/manager
+CMAKE_SOURCE_DIR = /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager
 
 # The top-level build directory on which CMake was run.
 CMAKE_BINARY_DIR = /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager
@@ -82,6 +82,6 @@ CMakeFiles/engibot_manager_uninstall.dir/clean:
 .PHONY : CMakeFiles/engibot_manager_uninstall.dir/clean
 
 CMakeFiles/engibot_manager_uninstall.dir/depend:
-	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Management/manager /home/k2tok3/myk/27_engibot_k2/src/Management/manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles/engibot_manager_uninstall.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager /home/k2tok3/myk/27_engibot_k2/src/Management/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_manager/CMakeFiles/engibot_manager_uninstall.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/engibot_manager_uninstall.dir/depend
 
