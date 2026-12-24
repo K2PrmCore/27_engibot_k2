@@ -1,6 +1,0 @@
-msg/ControlCommand.idl
-msg/ControlCommand.msg
-msg/InputState.idl
-msg/InputState.msg
-msg/KeyboardInput.idl
-msg/KeyboardInput.msg

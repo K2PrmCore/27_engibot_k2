@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/ament_cmake_environment_hooks/local_setup.bash

@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base/include/engibot_controller_base/mit_joint_interfaces.hpp

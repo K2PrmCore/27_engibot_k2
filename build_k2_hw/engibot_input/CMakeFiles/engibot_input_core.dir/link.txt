@@ -1,2 +1,0 @@
-/usr/bin/ar qc libengibot_input_core.a CMakeFiles/engibot_input_core.dir/et08/src/et08_decoder.cpp.o CMakeFiles/engibot_input_core.dir/et08/src/native_serial_port.cpp.o CMakeFiles/engibot_input_core.dir/keyboard/src/keyboard_mapper.cpp.o CMakeFiles/engibot_input_core.dir/gamepad/src/gamepad_protocol.cpp.o
-/usr/bin/ranlib libengibot_input_core.a

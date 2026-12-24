@@ -6,3 +6,11 @@
 /debug/
 /reference/
 /control_course/
+/build_k2_hw/
+/install_k2_hw/
+/log_k2_hw/
+
+
+# Python bytecode cache
+__pycache__/
+*.pyc

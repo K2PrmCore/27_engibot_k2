@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/src/Controller/core/swerve_controller/include/swerve_controller/vehicle_observer.hpp

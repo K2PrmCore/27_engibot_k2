@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_py/engibot_interfaces/msg/_input_state_s.c
