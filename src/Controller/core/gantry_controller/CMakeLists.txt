@@ -8,7 +8,6 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
-find_package(ament_index_cpp REQUIRED)
 find_package(realtime_tools REQUIRED)
 find_package(controller_interface REQUIRED)
 find_package(engibot_controller_base REQUIRED)
@@ -27,7 +26,6 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 ament_target_dependencies(${PROJECT_NAME}
     controller_interface
     realtime_tools
-    ament_index_cpp
     std_msgs
     geometry_msgs
     engibot_controller_base
@@ -54,7 +52,6 @@ ament_export_include_directories(include)
 ament_export_dependencies(
     controller_interface
     realtime_tools
-    ament_index_cpp
     std_msgs
     geometry_msgs
     engibot_controller_base

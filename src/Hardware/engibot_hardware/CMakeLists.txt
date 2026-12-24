@@ -11,7 +11,9 @@ find_package(lifecycle_msgs REQUIRED)
 set(hardware_library engibot_hardware_system_hardware)
 
 add_library(${hardware_library} SHARED
+    src/transport/socket_can.cpp
     src/transport/socket_can_fd.cpp
+    src/devices/dji_motor.cpp
     src/devices/dm_motor.cpp
     src/system/ros2_control_hw_interface.cpp
 )

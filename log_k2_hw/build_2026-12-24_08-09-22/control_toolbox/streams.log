@@ -1,0 +1,58 @@
+[0.027s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control_toolbox -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox
+[0.379s] -- The C compiler identification is GNU 11.4.0
+[1.670s] -- The CXX compiler identification is GNU 11.4.0
+[2.756s] -- Detecting C compiler ABI info
+[3.097s] -- Detecting C compiler ABI info - done
+[3.104s] -- Check for working C compiler: /usr/bin/cc - skipped
+[3.105s] -- Detecting C compile features
+[3.105s] -- Detecting C compile features - done
+[3.108s] -- Detecting CXX compiler ABI info
+[3.445s] -- Detecting CXX compiler ABI info - done
+[3.452s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[3.452s] -- Detecting CXX compile features
+[3.452s] -- Detecting CXX compile features - done
+[3.455s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[3.597s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[3.656s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[3.764s] -- Configuring done
+[3.771s] -- Generating done
+[3.772s] CMake Warning:
+[3.772s]   Manually-specified variables were not used by the project:
+[3.772s] 
+[3.772s]     CMAKE_EXPORT_COMPILE_COMMANDS
+[3.772s] 
+[3.772s] 
+[3.774s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox
+[3.779s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/control_toolbox -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox
+[3.781s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox -- -j12 -l12
+[3.818s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox -- -j12 -l12
+[3.820s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox
+[3.827s] -- Install configuration: ""
+[3.828s] -- Execute custom install script
+[3.829s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/computed_torque_law.hpp
+[3.837s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/dls_ik.hpp
+[3.846s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/joint_lqr.hpp
+[3.856s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/joint_pid.hpp
+[3.865s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/joint_state_feedback.hpp
+[3.872s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/joint_types.hpp
+[3.882s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/quintic_trajectory.hpp
+[3.890s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/include/control_toolbox/so3.hpp
+[3.900s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/ament_index/resource_index/package_run_dependencies/control_toolbox
+[3.912s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/ament_index/resource_index/parent_prefix_path/control_toolbox
+[3.920s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/environment/ament_prefix_path.sh
+[3.929s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/environment/ament_prefix_path.dsv
+[3.939s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/environment/path.sh
+[3.947s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/environment/path.dsv
+[3.956s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/local_setup.bash
+[3.965s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/local_setup.sh
+[3.975s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/local_setup.zsh
+[3.982s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/local_setup.dsv
+[3.991s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/package.dsv
+[4.000s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/ament_index/resource_index/packages/control_toolbox
+[4.010s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/cmake/ament_cmake_export_targets-extras.cmake
+[4.018s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/cmake/ament_cmake_export_dependencies-extras.cmake
+[4.027s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/cmake/control_toolboxConfig.cmake
+[4.035s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/cmake/control_toolboxConfig-version.cmake
+[4.044s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/package.xml
+[4.053s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_toolbox/share/control_toolbox/cmake/export_control_toolboxExport.cmake
+[4.056s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/control_toolbox

@@ -2,26 +2,35 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <xacro:include filename="$(find engibot_description)/urdf/control/joint_interfaces.xacro"/>
 
-    <xacro:macro name="hardware_ros2_control" params="name can_port prefix:='' include_effector:=true">
+    <xacro:macro name="hardware_ros2_control" params="name can_port can_fd:=true prefix:='' include_effector:=true">
         <ros2_control name="${name}" type="system">
             <hardware>
                 <plugin>engibot_hardware/EngibotHardwareSystem</plugin>
                 <param name="can_port">${can_port}</param>
+                <param name="can_fd">${can_fd}</param>
                 <!-- Enable is a per-joint command interface; no enable topic is read. -->
             </hardware>
 
             <xacro:if value="${name == 'Swerve'}">
-                <xacro:Swerve_joints/>
+                <xacro:Swerve_joints prefix="${prefix}"/>
             </xacro:if>
 
             <xacro:if value="${name == 'Gimbal'}">
-                <xacro:Gimbal_joints/>
+                <xacro:Gimbal_joints prefix="${prefix}"/>
             </xacro:if>
 
             <xacro:if value="${name == 'Arm'}">
                 <!-- J1 单独反向。J1～J6 为有限位的转动关节，夹爪仍为连续轴。 -->
-                <xacro:Arm_joints default_direction="1" position_continuous="false"
+                <xacro:Arm_joints prefix="${prefix}" default_direction="1" position_continuous="false"
                     include_effector="${include_effector}"/>
+            </xacro:if>
+
+            <xacro:if value="${name == 'GantryX'}">
+                <xacro:Gantry_x_joints prefix="${prefix}"/>
+            </xacro:if>
+
+            <xacro:if value="${name == 'GantryY'}">
+                <xacro:Gantry_y_joints prefix="${prefix}"/>
             </xacro:if>
 
         </ros2_control>

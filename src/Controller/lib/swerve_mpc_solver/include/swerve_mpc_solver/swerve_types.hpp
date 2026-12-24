@@ -4,7 +4,7 @@
 #include <array>
 #include <cstddef>
 
-namespace engibot_control::swerve_mpc
+namespace swerve_mpc_solver
 {
 
 inline constexpr std::size_t module_count = 4;
@@ -23,6 +23,6 @@ struct Feedback
     double gyro_wz{};             // 车体偏航角速度，单位：rad/s
 };
 
-}  // namespace engibot_control::swerve_mpc
+}  // namespace swerve_mpc_solver
 
 #endif  // SWERVE_MPC_SOLVER__SWERVE_TYPES_HPP_

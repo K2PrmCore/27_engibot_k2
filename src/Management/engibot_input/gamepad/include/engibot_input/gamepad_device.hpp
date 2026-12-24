@@ -6,7 +6,6 @@
 #include <cstdint>
 
 #include "engibot_input/gamepad_protocol.hpp"
-#include "engibot_input/input_device_base.hpp"
 
 namespace engibot_input {
 
@@ -16,8 +15,10 @@ struct GamepadSnapshot {
     GamepadPacket packet{};
 };
 
-class GamepadDevice final : public InputDeviceBase<GamepadSnapshot> {
+class GamepadDevice final {
 public:
+    using TimePoint = std::chrono::steady_clock::time_point;
+
     GamepadDevice(std::chrono::nanoseconds timeout, TimePoint started_at)
         : timeout_ns_(timeout.count())
     {
@@ -41,7 +42,7 @@ public:
         return true;
     }
 
-    GamepadSnapshot snapshot(TimePoint now) const override
+    GamepadSnapshot snapshot(TimePoint now) const
     {
         GamepadSnapshot raw;
         raw.stream_session = stream_session_;
@@ -57,6 +58,12 @@ public:
     }
 
 private:
+    static std::int64_t to_ns(TimePoint time)
+    {
+        return std::chrono::duration_cast<std::chrono::nanoseconds>(
+            time.time_since_epoch()).count();
+    }
+
     std::int64_t timeout_ns_;
     std::uint64_t stream_session_;
     GamepadStream stream_;

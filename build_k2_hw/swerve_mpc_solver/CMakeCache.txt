@@ -235,9 +235,6 @@ CMAKE_STRIP:FILEPATH=/usr/bin/strip
 // Studio IDE projects all commands are done without /nologo.
 CMAKE_VERBOSE_MAKEFILE:BOOL=FALSE
 
-//The directory containing a CMake configuration file for Eigen3.
-Eigen3_DIR:PATH=/usr/share/eigen3/cmake
-
 //Path to a program.
 Python3_EXECUTABLE:FILEPATH=/usr/bin/python3
 
@@ -294,9 +291,6 @@ ament_cmake_version_DIR:PATH=/opt/ros/humble/share/ament_cmake_version/cmake
 
 //Path to a library.
 blasfeo_library:FILEPATH=/home/k2tok3/myk/deps/acados-v0.6.0/lib/libblasfeo.so
-
-//The directory containing a CMake configuration file for engibot_control.
-engibot_control_DIR:PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control/share/engibot_control/cmake
 
 //Path to a library.
 hpipm_library:FILEPATH=/home/k2tok3/myk/deps/acados-v0.6.0/lib/libhpipm.so

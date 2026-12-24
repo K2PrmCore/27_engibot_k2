@@ -69,10 +69,24 @@ include CMakeFiles/engibot_hardware_system_hardware.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/engibot_hardware_system_hardware.dir/flags.make
 
+CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/flags.make
+CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can.cpp
+CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o -MF CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o.d -o CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can.cpp
+
+CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can.cpp > CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.i
+
+CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can.cpp -o CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.s
+
 CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/flags.make
 CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can_fd.cpp
 CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o -MF CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o.d -o CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can_fd.cpp
 
 CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.i: cmake_force
@@ -83,10 +97,24 @@ CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/transport/socket_can_fd.cpp -o CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.s
 
+CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/flags.make
+CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/devices/dji_motor.cpp
+CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o -MF CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o.d -o CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/devices/dji_motor.cpp
+
+CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/devices/dji_motor.cpp > CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.i
+
+CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/devices/dji_motor.cpp -o CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.s
+
 CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/flags.make
 CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/devices/dm_motor.cpp
 CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o -MF CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o.d -o CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/devices/dm_motor.cpp
 
 CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.i: cmake_force
@@ -100,7 +128,7 @@ CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.s: cmak
 CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/flags.make
 CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o: /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/system/ros2_control_hw_interface.cpp
 CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o: CMakeFiles/engibot_hardware_system_hardware.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o -MF CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o.d -o CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o -c /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/src/system/ros2_control_hw_interface.cpp
 
 CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.i: cmake_force
@@ -113,14 +141,18 @@ CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_inter
 
 # Object files for target engibot_hardware_system_hardware
 engibot_hardware_system_hardware_OBJECTS = \
+"CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o" \
 "CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o" \
+"CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o" \
 "CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o" \
 "CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o"
 
 # External object files for target engibot_hardware_system_hardware
 engibot_hardware_system_hardware_EXTERNAL_OBJECTS =
 
+libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o
 libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can_fd.cpp.o
+libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o
 libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dm_motor.cpp.o
 libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.o
 libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/build.make
@@ -252,7 +284,7 @@ libengibot_hardware_system_hardware.so: /opt/ros/humble/lib/librcpputils.so
 libengibot_hardware_system_hardware.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libengibot_hardware_system_hardware.so: /opt/ros/humble/lib/librcutils.so
 libengibot_hardware_system_hardware.so: CMakeFiles/engibot_hardware_system_hardware.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX shared library libengibot_hardware_system_hardware.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_hardware/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX shared library libengibot_hardware_system_hardware.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/engibot_hardware_system_hardware.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

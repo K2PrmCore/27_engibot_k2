@@ -1,0 +1,52 @@
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Found geometry_msgs: 4.9.1 (/opt/ros/humble/share/geometry_msgs/cmake)
+-- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found ament_index_cpp: 1.4.1 (/opt/ros/humble/share/ament_index_cpp/cmake)
+-- Found realtime_tools: 2.15.0 (/opt/ros/humble/share/realtime_tools/cmake)
+-- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found controller_interface: 2.53.1 (/opt/ros/humble/share/controller_interface/cmake)
+-- Found engibot_controller_base: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake)
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/gantry_controller
+Consolidate compiler generated dependencies of target gantry_controller
+[ 50%] Building CXX object CMakeFiles/gantry_controller.dir/src/gantry_controller.cpp.o
+[100%] Linking CXX shared library libgantry_controller.so
+[100%] Built target gantry_controller
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller//gantry_controller.xml
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/include/gantry_controller/gantry_controller.hpp
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/config/gantry_controller.yaml
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/library_path.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/library_path.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/package_run_dependencies/gantry_controller
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/parent_prefix_path/gantry_controller
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/path.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/environment/path.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.bash
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.zsh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/local_setup.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/package.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/packages/gantry_controller
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/ament_index/resource_index/controller_interface__pluginlib__plugin/gantry_controller
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/ament_cmake_export_targets-extras.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/gantry_controllerConfig.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/gantry_controllerConfig-version.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/package.xml
+-- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/lib/libgantry_controller.so
+-- Set runtime path of "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/lib/libgantry_controller.so" to ""
+-- Up-to-date: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/export_gantry_controllerExport.cmake
+-- Up-to-date: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/gantry_controller/share/gantry_controller/cmake/export_gantry_controllerExport-noconfig.cmake

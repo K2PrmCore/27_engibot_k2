@@ -1,0 +1,362 @@
+[0.267s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', '--log-base', 'log_k2_hw', 'build', '--build-base', 'build_k2_hw', '--install-base', 'install_k2_hw', '--base-paths', 'src', '--packages-select', 'engibot_description']
+[0.267s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base='log_k2_hw', log_level=None, verb_name='build', build_base='/home/k2tok3/myk/27_engibot_k2/build_k2_hw', install_base='/home/k2tok3/myk/27_engibot_k2/install_k2_hw', merge_install=False, symlink_install=<colcon_core.argument_default.BooleanDefaultValue object at 0x744bf93a7d60>, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=12, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['src'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['engibot_description'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=['-DBUILD_TESTING=OFF', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'], cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x744bf9333d90>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x744bf93338b0>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x744bf93338b0>>)
+[0.390s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.390s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.390s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.390s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.390s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.390s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/k2tok3/myk/27_engibot_k2/src'
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.390s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.399s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extensions ['ignore', 'ignore_ament_install']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'ignore'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'ignore_ament_install'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extensions ['colcon_pkg']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'colcon_pkg'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extensions ['colcon_meta']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'colcon_meta'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extensions ['ros']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'ros'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extensions ['cmake', 'python']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'cmake'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'python'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extensions ['python_setup_py']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller) by extension 'python_setup_py'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extensions ['ignore', 'ignore_ament_install']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'ignore'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'ignore_ament_install'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extensions ['colcon_pkg']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'colcon_pkg'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extensions ['colcon_meta']
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'colcon_meta'
+[0.400s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extensions ['ros']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'ros'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extensions ['cmake', 'python']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'cmake'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'python'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extensions ['python_setup_py']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core) by extension 'python_setup_py'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extensions ['ignore', 'ignore_ament_install']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extension 'ignore'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extension 'ignore_ament_install'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extensions ['colcon_pkg']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extension 'colcon_pkg'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extensions ['colcon_meta']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extension 'colcon_meta'
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extensions ['ros']
+[0.401s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/arm_controller) by extension 'ros'
+[0.404s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/core/arm_controller' with type 'ros.ament_cmake' and name 'arm_controller'
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extensions ['ignore', 'ignore_ament_install']
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extension 'ignore'
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extension 'ignore_ament_install'
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extensions ['colcon_pkg']
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extension 'colcon_pkg'
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extensions ['colcon_meta']
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extension 'colcon_meta'
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extensions ['ros']
+[0.404s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gantry_controller) by extension 'ros'
+[0.405s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/core/gantry_controller' with type 'ros.ament_cmake' and name 'gantry_controller'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extensions ['ignore', 'ignore_ament_install']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extension 'ignore'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extension 'ignore_ament_install'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extensions ['colcon_pkg']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extension 'colcon_pkg'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extensions ['colcon_meta']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extension 'colcon_meta'
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extensions ['ros']
+[0.406s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/gimbal_controller) by extension 'ros'
+[0.407s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/core/gimbal_controller' with type 'ros.ament_cmake' and name 'gimbal_controller'
+[0.407s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extensions ['ignore', 'ignore_ament_install']
+[0.407s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extension 'ignore'
+[0.407s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extension 'ignore_ament_install'
+[0.408s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extensions ['colcon_pkg']
+[0.408s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extension 'colcon_pkg'
+[0.408s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extensions ['colcon_meta']
+[0.408s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extension 'colcon_meta'
+[0.408s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extensions ['ros']
+[0.408s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/core/swerve_controller) by extension 'ros'
+[0.409s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/core/swerve_controller' with type 'ros.ament_cmake' and name 'swerve_controller'
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extensions ['ignore', 'ignore_ament_install']
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extension 'ignore'
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extension 'ignore_ament_install'
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extensions ['colcon_pkg']
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extension 'colcon_pkg'
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extensions ['colcon_meta']
+[0.409s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extension 'colcon_meta'
+[0.410s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extensions ['ros']
+[0.410s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/engibot_controller_base) by extension 'ros'
+[0.410s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/engibot_controller_base' with type 'ros.ament_cmake' and name 'engibot_controller_base'
+[0.410s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extensions ['ignore', 'ignore_ament_install']
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'ignore'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'ignore_ament_install'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extensions ['colcon_pkg']
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'colcon_pkg'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extensions ['colcon_meta']
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'colcon_meta'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extensions ['ros']
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'ros'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extensions ['cmake', 'python']
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'cmake'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'python'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extensions ['python_setup_py']
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib) by extension 'python_setup_py'
+[0.411s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extensions ['ignore', 'ignore_ament_install']
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extension 'ignore'
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extension 'ignore_ament_install'
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extensions ['colcon_pkg']
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extension 'colcon_pkg'
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extensions ['colcon_meta']
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extension 'colcon_meta'
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extensions ['ros']
+[0.412s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/arm_solver) by extension 'ros'
+[0.413s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/lib/arm_solver' with type 'ros.ament_cmake' and name 'arm_solver'
+[0.413s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extensions ['ignore', 'ignore_ament_install']
+[0.413s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extension 'ignore'
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extension 'ignore_ament_install'
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extensions ['colcon_pkg']
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extension 'colcon_pkg'
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extensions ['colcon_meta']
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extension 'colcon_meta'
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extensions ['ros']
+[0.414s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/control_utils) by extension 'ros'
+[0.414s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/lib/control_utils' with type 'ros.ament_cmake' and name 'control_utils'
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extensions ['ignore', 'ignore_ament_install']
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extension 'ignore'
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extension 'ignore_ament_install'
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extensions ['colcon_pkg']
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extension 'colcon_pkg'
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extensions ['colcon_meta']
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extension 'colcon_meta'
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extensions ['ros']
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_mpc_solver) by extension 'ros'
+[0.415s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/lib/swerve_mpc_solver' with type 'ros.ament_cmake' and name 'swerve_mpc_solver'
+[0.415s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extensions ['ignore', 'ignore_ament_install']
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extension 'ignore'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extension 'ignore_ament_install'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extensions ['colcon_pkg']
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extension 'colcon_pkg'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extensions ['colcon_meta']
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extension 'colcon_meta'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extensions ['ros']
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Controller/lib/swerve_vehicle_mhe) by extension 'ros'
+[0.416s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Controller/lib/swerve_vehicle_mhe' with type 'ros.ament_cmake' and name 'swerve_vehicle_mhe'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extensions ['ignore', 'ignore_ament_install']
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'ignore'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'ignore_ament_install'
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extensions ['colcon_pkg']
+[0.416s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'colcon_pkg'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extensions ['colcon_meta']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'colcon_meta'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extensions ['ros']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'ros'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extensions ['cmake', 'python']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'cmake'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'python'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extensions ['python_setup_py']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description) by extension 'python_setup_py'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extensions ['ignore', 'ignore_ament_install']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extension 'ignore'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extension 'ignore_ament_install'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extensions ['colcon_pkg']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extension 'colcon_pkg'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extensions ['colcon_meta']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extension 'colcon_meta'
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extensions ['ros']
+[0.417s] Level 1:colcon.colcon_core.package_identification:_identify(src/Description/engibot_description) by extension 'ros'
+[0.418s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Description/engibot_description' with type 'ros.ament_cmake' and name 'engibot_description'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extensions ['ignore', 'ignore_ament_install']
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'ignore'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'ignore_ament_install'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extensions ['colcon_pkg']
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'colcon_pkg'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extensions ['colcon_meta']
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'colcon_meta'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extensions ['ros']
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'ros'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extensions ['cmake', 'python']
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'cmake'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'python'
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extensions ['python_setup_py']
+[0.418s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware) by extension 'python_setup_py'
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extensions ['ignore', 'ignore_ament_install']
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extension 'ignore'
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extension 'ignore_ament_install'
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extensions ['colcon_pkg']
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extension 'colcon_pkg'
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extensions ['colcon_meta']
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extension 'colcon_meta'
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extensions ['ros']
+[0.419s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/chassis_imu) by extension 'ros'
+[0.420s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Hardware/chassis_imu' with type 'ros.ament_cmake' and name 'chassis_imu'
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extensions ['ignore', 'ignore_ament_install']
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extension 'ignore'
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extension 'ignore_ament_install'
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extensions ['colcon_pkg']
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extension 'colcon_pkg'
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extensions ['colcon_meta']
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extension 'colcon_meta'
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extensions ['ros']
+[0.420s] Level 1:colcon.colcon_core.package_identification:_identify(src/Hardware/engibot_hardware) by extension 'ros'
+[0.421s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Hardware/engibot_hardware' with type 'ros.ament_cmake' and name 'engibot_hardware'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extensions ['ignore', 'ignore_ament_install']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'ignore'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'ignore_ament_install'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extensions ['colcon_pkg']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'colcon_pkg'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extensions ['colcon_meta']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'colcon_meta'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extensions ['ros']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'ros'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extensions ['cmake', 'python']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'cmake'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'python'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extensions ['python_setup_py']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management) by extension 'python_setup_py'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extensions ['ignore', 'ignore_ament_install']
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extension 'ignore'
+[0.421s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extension 'ignore_ament_install'
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extensions ['colcon_pkg']
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extension 'colcon_pkg'
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extensions ['colcon_meta']
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extension 'colcon_meta'
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extensions ['ros']
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_input) by extension 'ros'
+[0.422s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Management/engibot_input' with type 'ros.ament_cmake' and name 'engibot_input'
+[0.422s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extensions ['ignore', 'ignore_ament_install']
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extension 'ignore'
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extension 'ignore_ament_install'
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extensions ['colcon_pkg']
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extension 'colcon_pkg'
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extensions ['colcon_meta']
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extension 'colcon_meta'
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extensions ['ros']
+[0.423s] Level 1:colcon.colcon_core.package_identification:_identify(src/Management/engibot_manager) by extension 'ros'
+[0.424s] DEBUG:colcon.colcon_core.package_identification:Package 'src/Management/engibot_manager' with type 'ros.ament_cmake' and name 'engibot_manager'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extensions ['ignore', 'ignore_ament_install']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'ignore'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'ignore_ament_install'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extensions ['colcon_pkg']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'colcon_pkg'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extensions ['colcon_meta']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'colcon_meta'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extensions ['ros']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'ros'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extensions ['cmake', 'python']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'cmake'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'python'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extensions ['python_setup_py']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface) by extension 'python_setup_py'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extensions ['ignore', 'ignore_ament_install']
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extension 'ignore'
+[0.424s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extension 'ignore_ament_install'
+[0.425s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extensions ['colcon_pkg']
+[0.425s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extension 'colcon_pkg'
+[0.425s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extensions ['colcon_meta']
+[0.425s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extension 'colcon_meta'
+[0.425s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extensions ['ros']
+[0.425s] Level 1:colcon.colcon_core.package_identification:_identify(src/RosInterface/engibot_interfaces) by extension 'ros'
+[0.425s] DEBUG:colcon.colcon_core.package_identification:Package 'src/RosInterface/engibot_interfaces' with type 'ros.ament_cmake' and name 'engibot_interfaces'
+[0.425s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'arm_solver' in 'src/Controller/lib/arm_solver'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'control_utils' in 'src/Controller/lib/control_utils'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'engibot_hardware' in 'src/Hardware/engibot_hardware'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'engibot_interfaces' in 'src/RosInterface/engibot_interfaces'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'swerve_vehicle_mhe' in 'src/Controller/lib/swerve_vehicle_mhe'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'chassis_imu' in 'src/Hardware/chassis_imu'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'engibot_controller_base' in 'src/Controller/engibot_controller_base'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'engibot_input' in 'src/Management/engibot_input'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'engibot_manager' in 'src/Management/engibot_manager'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'swerve_mpc_solver' in 'src/Controller/lib/swerve_mpc_solver'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'arm_controller' in 'src/Controller/core/arm_controller'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'gantry_controller' in 'src/Controller/core/gantry_controller'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'gimbal_controller' in 'src/Controller/core/gimbal_controller'
+[0.456s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'swerve_controller' in 'src/Controller/core/swerve_controller'
+[0.457s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.457s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[0.459s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 409 installed packages in /opt/ros/humble
+[0.460s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'cmake_args' from command line to '['-DBUILD_TESTING=OFF', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON']'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'cmake_target' from command line to 'None'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'cmake_clean_cache' from command line to 'False'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'cmake_clean_first' from command line to 'False'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'cmake_force_configure' from command line to 'False'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'ament_cmake_args' from command line to 'None'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'catkin_cmake_args' from command line to 'None'
+[0.497s] Level 5:colcon.colcon_core.verb:set package 'engibot_description' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.497s] DEBUG:colcon.colcon_core.verb:Building package 'engibot_description' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': ['-DBUILD_TESTING=OFF', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'], 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description', 'merge_install': False, 'path': '/home/k2tok3/myk/27_engibot_k2/src/Description/engibot_description', 'symlink_install': <colcon_core.argument_default.BooleanDefaultValue object at 0x744bf93a7d60>, 'test_result_base': None}
+[0.497s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.498s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.499s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/k2tok3/myk/27_engibot_k2/src/Description/engibot_description' with build type 'ament_cmake'
+[0.499s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/k2tok3/myk/27_engibot_k2/src/Description/engibot_description'
+[0.500s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.500s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.500s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.507s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description -- -j12 -l12
+[0.553s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description -- -j12 -l12
+[0.561s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description
+[0.581s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(engibot_description)
+[0.582s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description
+[0.584s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description' for CMake module files
+[0.584s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description' for CMake config files
+[0.584s] Level 1:colcon.colcon_core.shell:create_environment_hook('engibot_description', 'cmake_prefix_path')
+[0.585s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/hook/cmake_prefix_path.ps1'
+[0.585s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/hook/cmake_prefix_path.dsv'
+[0.586s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/hook/cmake_prefix_path.sh'
+[0.586s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/bin'
+[0.586s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/lib/pkgconfig/engibot_description.pc'
+[0.587s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/lib/python3.10/site-packages'
+[0.587s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/bin'
+[0.587s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.ps1'
+[0.588s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.dsv'
+[0.588s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.sh'
+[0.589s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.bash'
+[0.590s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.zsh'
+[0.591s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/colcon-core/packages/engibot_description)
+[0.591s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(engibot_description)
+[0.591s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description' for CMake module files
+[0.592s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description' for CMake config files
+[0.592s] Level 1:colcon.colcon_core.shell:create_environment_hook('engibot_description', 'cmake_prefix_path')
+[0.593s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/hook/cmake_prefix_path.ps1'
+[0.593s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/hook/cmake_prefix_path.dsv'
+[0.594s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/hook/cmake_prefix_path.sh'
+[0.594s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/bin'
+[0.594s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/lib/pkgconfig/engibot_description.pc'
+[0.594s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/lib/python3.10/site-packages'
+[0.595s] Level 1:colcon.colcon_core.environment:checking '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/bin'
+[0.595s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.ps1'
+[0.595s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.dsv'
+[0.596s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.sh'
+[0.596s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.bash'
+[0.596s] INFO:colcon.colcon_core.shell:Creating package script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.zsh'
+[0.597s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/colcon-core/packages/engibot_description)
+[0.597s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[0.597s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[0.597s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[0.598s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[0.603s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[0.603s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[0.603s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[0.618s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[0.619s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/local_setup.ps1'
+[0.621s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/_local_setup_util_ps1.py'
+[0.622s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/setup.ps1'
+[0.623s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/local_setup.sh'
+[0.623s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/_local_setup_util_sh.py'
+[0.624s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/setup.sh'
+[0.625s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/local_setup.bash'
+[0.625s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/setup.bash'
+[0.626s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/local_setup.zsh'
+[0.626s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/k2tok3/myk/27_engibot_k2/install_k2_hw/setup.zsh'

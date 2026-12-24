@@ -1,7 +1,8 @@
 #ifndef ENGIBOT_INPUT__KEYBOARD_DEVICE_HPP_
 #define ENGIBOT_INPUT__KEYBOARD_DEVICE_HPP_
 
-#include "engibot_input/input_device_base.hpp"
+#include <chrono>
+
 #include "engibot_input/keyboard_mapper.hpp"
 
 namespace engibot_input {
@@ -11,8 +12,10 @@ struct KeyboardSnapshot {
     KeyboardRawState state;
 };
 
-class KeyboardDevice final : public InputDeviceBase<KeyboardSnapshot> {
+class KeyboardDevice final {
 public:
+    using TimePoint = std::chrono::steady_clock::time_point;
+
     explicit KeyboardDevice(const KeyboardMapperConfig & config)
         : mapper_(config)
     {
@@ -28,7 +31,7 @@ public:
         is_online_ = false;
     }
 
-    KeyboardSnapshot snapshot(TimePoint now) const override
+    KeyboardSnapshot snapshot(TimePoint now) const
     {
         return {is_online_, mapper_.snapshot(now)};
     }

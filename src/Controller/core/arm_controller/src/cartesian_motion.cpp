@@ -1,8 +1,7 @@
 #include "arm_controller/cartesian_motion.hpp"
 
-#include "engibot_control/kinematics/dls_ik.hpp"
-
-#include <pinocchio/spatial.hpp>
+#include "control_utils/dls_ik.hpp"
+#include "control_utils/so3.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -10,16 +9,16 @@
 namespace engibot_controller
 {
 
-static_assert(arm_joint_count == ArmModel::kDof, "机械臂关节数必须与动力学模型自由度一致");
+static_assert(arm_joint_count == ArmSolver::kDof, "机械臂关节数必须与动力学模型自由度一致");
 
 bool CartesianMotion::configure(
     const CartesianConfig & config,
-    ArmModel & model,
+    ArmSolver & solver,
     std::string & error)
 {
     configured_ = false;
     pose_ready_ = false;
-    model_ = nullptr;
+    solver_ = nullptr;
 
     if (config.tip_link.empty() ||
         !std::isfinite(config.dls_lambda) || config.dls_lambda < 0.0 ||
@@ -30,16 +29,16 @@ bool CartesianMotion::configure(
         return false;
     }
 
-    if (!model.initialized()) {
+    if (!solver.initialized()) {
         error = "共享机械臂模型尚未初始化";
         return false;
     }
-    if (!model.get_model().existFrame(config.tip_link)) {
+    if (!solver.has_frame(config.tip_link)) {
         error = "机械臂模型中缺少笛卡尔末端坐标系：" + config.tip_link;
         return false;
     }
 
-    const auto & params = model.get_joint_params();
+    const auto & params = solver.get_joint_params();
     for (std::size_t i = 0; i < arm_joint_count; ++i) {
         if (!std::isfinite(params[i].lower_limit) ||
             !std::isfinite(params[i].upper_limit) ||
@@ -64,7 +63,7 @@ bool CartesianMotion::configure(
             std::min(params[i].max_velocity, config.joint_velocity_limit[i]);
     }
 
-    model_ = &model;
+    solver_ = &solver;
     config_ = config;
     configured_ = true;
     return true;
@@ -73,7 +72,7 @@ bool CartesianMotion::configure(
 void CartesianMotion::enter(const ArmJointState & state)
 {
     pose_ready_ = false;
-    if (!configured_ || model_ == nullptr) {
+    if (!configured_ || solver_ == nullptr) {
         return;
     }
 
@@ -84,9 +83,8 @@ void CartesianMotion::enter(const ArmJointState & state)
         q_ref_[static_cast<Eigen::Index>(i)] = state.position[i];
     }
 
-    arm_model::Kinematics & kinematics = *model_;
     pose_ready_ =
-        kinematics.compute_fk(q_ref_, config_.tip_link, target_pose_);
+        solver_->compute_fk(q_ref_, config_.tip_link, target_pose_);
 }
 
 void CartesianMotion::exit()
@@ -101,12 +99,12 @@ bool CartesianMotion::update(
     ArmJointState & setpoint)
 {
     setpoint = ArmJointState{};
-    if (!configured_ || model_ == nullptr || !pose_ready_ ||
+    if (!configured_ || solver_ == nullptr || !pose_ready_ ||
         !std::isfinite(dt) || dt <= 0.0) {
         return false;
     }
 
-    arm_model::Twist twist_input;
+    arm_solver::Twist twist_input;
     twist_input <<
         twist.linear[0], twist.linear[1], twist.linear[2],
         twist.angular[0], twist.angular[1], twist.angular[2];
@@ -114,7 +112,7 @@ bool CartesianMotion::update(
         return false;
     }
 
-    arm_model::JointVector q_cur;
+    arm_solver::JointVector q_cur;
     for (std::size_t i = 0; i < arm_joint_count; ++i) {
         if (!std::isfinite(state.position[i])) {
             return false;
@@ -122,42 +120,41 @@ bool CartesianMotion::update(
         q_cur[static_cast<Eigen::Index>(i)] = state.position[i];
     }
 
-    pinocchio::SE3 requested_pose = target_pose_;
+    arm_solver::Pose requested_pose = target_pose_;
     requested_pose.translation() += twist_input.head<3>() * dt;
     const Eigen::Vector3d angular_velocity = twist_input.tail<3>();
-    requested_pose.rotation() =
-        pinocchio::exp3(angular_velocity * dt) * requested_pose.rotation();
+    requested_pose.linear() =
+        control_utils::exp_so3(angular_velocity * dt) * requested_pose.linear();
 
-    arm_model::Kinematics & kinematics = *model_;
-    pinocchio::SE3 current_pose = pinocchio::SE3::Identity();
-    if (!kinematics.compute_fk(q_cur, config_.tip_link, current_pose)) {
+    arm_solver::Pose current_pose = arm_solver::Pose::Identity();
+    if (!solver_->compute_fk(q_cur, config_.tip_link, current_pose)) {
         return false;
     }
 
     const Eigen::Vector3d position_error =
         requested_pose.translation() - current_pose.translation();
-    const Eigen::Vector3d rotation_error = pinocchio::log3(
-        requested_pose.rotation() * current_pose.rotation().transpose());
+    const Eigen::Vector3d rotation_error = control_utils::log_so3(
+        requested_pose.linear() * current_pose.linear().transpose());
 
-    arm_model::Twist target_twist;
+    arm_solver::Twist target_twist;
     target_twist.head<3>() =
         twist_input.head<3>() + config_.position_gain * position_error;
     target_twist.tail<3>() =
         twist_input.tail<3>() + config_.rotation_gain * rotation_error;
 
-    arm_model::Jacobian jacobian = arm_model::Jacobian::Zero();
-    if (!kinematics.compute_spatial_jacobian(
+    arm_solver::Jacobian jacobian = arm_solver::Jacobian::Zero();
+    if (!solver_->compute_spatial_jacobian(
             q_cur, config_.tip_link, jacobian)) {
         return false;
     }
 
-    arm_model::JointVector dq_ref = arm_model::JointVector::Zero();
-    if (!engibot_control::solve_dls_ik(
+    arm_solver::JointVector dq_ref = arm_solver::JointVector::Zero();
+    if (!control_utils::solve_dls_ik(
             jacobian, target_twist, config_.dls_lambda, dq_ref)) {
         return false;
     }
 
-    arm_model::JointVector q_next = arm_model::JointVector::Zero();
+    arm_solver::JointVector q_next = arm_solver::JointVector::Zero();
     std::array<double, arm_joint_count> dq_applied{};
     for (std::size_t i = 0; i < arm_joint_count; ++i) {
         const auto index = static_cast<Eigen::Index>(i);
@@ -187,8 +184,8 @@ bool CartesianMotion::update(
         dq_applied[i] = (next - previous) / dt;
     }
 
-    pinocchio::SE3 next_pose = pinocchio::SE3::Identity();
-    if (!kinematics.compute_fk(q_next, config_.tip_link, next_pose)) {
+    arm_solver::Pose next_pose = arm_solver::Pose::Identity();
+    if (!solver_->compute_fk(q_next, config_.tip_link, next_pose)) {
         return false;
     }
     q_ref_ = q_next;

@@ -196,19 +196,26 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     const MotorStatus status = feedback.ERR;
 
     // 温度过高保护
-    if(tem_mos >= max_mos_temperature_){
-        RCLCPP_ERROR(*get_logger(), "DM 电机 %s MOS 温度过高：%.1f >= %.1f，正在使电机失能", get_name().c_str(), tem_mos, max_mos_temperature_);
+    MotorStatus effective_status = status;
+    if (tem_mos >= max_mos_temperature_) {
+        RCLCPP_ERROR_THROTTLE(
+            *get_logger(), *get_clock(), 2000,
+            "DM 电机 %s MOS 温度过高：%.1f >= %.1f，正在使电机失能",
+            get_name().c_str(), tem_mos, max_mos_temperature_);
         over_temperature_ = true;
-    }
-    else if(tem_rotor >= max_rotor_temperature_){
-        RCLCPP_ERROR(*get_logger(), "DM 电机 %s 电机温度过高：%.1f >= %.1f，正在使电机失能", get_name().c_str(), tem_rotor, max_rotor_temperature_);
+        effective_status = MotorStatus::ERR_MOS_OVERTEMP;
+    } else if (tem_rotor >= max_rotor_temperature_) {
+        RCLCPP_ERROR_THROTTLE(
+            *get_logger(), *get_clock(), 2000,
+            "DM 电机 %s 线圈温度过高：%.1f >= %.1f，正在使电机失能",
+            get_name().c_str(), tem_rotor, max_rotor_temperature_);
         over_temperature_ = true;
-    }
-    else{
+        effective_status = MotorStatus::ERR_COIL_OVERTEMP;
+    } else {
         over_temperature_ = false;
     }
 
-    double error_label = static_cast<double>(status);
+    double error_label = static_cast<double>(effective_status);
     // 零偏在电机侧。速度与力矩的比例互为倒数，保持两侧功率一致。
     const double signed_ratio = direction_ * gear_ratio_;
     state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)] =
@@ -223,12 +230,15 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
         enabled_.store(true);
         error_occurred_ = false;
     } else {
+        enabled_.store(false);
         if (status != MotorStatus::ERR_DISABLE) {
             error_occurred_ = true;
-            RCLCPP_WARN(*get_logger(), "DM 电机 %s 发生错误，错误码：%d，错误名称：%s", get_name().c_str(), static_cast<int>(status), status_name(status).c_str());
-        }
-        else{
-            enabled_.store(false);
+            RCLCPP_WARN_THROTTLE(
+                *get_logger(), *get_clock(), 2000,
+                "DM 电机 %s 发生错误，错误码：0x%X (%s)",
+                get_name().c_str(), static_cast<int>(status),
+                status_name(status).c_str());
+        } else {
             error_occurred_ = false;
         }
     }
@@ -257,13 +267,24 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
     const double enable = command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)];
     // Only exactly 1.0 enables; 0 and invalid values request disable.
     if (enable != 1.0) {
-        frames.insert_or_assign(disable_frame_.can_id, disable_frame_);
+        // 失能态下若存在历史硬件故障码，交替发送清错帧(0xFB)与失能帧(0xFD)，
+        // 使瞬态故障消失后能回到 ERR_DISABLE(0)，避免死锁；安全锁存由上层代次保证。
+        if (error_occurred_) {
+            clear_error_toggle_ = !clear_error_toggle_;
+            frames.insert_or_assign(
+                clear_error_frame_.can_id,
+                clear_error_toggle_ ? clear_error_frame_ : disable_frame_);
+        } else {
+            clear_error_toggle_ = false;
+            frames.insert_or_assign(disable_frame_.can_id, disable_frame_);
+        }
         return CanWriteResult::SUCCESS;
     }
     if (error_occurred_) {
         frames.insert_or_assign(clear_error_frame_.can_id, clear_error_frame_);
         return CanWriteResult::SUCCESS;
     }
+    clear_error_toggle_ = false;
     if (!enabled_.load()) {
         frames.insert_or_assign(enable_frame_.can_id, enable_frame_);
         return CanWriteResult::SUCCESS;
@@ -330,13 +351,6 @@ std::vector<can_frame> DMMotor::get_disable_frames(){
 
 std::vector<std::uint32_t> DMMotor::get_receive_can_ids() const {
     return {master_id_};
-}
-
-DeviceState DMMotor::get_device_state() const {
-    if (error_occurred_) {
-        return DeviceState::ERROR;
-    }
-    return enabled_.load() ? DeviceState::ENABLED : DeviceState::DISABLED;
 }
 
 CallbackReturn DMMotor::on_configure(std::vector<can_frame>& ){

@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/include -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/et08/include -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/gamepad/include -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/keyboard/include
+CXX_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/et08/include -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/gamepad/include -I/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/keyboard/include
 
 CXX_FLAGS = -Wall -Wextra -Wpedantic
 

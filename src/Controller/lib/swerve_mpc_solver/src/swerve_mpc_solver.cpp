@@ -10,7 +10,7 @@
 
 #include SWERVE_SOLVER_HEADER
 
-namespace engibot_control::swerve_mpc
+namespace swerve_mpc_solver
 {
 namespace
 {
@@ -570,4 +570,4 @@ bool tracking_effort(
     return true;
 }
 
-}  // namespace engibot_control::swerve_mpc
+}  // namespace swerve_mpc_solver

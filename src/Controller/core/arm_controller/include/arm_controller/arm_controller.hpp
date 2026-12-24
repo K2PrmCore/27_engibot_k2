@@ -9,7 +9,7 @@
 #include "arm_controller/cartesian_motion.hpp"
 #include "arm_controller/joint_motion.hpp"
 #include "arm_controller/leader_receiver.hpp"
-#include "arm_model/arm_model.hpp"
+#include "arm_solver/arm_solver.hpp"
 #include "engibot_controller_base/mechanism_controller_base.hpp"
 
 namespace engibot_controller
@@ -61,8 +61,8 @@ private:
     void stop_motion();
 
     std::array<std::string, arm_joint_count> joint_names_{};
-    // model_ 必须先于 cartesian_motion_ 声明，确保析构顺序安全。
-    ArmModel model_;
+    // solver_ 必须先于 cartesian_motion_ 声明，确保析构顺序安全。
+    ArmSolver solver_;
     std::array<double, arm_joint_count> gravity_scale_{};
 
     mit::JointGains<arm_joint_count> hold_gains_{};

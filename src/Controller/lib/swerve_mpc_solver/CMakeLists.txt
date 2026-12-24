@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.19)
 project(swerve_mpc_solver LANGUAGES C CXX)
 
 find_package(ament_cmake REQUIRED)
-find_package(engibot_control REQUIRED)
 find_package(swerve_vehicle_mhe REQUIRED)
 find_package(Threads REQUIRED)
 
@@ -64,7 +63,6 @@ target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE
     "${ACADOS_SOURCE_DIR}/include/hpipm/include"
 )
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    engibot_control::engibot_control
     swerve_vehicle_mhe::swerve_vehicle_mhe
     PRIVATE
     ${acados_library} ${hpipm_library} ${blasfeo_library} m
@@ -81,6 +79,6 @@ install(TARGETS ${PROJECT_NAME}
 )
 install(DIRECTORY include/ DESTINATION include)
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
-ament_export_dependencies(engibot_control swerve_vehicle_mhe)
+ament_export_dependencies(swerve_vehicle_mhe)
 
 ament_package()

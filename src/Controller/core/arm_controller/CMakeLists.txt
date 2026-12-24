@@ -7,11 +7,11 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
-find_package(arm_model REQUIRED)
+find_package(arm_solver REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(controller_interface REQUIRED)
-find_package(engibot_control REQUIRED)
+find_package(control_utils REQUIRED)
 find_package(engibot_controller_base REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(engibot_interfaces REQUIRED)
@@ -33,11 +33,11 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 ament_target_dependencies(${PROJECT_NAME}
     ament_index_cpp
-    arm_model
+    arm_solver
     controller_interface
     std_msgs
     geometry_msgs
-    engibot_control
+    control_utils
     engibot_controller_base
     hardware_interface
     engibot_interfaces
@@ -63,11 +63,11 @@ ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_include_directories(include)
 ament_export_dependencies(
     ament_index_cpp
-    arm_model
+    arm_solver
     controller_interface
     std_msgs
     geometry_msgs
-    engibot_control
+    control_utils
     engibot_controller_base
     hardware_interface
     engibot_interfaces

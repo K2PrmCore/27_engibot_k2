@@ -33,21 +33,6 @@ using StateInterface = hardware_interface::StateInterface;
 using CallbackReturn = hardware_interface::CallbackReturn;
 using return_type = hardware_interface::return_type;
 
-enum class DeviceState : uint8_t {
-    ENABLED = 0,
-    DISABLED = 1,
-    ERROR = 2,
-    UNINITIALIZED = 3
-};
-
-struct ErrorInfo {
-    uint32_t code = 0;
-    std::string category;
-    std::string message;
-    std::chrono::system_clock::time_point timestamp;
-    bool recoverable = false;
-};
-
 enum class CanReadResult : uint8_t {
     NOT_FOR_ME = 0,
     SUCCESS = 1,
@@ -153,7 +138,6 @@ public:
     std::shared_ptr<rclcpp::Clock> get_clock() const { return clock_; }
     
     virtual std::vector<std::uint32_t> get_receive_can_ids() const { return {}; }
-    virtual DeviceState get_device_state() const = 0;
 
     /**
      * @brief 获取当前设备的待发送失能帧。

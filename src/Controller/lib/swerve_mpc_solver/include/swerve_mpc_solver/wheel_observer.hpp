@@ -6,10 +6,9 @@
 #include <cmath>
 #include <cstddef>
 
-#include "engibot_control/estimation/observer_base.hpp"
 #include "swerve_mpc_solver/swerve_types.hpp"
 
-namespace engibot_control::swerve_mpc
+namespace swerve_mpc_solver
 {
 
 inline constexpr std::size_t wheel_state_size = 15;
@@ -28,7 +27,7 @@ inline constexpr double drive_omega_lpf_tau = 0.005;
 // 轮半径把轮角速度换算成车体线速度。半径按值保存，由调用方通过
 // set_wheel_radius() 更新。观测器自己持有实测历史，输出缓冲区不携带历史，
 // MHE 修正不会污染实测历史。
-class WheelObserver final : public engibot_control::ObserverBase<Feedback, WheelState>
+class WheelObserver final
 {
 public:
     WheelObserver() = default;
@@ -39,13 +38,13 @@ public:
         wheel_radius_ = wheel_radius;
     }
 
-    void reset() override
+    void reset()
     {
         initialized_ = false;
         measured_.fill(0.0);
     }
 
-    bool update(const Feedback & feedback, double control_dt, WheelState & measured) override
+    bool update(const Feedback & feedback, double control_dt, WheelState & measured)
     {
         measured = WheelState{};
         if (!std::isfinite(wheel_radius_) || wheel_radius_ <= 0.0 ||
@@ -106,6 +105,6 @@ private:
     WheelState measured_{};
 };
 
-}  // namespace engibot_control::swerve_mpc
+}  // namespace swerve_mpc_solver
 
 #endif  // SWERVE_MPC_SOLVER__WHEEL_OBSERVER_HPP_

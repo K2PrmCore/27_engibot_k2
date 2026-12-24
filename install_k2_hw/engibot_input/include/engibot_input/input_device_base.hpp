@@ -1,1 +1,0 @@
-/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input/include/engibot_input/input_device_base.hpp

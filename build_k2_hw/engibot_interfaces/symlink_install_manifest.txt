@@ -81,7 +81,6 @@
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/share/engibot_interfaces/msg/InputState.msg
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/share/engibot_interfaces/msg/ControlCommand.msg
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/share/engibot_interfaces/msg/KeyboardInput.msg
-/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/share/engibot_interfaces/config/timeouts.yaml
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/include/engibot_interfaces/engibot_interfaces/command_constants.hpp
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/include/engibot_interfaces/engibot_interfaces/timeouts.hpp
 /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/share/ament_index/resource_index/package_run_dependencies/engibot_interfaces

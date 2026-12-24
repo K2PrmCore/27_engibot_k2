@@ -1,0 +1,88 @@
+[0.814s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm_controller -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller
+[1.103s] -- The C compiler identification is GNU 11.4.0
+[2.232s] -- The CXX compiler identification is GNU 11.4.0
+[3.136s] -- Detecting C compiler ABI info
+[3.424s] -- Detecting C compiler ABI info - done
+[3.432s] -- Check for working C compiler: /usr/bin/cc - skipped
+[3.432s] -- Detecting C compile features
+[3.432s] -- Detecting C compile features - done
+[3.435s] -- Detecting CXX compiler ABI info
+[3.687s] -- Detecting CXX compiler ABI info - done
+[3.693s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[3.693s] -- Detecting CXX compile features
+[3.694s] -- Detecting CXX compile features - done
+[3.696s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[3.815s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[3.866s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[3.889s] -- Found ament_index_cpp: 1.4.1 (/opt/ros/humble/share/ament_index_cpp/cmake)
+[3.890s] -- Found arm_solver: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/share/arm_solver/cmake)
+[3.896s] -- Found geometry_msgs: 4.9.1 (/opt/ros/humble/share/geometry_msgs/cmake)
+[4.203s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[4.207s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[4.215s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[4.224s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[4.238s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[4.268s] -- Found controller_interface: 2.53.1 (/opt/ros/humble/share/controller_interface/cmake)
+[7.633s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[7.635s] -- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+[7.658s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[7.702s] -- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.2")  
+[7.705s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[8.188s] -- Found FastRTPS: /opt/ros/humble/include  
+[8.191s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[8.198s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[8.435s] -- Using RMW implementation 'rmw_fastrtps_cpp' as default
+[8.443s] -- Looking for pthread.h
+[8.713s] -- Looking for pthread.h - found
+[8.713s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[8.964s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[8.965s] -- Found Threads: TRUE  
+[9.003s] -- Found control_utils: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils/share/control_utils/cmake)
+[9.004s] -- Found engibot_controller_base: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake)
+[9.107s] -- Configuring done
+[9.129s] -- Generating done
+[9.134s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller
+[9.145s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/core/arm_controller -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller
+[9.147s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller -- -j12 -l12
+[9.195s] [ 25%] Building CXX object CMakeFiles/arm_controller.dir/src/cartesian_motion.cpp.o
+[9.195s] [ 50%] Building CXX object CMakeFiles/arm_controller.dir/src/joint_motion.cpp.o
+[9.195s] [ 75%] Building CXX object CMakeFiles/arm_controller.dir/src/arm_controller.cpp.o
+[21.779s] [100%] Linking CXX shared library libarm_controller.so
+[24.672s] [100%] Built target arm_controller
+[24.685s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller -- -j12 -l12
+[24.687s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller
+[24.695s] -- Install configuration: ""
+[24.695s] -- Execute custom install script
+[24.696s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller//arm_controller.xml
+[24.707s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/include/arm_controller/arm_controller.hpp
+[24.715s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/include/arm_controller/arm_types.hpp
+[24.725s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/include/arm_controller/cartesian_motion.hpp
+[24.734s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/include/arm_controller/joint_motion.hpp
+[24.742s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/include/arm_controller/leader_receiver.hpp
+[24.753s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/config/arm_controller.yaml
+[24.764s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/environment/library_path.sh
+[24.776s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/environment/library_path.dsv
+[24.785s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/ament_index/resource_index/package_run_dependencies/arm_controller
+[24.795s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/ament_index/resource_index/parent_prefix_path/arm_controller
+[24.805s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/environment/ament_prefix_path.sh
+[24.815s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/environment/ament_prefix_path.dsv
+[24.823s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/environment/path.sh
+[24.832s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/environment/path.dsv
+[24.841s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/local_setup.bash
+[24.849s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/local_setup.sh
+[24.861s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/local_setup.zsh
+[24.872s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/local_setup.dsv
+[24.880s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/package.dsv
+[24.888s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/ament_index/resource_index/packages/arm_controller
+[24.895s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/ament_index/resource_index/controller_interface__pluginlib__plugin/arm_controller
+[24.903s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/ament_cmake_export_targets-extras.cmake
+[24.911s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/ament_cmake_export_include_directories-extras.cmake
+[24.920s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/ament_cmake_export_dependencies-extras.cmake
+[24.929s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/arm_controllerConfig.cmake
+[24.936s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/arm_controllerConfig-version.cmake
+[24.944s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/package.xml
+[24.952s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/lib/libarm_controller.so
+[24.962s] -- Set runtime path of "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/lib/libarm_controller.so" to ""
+[24.962s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/export_arm_controllerExport.cmake
+[24.963s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_controller/share/arm_controller/cmake/export_arm_controllerExport-noconfig.cmake
+[24.966s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_controller

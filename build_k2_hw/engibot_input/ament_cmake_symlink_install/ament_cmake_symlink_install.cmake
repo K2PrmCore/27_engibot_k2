@@ -318,8 +318,8 @@ message(STATUS "Execute custom install script")
 # install("TARGETS" "engibot_input_core" "et08_input" "keyboard_input" "gamepad_input" "ARCHIVE_DESTINATION" "lib" "LIBRARY_DESTINATION" "lib" "RUNTIME_DESTINATION" "lib/engibot_input")
 include("/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
 
-# install(DIRECTORY "include/" "et08/include/" "gamepad/include/" "keyboard/include/" "DESTINATION" "include")
-ament_cmake_symlink_install_directory("/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input" DIRECTORY "include/" "et08/include/" "gamepad/include/" "keyboard/include/" "DESTINATION" "include")
+# install(DIRECTORY "et08/include/" "gamepad/include/" "keyboard/include/" "DESTINATION" "include")
+ament_cmake_symlink_install_directory("/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input" DIRECTORY "et08/include/" "gamepad/include/" "keyboard/include/" "DESTINATION" "include")
 
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/engibot_input" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input" FILES "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/engibot_input" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")

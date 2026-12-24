@@ -8,13 +8,13 @@
 
 namespace engibot_controller::swerve_mpc {
 
-using engibot_control::swerve_mpc::BodyVelocity;
-using engibot_control::swerve_mpc::Feedback;
-using engibot_control::swerve_mpc::JointValues;
-using engibot_control::swerve_mpc::ModuleValues;
-using engibot_control::swerve_mpc::joint_count;
-using engibot_control::swerve_mpc::kPi;
-using engibot_control::swerve_mpc::module_count;
+using swerve_mpc_solver::BodyVelocity;
+using swerve_mpc_solver::Feedback;
+using swerve_mpc_solver::JointValues;
+using swerve_mpc_solver::ModuleValues;
+using swerve_mpc_solver::joint_count;
+using swerve_mpc_solver::kPi;
+using swerve_mpc_solver::module_count;
 
 // Manager 已给出车体系速度。保留普通转向，只限制偏航角速度。
 inline bool compute_target(const BodyVelocity & requested, double max_wz, BodyVelocity & target)

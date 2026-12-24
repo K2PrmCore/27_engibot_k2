@@ -23,7 +23,7 @@ namespace engibot_hardware
 {
 
 class CANDeviceInterface;
-class SocketCanBus;
+class CanBus;
 enum class CanIOResult : std::uint8_t;
 
 struct Device
@@ -76,7 +76,8 @@ private:
     std::shared_ptr<rclcpp::Node> hardware_node_;
     std::vector<Device> devices_;
     std::string can_port_;
-    std::unique_ptr<SocketCanBus> can_bus_;
+    bool can_fd_{true};
+    std::unique_ptr<CanBus> can_bus_;
 
     int disable_send_times_{5};
     std::chrono::milliseconds disable_send_interval_{10};

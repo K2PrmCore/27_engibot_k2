@@ -127,5 +127,4 @@ CMakeFiles/arm_controller.dir/src/joint_motion.cpp.o: \
  /usr/lib/gcc/x86_64-linux-gnu/11/include/stdint.h /usr/include/stdint.h \
  /usr/include/x86_64-linux-gnu/bits/wchar.h \
  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
- /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control/include/engibot_control/trajectory/quintic_trajectory.hpp \
- /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control/include/engibot_control/trajectory/trajectory_base.hpp
+ /home/k2tok3/myk/27_engibot_k2/install_k2_hw/control_utils/include/control_utils/quintic_trajectory.hpp

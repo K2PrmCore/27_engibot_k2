@@ -5,13 +5,13 @@
 # compile CXX with /usr/bin/c++
 C_DEFINES = -DSWERVE_SOLVER_HEADER=\"acados_solver_ocp_swerve_predictive_allocator_7b12a28d.h\" -DSWERVE_SOLVER_NAME=ocp_swerve_predictive_allocator_7b12a28d -DSWERVE_SOLVER_PREFIX=OCP_SWERVE_PREDICTIVE_ALLOCATOR_7B12A28D -Dswerve_mpc_solver_EXPORTS
 
-C_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/generated/swerve_predictive_allocator -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control/include -isystem /usr/include/eigen3 -isystem /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include
+C_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/generated/swerve_predictive_allocator -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include
 
 C_FLAGS = -fPIC
 
 CXX_DEFINES = -DSWERVE_SOLVER_HEADER=\"acados_solver_ocp_swerve_predictive_allocator_7b12a28d.h\" -DSWERVE_SOLVER_NAME=ocp_swerve_predictive_allocator_7b12a28d -DSWERVE_SOLVER_PREFIX=OCP_SWERVE_PREDICTIVE_ALLOCATOR_7B12A28D -Dswerve_mpc_solver_EXPORTS
 
-CXX_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/generated/swerve_predictive_allocator -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_control/include -isystem /usr/include/eigen3 -isystem /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include
+CXX_INCLUDES = -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/include -I/home/k2tok3/myk/27_engibot_k2/src/Controller/lib/swerve_mpc_solver/generated/swerve_predictive_allocator -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/acados -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/blasfeo/include -isystem /home/k2tok3/myk/deps/acados-v0.6.0/include/hpipm/include -isystem /home/k2tok3/myk/27_engibot_k2/install_k2_hw/swerve_vehicle_mhe/include
 
 CXX_FLAGS = -fPIC -Wall -Wextra -Wpedantic
 

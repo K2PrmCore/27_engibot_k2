@@ -210,6 +210,30 @@ engibot_hardware_system_hardware/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/build
 .PHONY : engibot_hardware_system_hardware/fast
 
+src/devices/dji_motor.o: src/devices/dji_motor.cpp.o
+.PHONY : src/devices/dji_motor.o
+
+# target to build an object file
+src/devices/dji_motor.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.o
+.PHONY : src/devices/dji_motor.cpp.o
+
+src/devices/dji_motor.i: src/devices/dji_motor.cpp.i
+.PHONY : src/devices/dji_motor.i
+
+# target to preprocess a source file
+src/devices/dji_motor.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.i
+.PHONY : src/devices/dji_motor.cpp.i
+
+src/devices/dji_motor.s: src/devices/dji_motor.cpp.s
+.PHONY : src/devices/dji_motor.s
+
+# target to generate assembly for a file
+src/devices/dji_motor.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/devices/dji_motor.cpp.s
+.PHONY : src/devices/dji_motor.cpp.s
+
 src/devices/dm_motor.o: src/devices/dm_motor.cpp.o
 .PHONY : src/devices/dm_motor.o
 
@@ -258,6 +282,30 @@ src/system/ros2_control_hw_interface.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_interface.cpp.s
 .PHONY : src/system/ros2_control_hw_interface.cpp.s
 
+src/transport/socket_can.o: src/transport/socket_can.cpp.o
+.PHONY : src/transport/socket_can.o
+
+# target to build an object file
+src/transport/socket_can.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.o
+.PHONY : src/transport/socket_can.cpp.o
+
+src/transport/socket_can.i: src/transport/socket_can.cpp.i
+.PHONY : src/transport/socket_can.i
+
+# target to preprocess a source file
+src/transport/socket_can.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.i
+.PHONY : src/transport/socket_can.cpp.i
+
+src/transport/socket_can.s: src/transport/socket_can.cpp.s
+.PHONY : src/transport/socket_can.s
+
+# target to generate assembly for a file
+src/transport/socket_can.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engibot_hardware_system_hardware.dir/build.make CMakeFiles/engibot_hardware_system_hardware.dir/src/transport/socket_can.cpp.s
+.PHONY : src/transport/socket_can.cpp.s
+
 src/transport/socket_can_fd.o: src/transport/socket_can_fd.cpp.o
 .PHONY : src/transport/socket_can_fd.o
 
@@ -298,12 +346,18 @@ help:
 	@echo "... engibot_hardware_uninstall"
 	@echo "... uninstall"
 	@echo "... engibot_hardware_system_hardware"
+	@echo "... src/devices/dji_motor.o"
+	@echo "... src/devices/dji_motor.i"
+	@echo "... src/devices/dji_motor.s"
 	@echo "... src/devices/dm_motor.o"
 	@echo "... src/devices/dm_motor.i"
 	@echo "... src/devices/dm_motor.s"
 	@echo "... src/system/ros2_control_hw_interface.o"
 	@echo "... src/system/ros2_control_hw_interface.i"
 	@echo "... src/system/ros2_control_hw_interface.s"
+	@echo "... src/transport/socket_can.o"
+	@echo "... src/transport/socket_can.i"
+	@echo "... src/transport/socket_can.s"
 	@echo "... src/transport/socket_can_fd.o"
 	@echo "... src/transport/socket_can_fd.i"
 	@echo "... src/transport/socket_can_fd.s"

@@ -7,16 +7,16 @@
 namespace engibot_hardware{
 
 enum class MotorStatus : uint8_t{
-    ERR_DISABLE = 0,         ///< 电机失能
-    OK_ENABLE = 1,          ///< 电机使能
-    ERR_OVERVOLTAGE = 8,     ///< 电机过压
-    ERR_UNDERVOLTAGE = 9,    ///< 电机欠压
-    ERR_OVERCURRENT = 0xA,   ///< 电机过电流
-    ERR_MOS_OVERTEMP = 0xB,  ///< M驱动上 MOS 过温
-    ERR_COIL_OVERTEMP = 0xC, ///< 电机线圈过温
-    ERR_COMM_LOST = 0xD,     ///< 通讯丢失
-    ERR_OVERLOAD = 0xE,      ///< 过载
-    ERR_CANID = 0xF,          ///< CAN ID 错误，也就是说处理的CAN帧不是发给这个电机的
+    ERR_DISABLE = 0,                ///< 电机失能
+    OK_ENABLE = 1,                  ///< 电机使能
+    ERR_OVERVOLTAGE = 8,            ///< 电机过压
+    ERR_UNDERVOLTAGE = 9,           ///< 电机欠压
+    ERR_OVERCURRENT = 0xA,          ///< 电机过电流
+    ERR_MOS_OVERTEMP = 0xB,         ///< M驱动上 MOS 过温
+    ERR_COIL_OVERTEMP = 0xC,        ///< 电机线圈过温
+    ERR_COMM_LOST = 0xD,            ///< 通讯丢失
+    ERR_OVERLOAD = 0xE,             ///< 过载
+    ERR_CANID = 0xF,                ///< CAN ID 错误，也就是说处理的CAN帧不是发给这个电机的
 };
 
 /**
@@ -24,24 +24,24 @@ enum class MotorStatus : uint8_t{
  * 
  */
 struct RawMotorFeedback{
-    uint8_t ID : 4;            ///< 电机载荷里的ID slave_id
-    MotorStatus ERR : 4; ///< 电机状态码, 0：失能，1：使能，8：超压，9欠压，A：过电流，B：MOS过温，C：电机线圈过温，D：通讯丢失，E：过载
-    uint16_t PositionFdb : 16;     ///< 电机当前位置反馈
-    uint16_t SpeedFdb : 12;        ///< 电机当前速度反馈
-    uint16_t TorqueFdb : 12;       ///< 电机当前扭矩反馈
-    uint16_t TemMOS : 8;          ///< M驱动上 MOS 的平均温度，单位℃
-    uint16_t TemRotor : 8;        ///< 表示电机内部线圈的平均温度，单位℃
+    uint8_t ID : 4;                 ///< 电机载荷里的ID slave_id
+    MotorStatus ERR : 4;            ///< 电机状态码, 0：失能，1：使能，8：超压，9欠压，A：过电流，B：MOS过温，C：电机线圈过温，D：通讯丢失，E：过载
+    uint16_t PositionFdb : 16;      ///< 电机当前位置反馈
+    uint16_t SpeedFdb : 12;         ///< 电机当前速度反馈
+    uint16_t TorqueFdb : 12;        ///< 电机当前扭矩反馈
+    uint16_t TemMOS : 8;            ///< M驱动上 MOS 的平均温度，单位℃
+    uint16_t TemRotor : 8;          ///< 表示电机内部线圈的平均温度，单位℃
 }__attribute__((packed));
 
 struct MotorLimits{
-    float MaxPosition;     ///< 最大位置，单位弧度
-    float MinPosition;     ///< 最小位置，单位弧度
-    float MaxVelocity;     ///< 最大速度，单位弧度每秒
-    float MinVelocity;     ///< 最小速度，单位弧度每秒
-    float MaxTorque;       ///< 最大扭矩，单位牛米
-    float MinTorque;       ///< 最小扭矩，单位牛米
-    float MaxKp;           ///< 最大位置环比例增益
-    float MaxKd;           ///< 最大速度环比例增益
+    float MaxPosition;              ///< 最大位置，单位弧度
+    float MinPosition;              ///< 最小位置，单位弧度
+    float MaxVelocity;              ///< 最大速度，单位弧度每秒
+    float MinVelocity;              ///< 最小速度，单位弧度每秒
+    float MaxTorque;                ///< 最大扭矩，单位牛米
+    float MinTorque;                ///< 最小扭矩，单位牛米
+    float MaxKp;                    ///< 最大位置环比例增益
+    float MaxKd;                    ///< 最大速度环比例增益
 };
 
 enum class StateIndex : size_t{
@@ -76,7 +76,6 @@ public:
     std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
 
     std::vector<std::uint32_t> get_receive_can_ids() const override;
-    DeviceState get_device_state() const override;
     std::vector<can_frame> get_disable_frames() override;
 
     virtual CallbackReturn on_init( const hardware_interface::ComponentInfo& info) override;
@@ -137,6 +136,7 @@ private:
     uint32_t master_id_;
     MotorLimits limits_ = {};
     bool error_occurred_ = false;
+    bool clear_error_toggle_ = false;
 
     // 安全温度阈值
     double max_rotor_temperature_ = 80.0; // 电机线圈最高温度

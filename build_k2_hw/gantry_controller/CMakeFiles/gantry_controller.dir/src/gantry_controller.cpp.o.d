@@ -673,12 +673,9 @@ CMakeFiles/gantry_controller.dir/src/gantry_controller.cpp.o: \
  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__traits.hpp \
  /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/detail/control_command__type_support.hpp \
  /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_interfaces/rosidl_generator_cpp/engibot_interfaces/msg/rosidl_generator_cpp__visibility_control.hpp \
- /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/include/engibot_controller_base/mit_gains.hpp \
  /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/include/engibot_controller_base/mit_joint_interfaces.hpp \
  /opt/ros/humble/include/hardware_interface/hardware_interface/types/hardware_interface_type_values.hpp \
  /home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces/include/engibot_interfaces/timeouts.hpp \
- /opt/ros/humble/include/ament_index_cpp/ament_index_cpp/get_package_share_directory.hpp \
- /opt/ros/humble/include/ament_index_cpp/ament_index_cpp/visibility_control.h \
  /opt/ros/humble/include/pluginlib/pluginlib/class_list_macros.hpp \
  /opt/ros/humble/include/class_loader/class_loader/class_loader.hpp \
  /usr/include/console_bridge/console.h \

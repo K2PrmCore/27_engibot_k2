@@ -4,3 +4,7 @@ engibot_interfaces.egg-info/PKG-INFO
 engibot_interfaces.egg-info/SOURCES.txt
 engibot_interfaces.egg-info/dependency_links.txt
 engibot_interfaces.egg-info/top_level.txt
+engibot_interfaces/msg/__init__.py
+engibot_interfaces/msg/_control_command.py
+engibot_interfaces/msg/_input_state.py
+engibot_interfaces/msg/_keyboard_input.py

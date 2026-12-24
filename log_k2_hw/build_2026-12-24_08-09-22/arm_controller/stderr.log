@@ -1,0 +1,17 @@
+CMake Error at CMakeLists.txt:15 (find_package):
+  By not providing "Findcontrol_toolboxler_base.cmake" in CMAKE_MODULE_PATH
+  this project has asked CMake to find a package configuration file provided
+  by "control_toolboxler_base", but CMake did not find one.
+
+  Could not find a package configuration file provided by
+  "control_toolboxler_base" with any of the following names:
+
+    control_toolboxler_baseConfig.cmake
+    control_toolboxler_base-config.cmake
+
+  Add the installation prefix of "control_toolboxler_base" to
+  CMAKE_PREFIX_PATH or set "control_toolboxler_base_DIR" to a directory
+  containing one of the above files.  If "control_toolboxler_base" provides a
+  separate development package or SDK, be sure it has been installed.
+
+

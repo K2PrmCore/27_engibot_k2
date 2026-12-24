@@ -126,7 +126,6 @@ libgantry_controller.so: /opt/ros/humble/lib/librosidl_typesupport_cpp.so
 libgantry_controller.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libgantry_controller.so: /opt/ros/humble/lib/librosidl_typesupport_introspection_c.so
 libgantry_controller.so: /opt/ros/humble/lib/librosidl_typesupport_introspection_cpp.so
-libgantry_controller.so: /opt/ros/humble/lib/libament_index_cpp.so
 libgantry_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_generator_c.so
 libgantry_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
 libgantry_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_introspection_c.so

@@ -5,7 +5,6 @@
 #include <cstdint>
 
 #include "engibot_input/et08_decoder.hpp"
-#include "engibot_input/input_device_base.hpp"
 
 namespace engibot_input {
 
@@ -15,8 +14,10 @@ struct Et08PublishState {
     std::uint64_t disable_seq{0};
 };
 
-class Et08Device final : public InputDeviceBase<Et08Sample> {
+class Et08Device final {
 public:
+    using TimePoint = std::chrono::steady_clock::time_point;
+
     explicit Et08Device(std::chrono::nanoseconds timeout)
         : Et08Device(timeout, std::chrono::steady_clock::now())
     {
@@ -59,7 +60,7 @@ public:
         stream_session_ = next == 0U ? 1U : next;
     }
 
-    Et08Sample snapshot(TimePoint now) const override
+    Et08Sample snapshot(TimePoint now) const
     {
         if (!latest_.sample.is_online ||
             !Et08Decoder::link_is_fresh(latest_.at_ns, to_ns(now), timeout_ns_)) {
@@ -94,6 +95,12 @@ private:
     };
 
     static constexpr std::uint8_t kSdEnabled = 1;
+
+    static std::int64_t to_ns(TimePoint time)
+    {
+        return std::chrono::duration_cast<std::chrono::nanoseconds>(
+            time.time_since_epoch()).count();
+    }
 
     static std::uint64_t session_from(std::int64_t at_ns)
     {

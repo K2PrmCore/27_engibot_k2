@@ -20,7 +20,7 @@ namespace
 {
 
 static_assert(
-    arm_joint_count == ArmModel::kDof,
+    arm_joint_count == ArmSolver::kDof,
     "机械臂关节数必须与动力学模型自由度一致");
 
 }  // namespace
@@ -76,12 +76,12 @@ ArmController::CallbackReturn ArmController::configure_controller()
             "/urdf/engibot_arm_dynamic.urdf";
     }
     if (dynamics_param_path.empty()) {
-        dynamics_param_path = ament_index_cpp::get_package_share_directory("arm_model") +
+        dynamics_param_path = ament_index_cpp::get_package_share_directory("arm_solver") +
             "/config/engibot_arm_dynamic_config.yaml";
     }
     std::string error;
     const std::vector<std::string> joint_list(joint_names_.begin(), joint_names_.end());
-    if (!model_.initialize(model_urdf_path, dynamics_param_path, joint_list, error)) {
+    if (!solver_.initialize(model_urdf_path, dynamics_param_path, joint_list, error)) {
         throw std::invalid_argument("初始化机械臂模型失败：" + error);
     }
 
@@ -93,12 +93,12 @@ ArmController::CallbackReturn ArmController::configure_controller()
     cartesian_config.soft_limit_margin = node->get_parameter("soft_limit_margin").as_double();
     cartesian_config.joint_velocity_limit =
         load_double_array(node, "teleop_joint_velocity_limit", true);
-    if (!cartesian_motion_.configure(cartesian_config, model_, error)) {
+    if (!cartesian_motion_.configure(cartesian_config, solver_, error)) {
         throw std::invalid_argument("笛卡尔运动配置无效：" + error);
     }
 
     JointLimits limits;
-    const auto & params = model_.get_joint_params();
+    const auto & params = solver_.get_joint_params();
     for (std::size_t i = 0; i < arm_joint_count; ++i) {
         limits.lower_limit[i] = params[i].lower_limit;
         limits.upper_limit[i] = params[i].upper_limit;
@@ -165,13 +165,12 @@ bool ArmController::decode_mode(
 bool ArmController::compute_gravity_torque(
     const Feedback & feedback, std::array<double, arm_joint_count> & torque)
 {
-    arm_model::JointVector q;
-    arm_model::JointVector gravity;
+    arm_solver::JointVector q;
+    arm_solver::JointVector gravity;
     for (std::size_t i = 0; i < arm_joint_count; ++i) {
         q[static_cast<Eigen::Index>(i)] = feedback.joints[i].position;
     }
-    arm_model::Dynamics & dynamics = model_;
-    if (!dynamics.compute_gravity(q, gravity)) {
+    if (!solver_.compute_gravity(q, gravity)) {
         return false;
     }
     for (std::size_t i = 0; i < arm_joint_count; ++i) {

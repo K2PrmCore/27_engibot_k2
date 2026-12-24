@@ -1,0 +1,106 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-c8095bfc0d6375f1fdec.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "engibot_input",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_input_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_input_core-aaf6b5157ac4015b6d39.json",
+					"name" : "engibot_input_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "engibot_input_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-engibot_input_uninstall-d0cedeea00bc96a2a1a5.json",
+					"name" : "engibot_input_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "et08_input::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-et08_input-e5554a4f642725f53f67.json",
+					"name" : "et08_input",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "gamepad_input::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-gamepad_input-930ff605713ebf4829c0.json",
+					"name" : "gamepad_input",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "keyboard_input::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-keyboard_input-5db3d7240c834e00ae2a.json",
+					"name" : "keyboard_input",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-1b82ecb6251e2223fe08.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_input",
+		"source" : "/home/k2tok3/myk/27_engibot_k2/src/Management/engibot_input"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

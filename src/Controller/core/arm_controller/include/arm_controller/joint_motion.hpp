@@ -4,7 +4,7 @@
 #include <array>
 
 #include "arm_controller/arm_types.hpp"
-#include "engibot_control/trajectory/quintic_trajectory.hpp"
+#include "control_utils/quintic_trajectory.hpp"
 
 namespace engibot_controller
 {
@@ -32,8 +32,8 @@ private:
     void reset();
 
     JointLimits limits_{};
-    std::array<engibot_control::QuinticTrajectory, arm_joint_count> quintic_{};
-    std::array<engibot_control::TrajectoryPoint, arm_joint_count> reference_{};
+    std::array<control_utils::QuinticTrajectory, arm_joint_count> quintic_{};
+    std::array<control_utils::TrajectoryPoint, arm_joint_count> reference_{};
     JointTrajectoryTarget goal_{};
     double elapsed_s_{0.0};
     State state_{State::Idle};

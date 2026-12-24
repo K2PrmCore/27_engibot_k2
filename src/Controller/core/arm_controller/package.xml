@@ -10,11 +10,11 @@
     <buildtool_depend>ament_cmake</buildtool_depend>
 
     <depend>ament_index_cpp</depend>
-    <depend>arm_model</depend>
+    <depend>arm_solver</depend>
     <depend>controller_interface</depend>
     <depend>std_msgs</depend>
     <depend>geometry_msgs</depend>
-    <depend>engibot_control</depend>
+    <depend>control_utils</depend>
     <depend>engibot_controller_base</depend>
     <depend>hardware_interface</depend>
     <depend>engibot_interfaces</depend>

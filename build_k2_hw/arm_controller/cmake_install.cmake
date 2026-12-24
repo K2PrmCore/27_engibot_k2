@@ -58,7 +58,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
      NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libarm_controller.so")
     file(RPATH_CHANGE
          FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libarm_controller.so"
-         OLD_RPATH "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/lib:/opt/ros/humble/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:/opt/ros/humble/lib/x86_64-linux-gnu:"
+         OLD_RPATH "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib:/opt/ros/humble/lib:/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:"
          NEW_RPATH "")
     if(CMAKE_INSTALL_DO_STRIP)
       execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libarm_controller.so")

@@ -56,7 +56,7 @@ add_library(swerve_mpc_solver::swerve_mpc_solver SHARED IMPORTED)
 set_target_properties(swerve_mpc_solver::swerve_mpc_solver PROPERTIES
   INTERFACE_COMPILE_FEATURES "cxx_std_17"
   INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
-  INTERFACE_LINK_LIBRARIES "engibot_control::engibot_control;swerve_vehicle_mhe::swerve_vehicle_mhe"
+  INTERFACE_LINK_LIBRARIES "swerve_vehicle_mhe::swerve_vehicle_mhe"
 )
 
 if(CMAKE_VERSION VERSION_LESS 2.8.12)

@@ -12,7 +12,10 @@
 #include <utility>
 #include <array>
 
+#include "engibot_hardware/devices/dji_motor.hpp"
 #include "engibot_hardware/devices/dm_motor.hpp"
+#include "engibot_hardware/transport/can_bus.hpp"
+#include "engibot_hardware/transport/socket_can.hpp"
 #include "engibot_hardware/transport/socket_can_fd.hpp"
 #include "lifecycle_msgs/msg/state.hpp"
 #include "pluginlib/class_list_macros.hpp"
@@ -43,6 +46,28 @@ bool read_integer_parameter(
 
     value = parsed;
     return true;
+}
+
+bool parse_bool_parameter(
+    const std::unordered_map<std::string, std::string> & parameters,
+    const char * name, bool default_value, bool & value, const rclcpp::Logger & logger)
+{
+    const auto it = parameters.find(name);
+    if (it == parameters.end()) {
+        value = default_value;
+        return true;
+    }
+    const auto & text = it->second;
+    if (text == "true" || text == "True" || text == "TRUE" || text == "1") {
+        value = true;
+        return true;
+    }
+    if (text == "false" || text == "False" || text == "FALSE" || text == "0") {
+        value = false;
+        return true;
+    }
+    RCLCPP_ERROR(logger, "%s 必须是布尔值，实际为 '%s'。", name, text.c_str());
+    return false;
 }
 
 }  // namespace
@@ -78,6 +103,9 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
         return CallbackReturn::ERROR;
     }
     can_port_ = can_port->second;
+    if (!parse_bool_parameter(parameters, "can_fd", true, can_fd_, logger)) {
+        return CallbackReturn::ERROR;
+    }
 
     int disable_send_interval_ms = static_cast<int>(disable_send_interval_.count());
     if (!read_integer_parameter(parameters, "disable_send_times", 1, disable_send_times_, logger) ||
@@ -102,7 +130,19 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
         joint.parameters.insert(parameters.begin(), parameters.end());
 
         Device device;
-        device.interface = std::make_unique<DMMotor>();
+        const auto vendor_it = joint.parameters.find("motor_vendor");
+        const std::string vendor = (vendor_it == joint.parameters.end()) ? "DM" : vendor_it->second;
+        if (vendor == "DM") {
+            device.interface = std::make_unique<DMMotor>();
+        } else if (vendor == "DJI") {
+            device.interface = std::make_unique<DjiMotor>();
+        } else {
+            RCLCPP_ERROR(
+                hardware_node_->get_logger(),
+                "关节 '%s' 的 motor_vendor '%s' 不受支持（仅支持 DM/DJI）。",
+                joint.name.c_str(), vendor.c_str());
+            return CallbackReturn::ERROR;
+        }
         if (device.interface->initialize(hardware_node_, joint.name, joint) != CallbackReturn::SUCCESS) 
         {
             RCLCPP_ERROR(hardware_node_->get_logger(), "初始化关节 '%s' 失败。", joint.name.c_str());
@@ -117,11 +157,17 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
 hardware_interface::CallbackReturn HardwareInterface::on_configure(
     const rclcpp_lifecycle::State &)
 {
-    std::unique_ptr<SocketCanBus> can_bus;
+    std::unique_ptr<CanBus> can_bus;
     try {
-        can_bus = std::make_unique<SocketCanBus>(can_port_);
+        if (can_fd_) {
+            can_bus = std::make_unique<SocketCanFdBus>(can_port_);
+        } else {
+            can_bus = std::make_unique<SocketCanBus>(can_port_);
+        }
     } catch (const std::exception & error) {
-        RCLCPP_ERROR(hardware_node_->get_logger(), "打开 CAN 接口 '%s' 失败：%s", can_port_.c_str(), error.what());
+        RCLCPP_ERROR(
+            hardware_node_->get_logger(), "打开 %s 接口 '%s' 失败：%s",
+            can_fd_ ? "CAN-FD" : "经典 CAN", can_port_.c_str(), error.what());
         return CallbackReturn::ERROR;
     }
 
@@ -137,7 +183,9 @@ hardware_interface::CallbackReturn HardwareInterface::on_configure(
         return CallbackReturn::ERROR;
     }
 
-    RCLCPP_INFO(hardware_node_->get_logger(), "已打开 CAN 接口 '%s'。", can_port_.c_str());
+    RCLCPP_INFO(
+        hardware_node_->get_logger(), "已打开 %s 接口 '%s'。",
+        can_fd_ ? "CAN-FD" : "经典 CAN", can_port_.c_str());
     return CallbackReturn::SUCCESS;
 }
 
@@ -376,7 +424,10 @@ void HardwareInterface::dispatch_frame_to_devices(const can_frame & frame)
         if (result == CanReadResult::SUCCESS) {
             device.received_valid_feedback = true;
         } else if (result == CanReadResult::ERROR) {
-            RCLCPP_ERROR(hardware_node_->get_logger(), "关节 '%s' 处理 CAN 帧 0x%X 失败。", device.interface->get_name().c_str(), frame.can_id);
+            RCLCPP_ERROR_THROTTLE(
+                hardware_node_->get_logger(), *hardware_node_->get_clock(), 2000,
+                "关节 '%s' 处理 CAN 帧 0x%X 失败。",
+                device.interface->get_name().c_str(), frame.can_id);
         }
     }
 }
@@ -449,6 +500,28 @@ bool HardwareInterface::force_disable_all_devices()
         }
     }
     return sent_all;
+}
+
+bool parse_bool_parameter(
+    const std::unordered_map<std::string, std::string> & parameters,
+    const char * name, bool default_value, bool & value, const rclcpp::Logger & logger)
+{
+    const auto it = parameters.find(name);
+    if (it == parameters.end()) {
+        value = default_value;
+        return true;
+    }
+    const auto & text = it->second;
+    if (text == "true" || text == "True" || text == "TRUE" || text == "1") {
+        value = true;
+        return true;
+    }
+    if (text == "false" || text == "False" || text == "FALSE" || text == "0") {
+        value = false;
+        return true;
+    }
+    RCLCPP_ERROR(logger, "%s 必须是布尔值，实际为 '%s'。", name, text.c_str());
+    return false;
 }
 
 }  // namespace engibot_hardware

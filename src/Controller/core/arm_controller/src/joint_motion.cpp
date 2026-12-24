@@ -73,9 +73,9 @@ bool JointMotion::update(
 
     if (state_ == State::Ready || changed) {
         // 只在六轴全部满足整段限值后提交，不缩放目标，也不按反馈逐帧重置。
-        std::array<engibot_control::QuinticTrajectory, arm_joint_count> next{};
+        std::array<control_utils::QuinticTrajectory, arm_joint_count> next{};
         for (std::size_t i = 0; i < arm_joint_count; ++i) {
-            const engibot_control::TrajectoryPoint end{
+            const control_utils::TrajectoryPoint end{
                 target.position[i], target.velocity[i], 0.0};
             if (!next[i].set_trajectory(reference_[i], end, target.duration_s) ||
                 !next[i].within_limits(

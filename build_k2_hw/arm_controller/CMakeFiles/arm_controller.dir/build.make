@@ -124,7 +124,7 @@ libarm_controller.so: CMakeFiles/arm_controller.dir/src/arm_controller.cpp.o
 libarm_controller.so: CMakeFiles/arm_controller.dir/src/cartesian_motion.cpp.o
 libarm_controller.so: CMakeFiles/arm_controller.dir/src/joint_motion.cpp.o
 libarm_controller.so: CMakeFiles/arm_controller.dir/build.make
-libarm_controller.so: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/lib/libarm_model.so
+libarm_controller.so: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_solver/lib/libarm_solver.so
 libarm_controller.so: /opt/ros/humble/lib/libcontroller_interface.so
 libarm_controller.so: /opt/ros/humble/lib/libfake_components.so
 libarm_controller.so: /opt/ros/humble/lib/libmock_components.so
@@ -155,7 +155,6 @@ libarm_controller.so: /opt/ros/humble/lib/librosidl_typesupport_c.so
 libarm_controller.so: /opt/ros/humble/lib/librosidl_typesupport_cpp.so
 libarm_controller.so: /opt/ros/humble/lib/librosidl_typesupport_introspection_c.so
 libarm_controller.so: /opt/ros/humble/lib/librosidl_typesupport_introspection_cpp.so
-libarm_controller.so: /opt/ros/humble/lib/libament_index_cpp.so
 libarm_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_generator_c.so
 libarm_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
 libarm_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_introspection_c.so
@@ -209,19 +208,6 @@ libarm_controller.so: /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_intros
 libarm_controller.so: /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_cpp.so
 libarm_controller.so: /opt/ros/humble/lib/libstd_msgs__rosidl_generator_py.so
 libarm_controller.so: /usr/lib/x86_64-linux-gnu/libpython3.10.so
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/libpinocchio_parsers.so.4.0.0
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/liburdfdom_sensor.so.3.0
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/liburdfdom_model.so.3.0
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/liburdfdom_world.so.3.0
-libarm_controller.so: /usr/lib/x86_64-linux-gnu/libtinyxml.so
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/libpinocchio_collision.so.4.0.0
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/libpinocchio_default.so.4.0.0
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/libcoal.so.3.0.3
-libarm_controller.so: /usr/lib/x86_64-linux-gnu/libboost_filesystem.so
-libarm_controller.so: /usr/lib/x86_64-linux-gnu/libboost_serialization.so
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/liboctomap.so.1.9.8
-libarm_controller.so: /opt/ros/humble/lib/x86_64-linux-gnu/liboctomath.so.1.9.8
-libarm_controller.so: /usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.7.0
 libarm_controller.so: /opt/ros/humble/lib/libclass_loader.so
 libarm_controller.so: /usr/lib/x86_64-linux-gnu/libconsole_bridge.so.1.0
 libarm_controller.so: /usr/lib/x86_64-linux-gnu/libtinyxml2.so

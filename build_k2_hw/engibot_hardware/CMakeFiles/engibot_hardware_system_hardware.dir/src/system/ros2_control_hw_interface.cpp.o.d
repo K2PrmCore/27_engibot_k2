@@ -338,7 +338,7 @@ CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_inter
  /usr/include/c++/11/charconv /usr/include/c++/11/thread \
  /usr/include/c++/11/bits/std_thread.h \
  /usr/include/c++/11/bits/this_thread_sleep.h \
- /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/devices/dm_motor.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/devices/dji_motor.hpp \
  /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/devices/can_device_interface.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp \
  /usr/include/c++/11/csignal /usr/include/signal.h \
@@ -667,6 +667,9 @@ CMakeFiles/engibot_hardware_system_hardware.dir/src/system/ros2_control_hw_inter
  /opt/ros/humble/include/rclcpp/rclcpp/wait_set_policies/thread_safe_synchronization.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/wait_set_policies/detail/write_preferring_read_write_lock.hpp \
  /opt/ros/humble/include/rclcpp/rclcpp/wait_set_template.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/devices/dm_motor.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/transport/can_bus.hpp \
+ /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/transport/socket_can.hpp \
  /home/k2tok3/myk/27_engibot_k2/src/Hardware/engibot_hardware/include/engibot_hardware/transport/socket_can_fd.hpp \
  /opt/ros/humble/include/pluginlib/pluginlib/class_list_macros.hpp \
  /opt/ros/humble/include/class_loader/class_loader/class_loader.hpp \

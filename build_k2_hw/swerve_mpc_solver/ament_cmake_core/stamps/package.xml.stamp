@@ -8,7 +8,6 @@
     <license>TODO: License declaration</license>
 
     <buildtool_depend>ament_cmake</buildtool_depend>
-    <depend>engibot_control</depend>
     <depend>swerve_vehicle_mhe</depend>
     <export>
         <build_type>ament_cmake</build_type>

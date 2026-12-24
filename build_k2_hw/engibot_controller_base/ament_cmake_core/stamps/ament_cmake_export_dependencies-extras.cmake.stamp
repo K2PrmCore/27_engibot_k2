@@ -1,6 +1,6 @@
 # generated from ament_cmake_export_dependencies/cmake/ament_cmake_export_dependencies-extras.cmake.in
 
-set(_exported_dependencies "ament_index_cpp;controller_interface;geometry_msgs;hardware_interface;engibot_interfaces;rclcpp;rclcpp_lifecycle;realtime_tools;std_msgs")
+set(_exported_dependencies "controller_interface;geometry_msgs;hardware_interface;engibot_interfaces;rclcpp;rclcpp_lifecycle;realtime_tools;std_msgs")
 
 find_package(ament_cmake_libraries QUIET REQUIRED)
 

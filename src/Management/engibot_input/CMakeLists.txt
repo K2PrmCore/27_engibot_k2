@@ -6,7 +6,6 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 find_package(ament_cmake REQUIRED)
-find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
@@ -21,7 +20,6 @@ add_library(engibot_input_core STATIC
 )
 target_compile_features(engibot_input_core PUBLIC cxx_std_17)
 target_include_directories(engibot_input_core PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/et08/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gamepad/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/keyboard/include>
@@ -32,7 +30,6 @@ target_link_libraries(engibot_input_core PUBLIC Threads::Threads)
 add_executable(et08_input et08/src/et08_node.cpp)
 target_link_libraries(et08_input engibot_input_core)
 ament_target_dependencies(et08_input
-    ament_index_cpp
     geometry_msgs
     rclcpp
     std_msgs
@@ -42,7 +39,6 @@ ament_target_dependencies(et08_input
 add_executable(keyboard_input keyboard/src/keyboard_node.cpp)
 target_link_libraries(keyboard_input engibot_input_core)
 ament_target_dependencies(keyboard_input
-    ament_index_cpp
     geometry_msgs
     rclcpp
     std_msgs
@@ -52,7 +48,6 @@ ament_target_dependencies(keyboard_input
 add_executable(gamepad_input gamepad/src/gamepad_node.cpp)
 target_link_libraries(gamepad_input engibot_input_core)
 ament_target_dependencies(gamepad_input
-    ament_index_cpp
     geometry_msgs
     rclcpp
     std_msgs
@@ -64,7 +59,7 @@ install(TARGETS engibot_input_core et08_input keyboard_input gamepad_input
     LIBRARY DESTINATION lib
     RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
-install(DIRECTORY include/ et08/include/ gamepad/include/ keyboard/include/
+install(DIRECTORY et08/include/ gamepad/include/ keyboard/include/
     DESTINATION include
 )
 

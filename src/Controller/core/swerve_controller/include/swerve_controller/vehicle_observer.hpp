@@ -21,13 +21,13 @@
 namespace engibot_controller::swerve_mpc
 {
 
-using engibot_control::swerve_mpc::Solution;
-using engibot_control::swerve_mpc::Solver;
-using engibot_control::swerve_mpc::SolverDiagnostics;
-using engibot_control::swerve_mpc::TrackingGains;
-using engibot_control::swerve_mpc::default_power_limit_w;
-using engibot_control::swerve_mpc::prediction_dt;
-using engibot_control::swerve_mpc::tracking_effort;
+using swerve_mpc_solver::Solution;
+using swerve_mpc_solver::Solver;
+using swerve_mpc_solver::SolverDiagnostics;
+using swerve_mpc_solver::TrackingGains;
+using swerve_mpc_solver::default_power_limit_w;
+using swerve_mpc_solver::prediction_dt;
+using swerve_mpc_solver::tracking_effort;
 
 // 可选整车 MHE 的 ROS 输入与计时封装：累积器和代次只由更新线程持有，
 // MPC 线程按值接收会话号。

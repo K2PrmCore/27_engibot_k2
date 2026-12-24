@@ -126,7 +126,6 @@ libgimbal_controller.so: /opt/ros/humble/lib/librosidl_typesupport_cpp.so
 libgimbal_controller.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libgimbal_controller.so: /opt/ros/humble/lib/librosidl_typesupport_introspection_c.so
 libgimbal_controller.so: /opt/ros/humble/lib/librosidl_typesupport_introspection_cpp.so
-libgimbal_controller.so: /opt/ros/humble/lib/libament_index_cpp.so
 libgimbal_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_generator_c.so
 libgimbal_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
 libgimbal_controller.so: /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_introspection_c.so

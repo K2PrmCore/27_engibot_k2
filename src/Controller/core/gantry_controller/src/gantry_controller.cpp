@@ -14,7 +14,7 @@ namespace engibot_controller
 namespace
 {
 
-constexpr std::array<const char *, 2> kJointNames{"x_joint", "y_joint"};
+constexpr std::array<const char *, 2> kJointNames{"gantry_x_joint", "gantry_y_joint"};
 
 }  // namespace
 
@@ -23,7 +23,7 @@ GantryController::GantryController() = default;
 GantryController::CallbackReturn GantryController::declare_parameters()
 {
     declare_common_parameters();
-    declare_joint_parameters({"x_joint", "y_joint"});
+    declare_joint_parameters({"gantry_x_joint", "gantry_y_joint"});
     auto_declare<double>("max_vx", 0.5);
     auto_declare<double>("max_vy", 0.5);
     auto_declare<std::vector<double>>("hold_kp", {0.0, 0.0});

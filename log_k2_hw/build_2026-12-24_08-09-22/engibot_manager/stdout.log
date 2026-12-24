@@ -1,0 +1,23 @@
+[ 60%] Built target engibot_manager_core
+[100%] Built target engibot_manager_node
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/lib/libengibot_manager_core.a
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/lib/engibot_manager/engibot_manager_node
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/include/engibot_manager/input_mapping.hpp
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/include/engibot_manager/manager_core.hpp
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/ament_index/resource_index/package_run_dependencies/engibot_manager
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/ament_index/resource_index/parent_prefix_path/engibot_manager
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/environment/path.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/environment/path.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/local_setup.bash
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/local_setup.sh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/local_setup.zsh
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/local_setup.dsv
+-- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/package.dsv
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/ament_index/resource_index/packages/engibot_manager
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/cmake/engibot_managerConfig.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/cmake/engibot_managerConfig-version.cmake
+-- Up-to-date symlink: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_manager/share/engibot_manager/package.xml

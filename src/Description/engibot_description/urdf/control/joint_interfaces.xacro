@@ -1,27 +1,33 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <xacro:macro name="dm_mit_motor_params" params="motor_type">
-        <xacro:property name="dm_motor_params" value="${xacro.load_yaml('$(find engibot_description)/urdf/config/dm_motor_params.yaml')}"/>
-        <xacro:property name="motor_params" value="${dm_motor_params[motor_type]}"/>
-        <!-- motor_type only selects the limits above; the hardware layer does not read this key. -->
+    <xacro:macro name="mit_motor_params" params="motor_type">
+        <xacro:property name="motor_table" value="${xacro.load_yaml('$(find engibot_description)/urdf/config/motor_params.yaml')}"/>
+        <xacro:property name="dm_table" value="${motor_table['DM_MOTOR']}"/>
+        <xacro:property name="dji_table" value="${motor_table['DJI_MOTOR']}"/>
+        <xacro:property name="is_dm" value="${motor_type in dm_table}"/>
+        <xacro:property name="is_dji" value="${motor_type in dji_table}"/>
+        <xacro:property name="motor_params" value="${dm_table[motor_type] if is_dm else dji_table[motor_type]}"/>
+        <param name="motor_vendor">${'DM' if is_dm else 'DJI'}</param>
         <param name="motor_type">${motor_type}</param>
         <param name="p_limit">${motor_params['p_limit']}</param>
         <param name="v_limit">${motor_params['v_limit']}</param>
         <param name="t_limit">${motor_params['t_limit']}</param>
         <param name="max_kp">${motor_params['max_kp']}</param>
         <param name="max_kd">${motor_params['max_kd']}</param>
+        <xacro:if value="${is_dji}">
+            <param name="internal_gear_ratio">${motor_params['internal_gear_ratio']}</param>
+            <param name="raw_current_max">${motor_params['raw_current_max']}</param>
+        </xacro:if>
     </xacro:macro>
 
-    <!-- Declared for compatibility; the hardware layer does not read these keys:
-         can_fd (SocketCanBus opens CAN-FD without reading the parameter),
-         command_rate_hz and feedback_timeout_ms (no consumer in this workspace). -->
+
     <xacro:macro name="motor_joint"
     params="name
             motor_type
-            slave_id
-            master_id
-            can_fd:=true
+            slave_id:=''
+            master_id:=''
+            esc_id:=''
             gear_ratio:=1.0
             direction:=1
             zero_offset_rad:=0.0
@@ -57,10 +63,16 @@
             <state_interface name="feedback_age"/>
             <state_interface name="error_label"/>
 
-            <xacro:dm_mit_motor_params motor_type="${motor_type}"/>
-            <param name="slave_id">${slave_id}</param>
-            <param name="master_id">${master_id}</param>
-            <param name="can_fd">${can_fd}</param>
+            <xacro:mit_motor_params motor_type="${motor_type}"/>
+            <xacro:if value="${slave_id != ''}">
+                <param name="slave_id">${slave_id}</param>
+            </xacro:if>
+            <xacro:if value="${master_id != ''}">
+                <param name="master_id">${master_id}</param>
+            </xacro:if>
+            <xacro:if value="${esc_id != ''}">
+                <param name="esc_id">${esc_id}</param>
+            </xacro:if>
             <param name="gear_ratio">${gear_ratio}</param>
             <param name="direction">${direction}</param>
             <param name="zero_offset_rad">${zero_offset_rad}</param>
@@ -157,10 +169,10 @@
 
     <xacro:macro name="Arm_joints"
         params="prefix:='' include_effector:=true default_direction:=-1 position_continuous:=true">
-        <!-- (DM6248P) -->
+
         <xacro:motor_joint
             name="${prefix}joint_1"
-            motor_type="DM6248P"
+            motor_type="DM-J6248P-2EC"
             slave_id="0x01"
             master_id="0x11"
             direction="-1"
@@ -177,40 +189,36 @@
             position_continuous="${position_continuous}"
         />
 
-        <!-- (DM8009) -->
         <xacro:motor_joint
             name="${prefix}joint_3"
-            motor_type="DM8009"
+            motor_type="DM-J8009P-2EC"
             slave_id="0x03"
             master_id="0x13"
             direction="${default_direction}"
             position_continuous="${position_continuous}"
         />
 
-        <!-- (DM4310) -->
         <xacro:motor_joint
             name="${prefix}joint_4"
-            motor_type="DM4310"
+            motor_type="DM-J4310-2EC-V1.1"
             slave_id="0x04"
             master_id="0x14"
             direction="${default_direction}"
             position_continuous="${position_continuous}"
         />
 
-        <!-- (DM4310) -->
         <xacro:motor_joint
             name="${prefix}joint_5"
-            motor_type="DM4310"
+            motor_type="DM-J4310-2EC-V1.1"
             slave_id="0x05"
             master_id="0x15"
             direction="${default_direction}"
             position_continuous="${position_continuous}"
         />
 
-        <!-- (DMG6220) -->
         <xacro:motor_joint
             name="${prefix}joint_6"
-            motor_type="DMG6220"
+            motor_type="DM-G6220"
             slave_id="0x06"
             master_id="0x16"
             direction="${default_direction}"
@@ -218,14 +226,35 @@
         />
 
         <xacro:if value="${include_effector}">
-            <!-- (DMG6220) -->
             <xacro:motor_joint
                 name="${prefix}effector_joint"
-                motor_type="DMG6220"
+                motor_type="DM-J3507-2EC"
                 slave_id="0x07"
                 master_id="0x17"
                 direction="1"
             />
         </xacro:if>
     </xacro:macro>
+
+    <xacro:macro name="Gantry_x_joints" params="prefix:=''">
+        <xacro:motor_joint
+            name="${prefix}gantry_x_joint"
+            motor_type="M3508-P19"
+            esc_id="1"
+            gear_ratio="1.0"
+            direction="1"
+        />
+    </xacro:macro>
+
+    <xacro:macro name="Gantry_y_joints" params="prefix:=''">
+        <xacro:motor_joint
+            name="${prefix}gantry_y_joint"
+            motor_type="DM-J4310-2EC-V1.2"
+            slave_id="0x02"
+            master_id="0x12"
+            gear_ratio="1.0"
+            direction="1"
+        />
+    </xacro:macro>
+
 </robot>

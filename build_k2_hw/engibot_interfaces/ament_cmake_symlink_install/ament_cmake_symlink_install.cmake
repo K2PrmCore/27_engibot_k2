@@ -387,9 +387,6 @@ ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/RosInterfa
 # install(FILES "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces/msg/KeyboardInput.msg" "DESTINATION" "share/engibot_interfaces/msg")
 ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces" FILES "/home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces/msg/KeyboardInput.msg" "DESTINATION" "share/engibot_interfaces/msg")
 
-# install(FILES "config/timeouts.yaml" "DESTINATION" "share/engibot_interfaces/config")
-ament_cmake_symlink_install_files("/home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces" FILES "config/timeouts.yaml" "DESTINATION" "share/engibot_interfaces/config")
-
 # install(DIRECTORY "include/" "DESTINATION" "include/engibot_interfaces")
 ament_cmake_symlink_install_directory("/home/k2tok3/myk/27_engibot_k2/src/RosInterface/engibot_interfaces" DIRECTORY "include/" "DESTINATION" "include/engibot_interfaces")
 

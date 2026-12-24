@@ -1,0 +1,89 @@
+[0.035s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/arm_model -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model
+[0.407s] -- The C compiler identification is GNU 11.4.0
+[1.379s] -- The CXX compiler identification is GNU 11.4.0
+[2.033s] -- Detecting C compiler ABI info
+[2.263s] -- Detecting C compiler ABI info - done
+[2.269s] -- Check for working C compiler: /usr/bin/cc - skipped
+[2.269s] -- Detecting C compile features
+[2.269s] -- Detecting C compile features - done
+[2.272s] -- Detecting CXX compiler ABI info
+[2.480s] -- Detecting CXX compiler ABI info - done
+[2.487s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[2.487s] -- Detecting CXX compile features
+[2.488s] -- Detecting CXX compile features - done
+[2.514s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[2.647s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[2.719s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[41.895s] -- Found Boost: /usr/include (found version "1.74.0") found components: filesystem serialization 
+[41.898s] -- eigenpy FOUND. eigenpy at /opt/ros/humble/lib/x86_64-linux-gnu/libeigenpy.so
+[41.918s] -- Checking for NumPy
+[42.214s] --   NUMPY_INCLUDE_DIRS=/usr/lib/python3/dist-packages/numpy/core/include
+[42.314s] --   NUMPY_VERSION=1.21.5
+[42.557s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter Development.Module NumPy 
+[42.557s] -- PythonLibraryDirs: 
+[42.557s] -- PythonLibVersionString: 3.10.12
+[42.573s] -- Python site lib: lib/python3.10/site-packages
+[42.573s] -- Python include dirs: /usr/include/python3.10
+[42.605s] -- Checking for NumPy
+[42.690s] --   NUMPY_INCLUDE_DIRS=/usr/lib/python3/dist-packages/numpy/core/include
+[42.790s] --   NUMPY_VERSION=1.21.5
+[42.790s] -- NumPy include dir: /usr/lib/python3/dist-packages/numpy/core/include
+[42.794s] CMake Warning at /usr/share/cmake-3.22/Modules/FindBoost.cmake:2201 (message):
+[42.794s]   No header defined for python310; skipping header check (note: header-only
+[42.794s]   libraries have no designated component)
+[42.794s] Call Stack (most recent call first):
+[42.795s]   /opt/ros/humble/lib/x86_64-linux-gnu/cmake/eigenpy/boost.cmake:146 (find_package)
+[42.795s]   /opt/ros/humble/lib/x86_64-linux-gnu/cmake/eigenpy/eigenpyConfig.cmake:172 (SEARCH_FOR_BOOST_PYTHON)
+[42.795s]   /usr/share/cmake-3.22/Modules/CMakeFindDependencyMacro.cmake:47 (find_package)
+[42.795s]   /opt/ros/humble/lib/x86_64-linux-gnu/cmake/pinocchio/pinocchioConfig.cmake:184 (find_dependency)
+[42.795s]   CMakeLists.txt:11 (find_package)
+[42.795s] 
+[42.795s] 
+[42.797s] -- Found Boost: /usr/include (found version "1.74.0") found components: python310 
+[43.252s] -- Default C++ standard: 201703
+[43.252s] -- Minimal C++ standard upgraded to 11
+[43.252s] -- C++ standard sufficient: Minimal required 11, currently defined: 17
+[43.252s] -- CMAKE_CXX_STANDARD was not set: automatically set to currently defined standard 17
+[43.255s] -- coal FOUND. coal at /opt/ros/humble/lib/x86_64-linux-gnu/libcoal.so
+[43.260s] -- Found Boost: /usr/include (found version "1.74.0") found components: serialization filesystem 
+[43.268s] -- C++ standard sufficient: Minimal required 11, currently defined: 17
+[43.271s] -- Minimal C++ standard upgraded to 17
+[43.271s] -- C++ standard sufficient: Minimal required 17, currently defined: 17
+[43.333s] -- Configuring done
+[43.349s] -- Generating done
+[43.351s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model
+[43.359s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/lib/arm_model -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model
+[43.361s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model -- -j12 -l12
+[43.404s] [ 50%] Building CXX object CMakeFiles/arm_model.dir/src/arm_model.cpp.o
+[121.983s] [100%] Linking CXX shared library libarm_model.so
+[124.305s] [100%] Built target arm_model
+[124.316s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model -- -j12 -l12
+[124.319s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model
+[124.327s] -- Install configuration: ""
+[124.328s] -- Execute custom install script
+[124.329s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/include/arm_model/arm_model.hpp
+[124.338s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/config/engibot_arm_dynamic_config.yaml
+[124.345s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/environment/library_path.sh
+[124.354s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/environment/library_path.dsv
+[124.362s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/ament_index/resource_index/package_run_dependencies/arm_model
+[124.369s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/ament_index/resource_index/parent_prefix_path/arm_model
+[124.377s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/environment/ament_prefix_path.sh
+[124.384s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/environment/ament_prefix_path.dsv
+[124.392s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/environment/path.sh
+[124.400s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/environment/path.dsv
+[124.407s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/local_setup.bash
+[124.415s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/local_setup.sh
+[124.422s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/local_setup.zsh
+[124.430s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/local_setup.dsv
+[124.437s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/package.dsv
+[124.445s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/ament_index/resource_index/packages/arm_model
+[124.452s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/ament_cmake_export_targets-extras.cmake
+[124.460s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/ament_cmake_export_dependencies-extras.cmake
+[124.467s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/arm_modelConfig.cmake
+[124.474s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/arm_modelConfig-version.cmake
+[124.483s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/package.xml
+[124.492s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/lib/libarm_model.so
+[124.523s] -- Set runtime path of "/home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/lib/libarm_model.so" to ""
+[124.523s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/export_arm_modelExport.cmake
+[124.523s] -- Installing: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/arm_model/share/arm_model/cmake/export_arm_modelExport-noconfig.cmake
+[124.526s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/arm_model

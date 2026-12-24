@@ -25,7 +25,6 @@
 #include <rclcpp_lifecycle/state.hpp>
 
 #include "engibot_controller_base/command_receiver.hpp"
-#include "engibot_controller_base/mit_gains.hpp"
 #include "engibot_controller_base/mit_joint_interfaces.hpp"
 #include "engibot_interfaces/command_constants.hpp"
 #include "engibot_interfaces/timeouts.hpp"
@@ -182,6 +181,20 @@ public:
 
         const Feedback feedback = read_feedback();
         if (!feedback.valid || feedback.fault) {
+            const auto & bad_joint = joints_[feedback.failed_joint];
+            const auto & bad_fb = feedback.joints[feedback.failed_joint];
+            if (feedback.fault) {
+                RCLCPP_ERROR_THROTTLE(
+                    get_node()->get_logger(), *get_node()->get_clock(), 1000,
+                    "机构进入 Fault：关节 '%s' 电机故障 (error_label=%.0f, age=%.3fs)",
+                    bad_joint.name.c_str(), bad_fb.error_label, bad_fb.feedback_age);
+            } else {
+                RCLCPP_ERROR_THROTTLE(
+                    get_node()->get_logger(), *get_node()->get_clock(), 1000,
+                    "机构进入 Fault：关节 '%s' 反馈无效或超时 (age=%.3fs, limit=%.3fs, error_label=%.0f)",
+                    bad_joint.name.c_str(), bad_fb.feedback_age, feedback_timeout_s_,
+                    bad_fb.error_label);
+            }
             latch_fault(generation, feedback.fault ? "电机故障" : "反馈无效或过期");
             return ReturnType::OK;
         }
@@ -193,6 +206,9 @@ public:
                 return ReturnType::OK;
             }
             if (!prepare_mechanism(snapshot, requested, feedback, dt)) {
+                RCLCPP_WARN_THROTTLE(
+                    get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                    "模式 %u 准备未就绪，暂缓使能", static_cast<unsigned>(requested));
                 write_disabled();
                 return ReturnType::OK;
             }
@@ -213,6 +229,9 @@ public:
                 state_ = State::Running;
                 enable_started_at_.reset();
                 if (!on_enter_running(requested, snapshot, feedback, dt)) {
+                    RCLCPP_WARN_THROTTLE(
+                        get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                        "进入运行模式 %u 失败，退回 Disabled", static_cast<unsigned>(requested));
                     transition_to_disabled();
                     return ReturnType::OK;
                 }
@@ -220,12 +239,18 @@ public:
                 JointCommands commands{};
                 if (!compute_mechanism_commands(requested, snapshot, feedback, dt, commands) ||
                     !write_commands(commands)) {
+                    RCLCPP_WARN_THROTTLE(
+                        get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                        "模式 %u 命令计算或写出失败，退回 Disabled", static_cast<unsigned>(requested));
                     transition_to_disabled();
                     return ReturnType::OK;
                 }
                 return ReturnType::OK;
             }
             if (!prepare_mechanism(snapshot, requested, feedback, dt)) {
+                RCLCPP_WARN_THROTTLE(
+                    get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                    "使能等待期间模式 %u 准备失败，退回 Disabled", static_cast<unsigned>(requested));
                 transition_to_disabled();
                 return ReturnType::OK;
             }
@@ -240,6 +265,9 @@ public:
             }
             if (requested != active_mode_) {
                 if (!on_enter_running(requested, snapshot, feedback, dt)) {
+                    RCLCPP_WARN_THROTTLE(
+                        get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                        "切换运行模式 %u 失败，退回 Disabled", static_cast<unsigned>(requested));
                     transition_to_disabled();
                     return ReturnType::OK;
                 }
@@ -248,6 +276,9 @@ public:
             JointCommands commands{};
             if (!compute_mechanism_commands(requested, snapshot, feedback, dt, commands) ||
                 !write_commands(commands)) {
+                RCLCPP_WARN_THROTTLE(
+                    get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                    "模式 %u 命令计算或写出失败，退回 Disabled", static_cast<unsigned>(requested));
                 transition_to_disabled();
                 return ReturnType::OK;
             }
@@ -263,6 +294,7 @@ protected:
         bool valid{false};
         bool fault{false};
         bool all_enabled{false};
+        std::size_t failed_joint{0};
         std::array<mit::JointFeedback, JointCount> joints{};
     };
 
@@ -474,6 +506,7 @@ private:
                 feedback.valid = false;
                 feedback.fault = state == mit::FeedbackState::Fault;
                 feedback.all_enabled = false;
+                feedback.failed_joint = i;
                 return feedback;
             }
             if (state != mit::FeedbackState::Enabled) {

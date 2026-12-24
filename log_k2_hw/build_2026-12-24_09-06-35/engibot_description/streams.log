@@ -1,0 +1,78 @@
+[0.028s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Description/engibot_description -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description
+[0.478s] -- The C compiler identification is GNU 11.4.0
+[1.747s] -- The CXX compiler identification is GNU 11.4.0
+[2.759s] -- Detecting C compiler ABI info
+[3.068s] -- Detecting C compiler ABI info - done
+[3.074s] -- Check for working C compiler: /usr/bin/cc - skipped
+[3.074s] -- Detecting C compile features
+[3.074s] -- Detecting C compile features - done
+[3.077s] -- Detecting CXX compiler ABI info
+[3.379s] -- Detecting CXX compiler ABI info - done
+[3.386s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[3.386s] -- Detecting CXX compile features
+[3.386s] -- Detecting CXX compile features - done
+[3.389s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[3.520s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[3.575s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[3.603s] -- Found xacro: 2.1.1 (/opt/ros/humble/share/xacro/cmake)
+[3.674s] -- Configuring done
+[3.679s] -- Generating done
+[3.680s] CMake Warning:
+[3.680s]   Manually-specified variables were not used by the project:
+[3.680s] 
+[3.680s]     CMAKE_EXPORT_COMPILE_COMMANDS
+[3.680s] 
+[3.680s] 
+[3.682s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description
+[3.686s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Description/engibot_description -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description
+[3.686s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description -- -j12 -l12
+[3.726s] [100%] Generating engibot_arm_dynamic.urdf
+[3.806s] [100%] Built target arm_dynamic_urdf
+[3.815s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description -- -j12 -l12
+[3.817s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description
+[3.824s] -- Install configuration: ""
+[3.824s] -- Execute custom install script
+[3.825s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engibot_arm_dynamic.urdf
+[3.835s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/config/motor_params.yaml
+[3.843s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/control/hardware_control.xacro
+[3.851s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/control/joint_interfaces.xacro
+[3.860s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engibot_arm_dynamic.urdf.xacro
+[3.870s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/engibot_urdf.xacro
+[3.882s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/arm.xacro
+[3.893s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/gimbal.xacro
+[3.902s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/mobile.xacro
+[3.912s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/geometry/swerve.xacro
+[3.922s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/urdf/robot_description.csv
+[3.931s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/base_link.stl
+[3.940s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/dummy_link.stl
+[3.949s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_1.stl
+[3.957s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_2.stl
+[3.966s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_3.stl
+[3.974s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_4.stl
+[3.982s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_5.stl
+[3.990s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/link_6.stl
+[3.999s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/steer.stl
+[4.006s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/0920_r2/wheel.stl
+[4.014s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/base_link.STL
+[4.022s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_1.STL
+[4.029s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_2.STL
+[4.037s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_3.STL
+[4.045s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_4.STL
+[4.054s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_5.STL
+[4.063s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/meshes/legacy/link_6.STL
+[4.071s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/ament_index/resource_index/package_run_dependencies/engibot_description
+[4.080s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/ament_index/resource_index/parent_prefix_path/engibot_description
+[4.088s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/ament_prefix_path.sh
+[4.096s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/ament_prefix_path.dsv
+[4.103s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/path.sh
+[4.111s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/environment/path.dsv
+[4.119s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.bash
+[4.128s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.sh
+[4.136s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.zsh
+[4.146s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/local_setup.dsv
+[4.155s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.dsv
+[4.164s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/ament_index/resource_index/packages/engibot_description
+[4.171s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/cmake/engibot_descriptionConfig.cmake
+[4.178s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/cmake/engibot_descriptionConfig-version.cmake
+[4.187s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_description/share/engibot_description/package.xml
+[4.196s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_description

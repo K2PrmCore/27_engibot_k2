@@ -9,7 +9,7 @@
 #include "swerve_mpc_solver/swerve_types.hpp"
 #include "swerve_vehicle_mhe/swerve_vehicle_estimate.hpp"
 
-namespace engibot_control::swerve_mpc
+namespace swerve_mpc_solver
 {
 
 inline constexpr double prediction_dt = 0.010;
@@ -76,6 +76,6 @@ bool tracking_effort(
     const Solution & solution, double age_s, const Feedback & feedback,
     const TrackingGains & gains, double power_limit_w, JointValues & effort);
 
-}  // namespace engibot_control::swerve_mpc
+}  // namespace swerve_mpc_solver
 
 #endif  // SWERVE_MPC_SOLVER__SWERVE_MPC_SOLVER_HPP_

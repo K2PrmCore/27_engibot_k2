@@ -95,6 +95,14 @@ struct JointFeedback
     double error_label{0.0};
 };
 
+// 多轴 MIT 比例/阻尼增益数组。
+template <std::size_t JointCount>
+struct JointGains
+{
+    std::array<double, JointCount> kp{};
+    std::array<double, JointCount> kd{};
+};
+
 // 单个关节反馈的校验结果。
 enum class FeedbackState
 {
@@ -141,12 +149,6 @@ inline constexpr double feedback_enabled = 1.0;
 inline constexpr bool is_valid_feedback_error_label(double error_label) noexcept
 {
     return error_label == feedback_disabled || error_label == feedback_enabled;
-}
-
-inline bool is_fresh(TimePoint received_at, TimePoint now, double timeout_s)
-{
-    return received_at != TimePoint{} && received_at <= now &&
-        std::chrono::duration<double>(now - received_at).count() <= timeout_s;
 }
 
 inline bool valid_interface_index(int index, std::size_t interface_count)
@@ -287,13 +289,14 @@ FeedbackState read_enable_feedback(
         state_interfaces[static_cast<std::size_t>(joint.state.feedback_age)].get_value();
     const double error_label =
         state_interfaces[static_cast<std::size_t>(joint.state.error_label)].get_value();
+    // 先记录原始值，便于上层在 Invalid/Fault 分支输出准确排障信息。
+    feedback.feedback_age = feedback_age_s;
+    feedback.error_label = error_label;
     if (!std::isfinite(feedback_age_s) || feedback_age_s < 0.0 ||
         feedback_age_s > feedback_timeout_s || !std::isfinite(error_label))
     {
         return FeedbackState::Invalid;
     }
-    feedback.feedback_age = feedback_age_s;
-    feedback.error_label = error_label;
     if (!is_valid_feedback_error_label(error_label)) {
         return FeedbackState::Fault;
     }
@@ -314,6 +317,9 @@ FeedbackState read_feedback(
     {
         return FeedbackState::Invalid;
     }
+    // 先读取年龄和错误码，保证运动量非法时上层仍能看到对应的诊断数值。
+    const auto state = read_enable_feedback(
+        state_interfaces, joint, feedback_timeout_s, feedback);
     const double position =
         state_interfaces[static_cast<std::size_t>(joint.state.position)].get_value();
     const double velocity =
@@ -323,9 +329,6 @@ FeedbackState read_feedback(
     if (!std::isfinite(position) || !std::isfinite(velocity) || !std::isfinite(effort)) {
         return FeedbackState::Invalid;
     }
-    // 运动量非法时 Invalid 优先于使能反馈分类。
-    const auto state = read_enable_feedback(
-        state_interfaces, joint, feedback_timeout_s, feedback);
     if (state == FeedbackState::Invalid) {
         return FeedbackState::Invalid;
     }

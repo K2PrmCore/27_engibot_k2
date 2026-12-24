@@ -1,0 +1,75 @@
+[0.201s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base
+[0.593s] -- The C compiler identification is GNU 11.4.0
+[2.076s] -- The CXX compiler identification is GNU 11.4.0
+[3.241s] -- Detecting C compiler ABI info
+[3.560s] -- Detecting C compiler ABI info - done
+[3.560s] -- Check for working C compiler: /usr/bin/cc - skipped
+[3.560s] -- Detecting C compile features
+[3.560s] -- Detecting C compile features - done
+[3.562s] -- Detecting CXX compiler ABI info
+[4.045s] -- Detecting CXX compiler ABI info - done
+[4.053s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[4.054s] -- Detecting CXX compile features
+[4.054s] -- Detecting CXX compile features - done
+[4.058s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[4.241s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[4.305s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[4.328s] -- Found ament_index_cpp: 1.4.1 (/opt/ros/humble/share/ament_index_cpp/cmake)
+[4.332s] -- Found controller_interface: 2.53.1 (/opt/ros/humble/share/controller_interface/cmake)
+[4.720s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[4.727s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[4.740s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[4.760s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[4.782s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[8.705s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[8.710s] -- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+[8.747s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[8.803s] -- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.2")  
+[8.808s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[9.288s] -- Found FastRTPS: /opt/ros/humble/include  
+[9.292s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[9.299s] -- Found TinyXML2 via Config file: TinyXML2_DIR-NOTFOUND
+[9.544s] -- Using RMW implementation 'rmw_fastrtps_cpp' as default
+[9.555s] -- Looking for pthread.h
+[9.866s] -- Looking for pthread.h - found
+[9.866s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[10.143s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[10.144s] -- Found Threads: TRUE  
+[10.205s] -- Found engibot_interfaces: 0.0.0 (/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/share/engibot_interfaces/cmake)
+[10.233s] -- Found realtime_tools: 2.15.0 (/opt/ros/humble/share/realtime_tools/cmake)
+[10.318s] -- Configuring done
+[10.325s] -- Generating done
+[10.327s] CMake Warning:
+[10.327s]   Manually-specified variables were not used by the project:
+[10.327s] 
+[10.327s]     CMAKE_EXPORT_COMPILE_COMMANDS
+[10.327s] 
+[10.327s] 
+[10.329s] -- Build files have been written to: /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base
+[10.340s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/k2tok3/myk/27_engibot_k2/src/Controller/engibot_controller_base -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base
+[10.343s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base -- -j12 -l12
+[10.379s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base -- -j12 -l12
+[10.380s] Invoking command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base
+[10.391s] -- Install configuration: ""
+[10.391s] -- Execute custom install script
+[10.395s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/include/engibot_controller_base/command_receiver.hpp
+[10.403s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/include/engibot_controller_base/mechanism_controller_base.hpp
+[10.410s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/include/engibot_controller_base/mit_joint_interfaces.hpp
+[10.421s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/ament_index/resource_index/package_run_dependencies/engibot_controller_base
+[10.432s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/ament_index/resource_index/parent_prefix_path/engibot_controller_base
+[10.443s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/environment/ament_prefix_path.sh
+[10.451s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/environment/ament_prefix_path.dsv
+[10.460s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/environment/path.sh
+[10.469s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/environment/path.dsv
+[10.482s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/local_setup.bash
+[10.491s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/local_setup.sh
+[10.502s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/local_setup.zsh
+[10.513s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/local_setup.dsv
+[10.523s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/package.dsv
+[10.532s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/ament_index/resource_index/packages/engibot_controller_base
+[10.540s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake/ament_cmake_export_include_directories-extras.cmake
+[10.549s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake/ament_cmake_export_dependencies-extras.cmake
+[10.558s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake/engibot_controller_baseConfig.cmake
+[10.568s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/cmake/engibot_controller_baseConfig-version.cmake
+[10.577s] -- Symlinking: /home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_controller_base/share/engibot_controller_base/package.xml
+[10.588s] Invoked command in '/home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base' returned '0': AMENT_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces:/opt/ros/humble LD_LIBRARY_PATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/k2tok3/myk/27_engibot_k2/install_k2_hw/engibot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/k2tok3/myk/27_engibot_k2/build_k2_hw/engibot_controller_base
