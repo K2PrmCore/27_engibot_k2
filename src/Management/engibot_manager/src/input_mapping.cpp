@@ -10,6 +10,10 @@ namespace engibot_manager
 
 namespace command_constants = engibot_interfaces::command_constants;
 
+using command_constants::kFireBurst;
+using command_constants::kFirePrime;
+using command_constants::kFireSingle;
+using command_constants::kFireStop;
 using command_constants::kModeGravity;
 using command_constants::kModeHold;
 using command_constants::kModeJointFollow;
@@ -21,6 +25,7 @@ namespace
 {
 
 constexpr double kGamepadAxisFullScale = 32767.0;
+constexpr uint8_t kFireTriggerThreshold = 64;
 
 struct Vec2
 {
@@ -77,8 +82,7 @@ enum class InputScene : uint8_t
     Chassis,
     Arm,
     Gantry,
-    // 预留：Shoot 等新场景在此追加，并在 kInputScScenes / kInputSceneModes /
-    // kInputStickRoutes / kInputSbArmModes / kInputStickBindings 中补行。
+    Shoot,
 };
 
 struct InputScSceneRow
@@ -87,14 +91,14 @@ struct InputScSceneRow
     InputScene scene;
 };
 
-constexpr std::array<InputScSceneRow, 3> kInputScScenes{{
+constexpr std::array<InputScSceneRow, 4> kInputScScenes{{
     {kSwitchLow, InputScene::Chassis},    // SC=1 底盘模式
     {kSwitchHigh, InputScene::Arm},       // SC=2 Arm 模式
     {kSwitchCenter, InputScene::Gantry},  // SC=3 Gantry 模式
-    // 预留：{4, InputScene::Shoot}
+    {kVirtualScShoot, InputScene::Shoot}, // 虚拟 SC=4 Shoot 模式（仅 Gamepad）
 }};
 
-// (e) 各场景的未选中机构默认模式（Arm/Gantry/Gimbal 默认 HOLD；
+// (e) 各场景的未选中机构默认模式（Arm/Gantry/Gimbal/Shooter 默认 HOLD；
 // Swerve 在有效场景下保持 VELOCITY，SA=2/交接阻断时输出零 twist 以保持使能）。
 struct InputSceneModesRow
 {
@@ -103,13 +107,14 @@ struct InputSceneModesRow
     uint8_t gimbal_mode;
     uint8_t arm_mode;
     uint8_t gantry_mode;
+    uint8_t shooter_mode;
 };
 
-constexpr std::array<InputSceneModesRow, 3> kInputSceneModes{{
-    {InputScene::Chassis, kModeVelocity, kModeHold, kModeHold, kModeHold},
-    {InputScene::Arm, kModeVelocity, kModeHold, kModeHold, kModeHold},
-    {InputScene::Gantry, kModeVelocity, kModeHold, kModeHold, kModeHold},
-    // 预留：{InputScene::Shoot, ...}
+constexpr std::array<InputSceneModesRow, 4> kInputSceneModes{{
+    {InputScene::Chassis, kModeVelocity, kModeHold, kModeHold, kModeHold, kModeHold},
+    {InputScene::Arm, kModeVelocity, kModeHold, kModeHold, kModeHold, kModeHold},
+    {InputScene::Gantry, kModeVelocity, kModeHold, kModeHold, kModeHold, kModeHold},
+    {InputScene::Shoot, kModeVelocity, kModeHold, kModeHold, kModeHold, kModeVelocity},
 }};
 
 // (b) SC 场景 + SB 档位 -> Arm 模式。当前只有 Arm 场景消费 SB；SC=1/3 取场景默认 Hold。
@@ -137,7 +142,7 @@ struct InputStickRouteRow
     uint8_t gantry_mode;
 };
 
-constexpr std::array<InputStickRouteRow, 6> kInputStickRoutes{{
+constexpr std::array<InputStickRouteRow, 8> kInputStickRoutes{{
     // SC=1 底盘模式：SA 忽略，两摇杆始终给底盘
     {InputScene::Chassis, kSwitchLow, InputStickDestination::Chassis, kModeHold},
     {InputScene::Chassis, kSwitchHigh, InputStickDestination::Chassis, kModeHold},
@@ -147,7 +152,9 @@ constexpr std::array<InputStickRouteRow, 6> kInputStickRoutes{{
     // SC=3 Gantry 模式：SA=1 两摇杆给底盘；SA=2 右杆给龙门两轴速度
     {InputScene::Gantry, kSwitchLow, InputStickDestination::Chassis, kModeHold},
     {InputScene::Gantry, kSwitchHigh, InputStickDestination::GantryVelocity, kModeVelocity},
-    // 预留：Shoot 等新场景的 SA 行
+    // 虚拟 SC=4 Shoot 模式：SA=1 左杆底盘平移+右杆发射瞄准；SA=2 仅右杆发射瞄准
+    {InputScene::Shoot, kSwitchLow, InputStickDestination::ShooterMoveAndAim, kModeHold},
+    {InputScene::Shoot, kSwitchHigh, InputStickDestination::ShooterAim, kModeHold},
 }};
 
 // 归一化后的四轴值；ET08 使用线性死区、Gamepad 使用原有径向死区，各自在 map_* 中计算。
@@ -169,7 +176,7 @@ struct InputStickBinding
     double StickCalibration::* limit;
 };
 
-constexpr std::array<InputStickBinding, 5> kInputStickBindings{{
+constexpr std::array<InputStickBinding, 11> kInputStickBindings{{
     // Chassis: 左杆 Y -> chassis_vx、左杆 X -> chassis_vy、右杆 X -> chassis_wz；右杆 Y 空闲。
     {InputStickDestination::Chassis, &NormalizedSticks::left_y,
      &OperatorOutput::chassis_vx, &StickCalibration::chassis_vx_sign,
@@ -187,7 +194,26 @@ constexpr std::array<InputStickBinding, 5> kInputStickBindings{{
     {InputStickDestination::GantryVelocity, &NormalizedSticks::right_x,
      &OperatorOutput::gantry_vy, &StickCalibration::gantry_vy_sign,
      &StickCalibration::gantry_max_vy},
-    // 预留：Shoot 等未来去向的轴绑定行
+    // ShooterMoveAndAim: 左杆底盘平移 + 右杆发射头 pitch/yaw。
+    {InputStickDestination::ShooterMoveAndAim, &NormalizedSticks::left_y,
+     &OperatorOutput::chassis_vx, &StickCalibration::chassis_vx_sign,
+     &StickCalibration::chassis_max_vx},
+    {InputStickDestination::ShooterMoveAndAim, &NormalizedSticks::left_x,
+     &OperatorOutput::chassis_vy, &StickCalibration::chassis_vy_sign,
+     &StickCalibration::chassis_max_vy},
+    {InputStickDestination::ShooterMoveAndAim, &NormalizedSticks::right_y,
+     &OperatorOutput::shooter_pitch_rate, &StickCalibration::shooter_pitch_sign,
+     &StickCalibration::shooter_max_pitch_rate},
+    {InputStickDestination::ShooterMoveAndAim, &NormalizedSticks::right_x,
+     &OperatorOutput::shooter_yaw_rate, &StickCalibration::shooter_yaw_sign,
+     &StickCalibration::shooter_max_yaw_rate},
+    // ShooterAim: 仅右杆发射头 pitch/yaw，底盘保持零速度。
+    {InputStickDestination::ShooterAim, &NormalizedSticks::right_y,
+     &OperatorOutput::shooter_pitch_rate, &StickCalibration::shooter_pitch_sign,
+     &StickCalibration::shooter_max_pitch_rate},
+    {InputStickDestination::ShooterAim, &NormalizedSticks::right_x,
+     &OperatorOutput::shooter_yaw_rate, &StickCalibration::shooter_yaw_sign,
+     &StickCalibration::shooter_max_yaw_rate},
 }};
 
 // ---------------------- Gamepad 虚拟开关按钮表 ----------------------
@@ -199,12 +225,12 @@ struct GamepadScButtonRow
     uint8_t sc;
 };
 
-// Dpad Left -> SC=1 底盘；Dpad Up -> SC=2 Arm；Dpad Right -> SC=3 Gantry；Dpad Down 保留不动作。
-constexpr std::array<GamepadScButtonRow, 3> kGamepadScButtons{{
+// Dpad Left -> SC=1 底盘；Dpad Up -> SC=2 Arm；Dpad Right -> SC=3 Gantry；Dpad Down -> SC=4 Shoot。
+constexpr std::array<GamepadScButtonRow, 4> kGamepadScButtons{{
     {gamepad_buttons::kDpadLeft, kVirtualScChassis},
     {gamepad_buttons::kDpadUp, kVirtualScArm},
     {gamepad_buttons::kDpadRight, kVirtualScGantry},
-    // 预留：其他虚拟 SC 按钮
+    {gamepad_buttons::kDpadDown, kVirtualScShoot},
 }};
 
 struct GamepadSaToggleRow
@@ -313,6 +339,7 @@ OperatorOutput map_input_scene(
     out.gimbal_mode = scene_modes->gimbal_mode;
     out.arm_mode = lookup_arm_mode(scene, sb, scene_modes->arm_mode);
     out.gantry_mode = scene_modes->gantry_mode;
+    out.shooter_mode = scene_modes->shooter_mode;
 
     if (handover_blocked) {
         // 摇杆去向切换尚未回中：保留各机构场景默认模式（Swerve 仍为 VELOCITY、Arm 按 SB、
@@ -367,6 +394,12 @@ GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
             next.sb = row.to;
             break;
         }
+    }
+    if (next.sc != kVirtualScShoot) {
+        next.shooter_fric_armed = false;
+    } else if (current.sc == kVirtualScShoot &&
+        rising_edge(previous_buttons, current_buttons, gamepad_buttons::kLeftShoulder)) {
+        next.shooter_fric_armed = !next.shooter_fric_armed;
     }
     return next;
 }
@@ -467,9 +500,22 @@ OperatorOutput map_gamepad(
     const Vec2 right = normalize_gamepad_stick(
         raw.right_stick_x, raw.right_stick_y, config.deadband);
     const NormalizedSticks sticks{left.x, left.y, right.x, right.y};
-    return map_input_scene(
+    out = map_input_scene(
         kSourceGamepad, switches.sc, switches.sa, switches.sb,
         sticks, config.gamepad, zero_motion, handover_blocked);
+    if (switches.sc == kVirtualScShoot) {
+        // 摩擦轮预热状态在空闲(zero_motion)期间仍保持 FIRE_PRIME，避免瞄准停手超过 0.5s 自动掉速。
+        if (!switches.shooter_fric_armed) {
+            out.shooter_fire_mode = kFireStop;
+        } else if (!zero_motion && raw.right_trigger >= kFireTriggerThreshold) {
+            out.shooter_fire_mode = kFireBurst;
+        } else if (!zero_motion && (raw.buttons & gamepad_buttons::kRightShoulder) != 0U) {
+            out.shooter_fire_mode = kFireSingle;
+        } else {
+            out.shooter_fire_mode = kFirePrime;
+        }
+    }
+    return out;
 }
 
 }  // namespace engibot_manager

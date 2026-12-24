@@ -14,7 +14,7 @@
 #include <sensor_msgs/msg/imu.hpp>
 
 #include "engibot_controller_base/mechanism_controller_base.hpp"
-#include "swerve_controller/vehicle_observer.hpp"
+#include "swerve_controller/internal/vehicle_observer.hpp"
 #include "swerve_mpc_solver/swerve_mpc_solver.hpp"
 #include "swerve_mpc_solver/swerve_types.hpp"
 

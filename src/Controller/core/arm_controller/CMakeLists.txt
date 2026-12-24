@@ -23,8 +23,8 @@ find_package(sensor_msgs REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
     src/arm_controller.cpp
-    src/cartesian_motion.cpp
-    src/joint_motion.cpp
+    src/internal/cartesian_motion.cpp
+    src/internal/joint_motion.cpp
 )
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_include_directories(${PROJECT_NAME} PUBLIC

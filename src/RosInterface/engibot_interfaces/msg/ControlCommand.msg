@@ -30,3 +30,13 @@ geometry_msgs/Twist arm_twist
 uint8 gantry_mode
 float64 gantry_vx
 float64 gantry_vy
+
+# Shooter：MODE_HOLD 锁存发射头 pitch/yaw 并停火；MODE_VELOCITY 控制发射云台角速度（rad/s）与火控状态。
+uint8 FIRE_STOP=0
+uint8 FIRE_PRIME=1
+uint8 FIRE_SINGLE=2
+uint8 FIRE_BURST=3
+uint8 shooter_mode
+uint8 shooter_fire_mode
+float64 shooter_pitch_rate
+float64 shooter_yaw_rate

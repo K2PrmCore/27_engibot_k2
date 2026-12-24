@@ -204,6 +204,10 @@ private:
         msg.gimbal_yaw_rate = output.gimbal_yaw_rate;
         msg.gantry_vx = output.gantry_vx;
         msg.gantry_vy = output.gantry_vy;
+        msg.shooter_mode = output.shooter_mode;
+        msg.shooter_fire_mode = output.shooter_fire_mode;
+        msg.shooter_pitch_rate = output.shooter_pitch_rate;
+        msg.shooter_yaw_rate = output.shooter_yaw_rate;
         command_publisher_->publish(msg);
     }
 

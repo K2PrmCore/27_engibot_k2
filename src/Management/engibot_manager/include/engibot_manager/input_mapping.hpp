@@ -38,6 +38,7 @@ inline constexpr std::uint8_t kSwitchCenter = 3;
 inline constexpr std::uint8_t kVirtualScChassis = kSwitchLow;  // SC=1 底盘
 inline constexpr std::uint8_t kVirtualScArm = kSwitchHigh;  // SC=2 Arm
 inline constexpr std::uint8_t kVirtualScGantry = kSwitchCenter;  // SC=3 Gantry
+inline constexpr std::uint8_t kVirtualScShoot = 4;               // 仅 Gamepad 虚拟 SC=4 Shoot
 inline constexpr std::uint8_t kVirtualSaChassis = kSwitchLow;  // SA=1 两摇杆给底盘
 inline constexpr std::uint8_t kVirtualSaNoChassis = kSwitchHigh;  // SA=2 两摇杆不给底盘
 inline constexpr std::uint8_t kVirtualSbHold = kSwitchLow;  // SB=1 Hold
@@ -51,15 +52,17 @@ struct GamepadVirtualSwitches
     uint8_t sc{kVirtualScChassis};
     uint8_t sa{kVirtualSaChassis};
     uint8_t sb{kVirtualSbHold};
+    bool shooter_fric_armed{false};
 };
 
 // 摇杆去向（SC 场景 + SA 档位查表结果），ET08 与 Gamepad 共用。
 enum class InputStickDestination : std::uint8_t
 {
-    Idle,            // 两摇杆空闲（不产生机构物理量）
-    Chassis,         // 两摇杆给底盘（Swerve，车体系速度）
-    GantryVelocity,  // 右摇杆给龙门两轴速度
-    // 预留：后续 Shoot 等新去向在此追加，并在 input_mapping.cpp 加对应表行。
+    Idle,               // 两摇杆空闲（不产生机构物理量）
+    Chassis,            // 两摇杆给底盘（Swerve，车体系速度）
+    GantryVelocity,     // 右摇杆给龙门两轴速度
+    ShooterMoveAndAim,  // 左杆底盘平移 + 右杆发射头 pitch/yaw
+    ShooterAim,         // 右杆发射头 pitch/yaw，底盘保持零速度
 };
 
 // 单个输入源的轴符号/量程标定；ET08 与 Gamepad 的既有习惯分别保存在 MappingConfig.et08/.gamepad。
@@ -75,6 +78,10 @@ struct StickCalibration
     double gantry_max_vy{0.5};
     double gantry_vx_sign{1.0};
     double gantry_vy_sign{1.0};
+    double shooter_max_pitch_rate{1.5};
+    double shooter_max_yaw_rate{2.0};
+    double shooter_pitch_sign{1.0};
+    double shooter_yaw_sign{-1.0};
 };
 
 // 纯映射配置；ET08/Gamepad 的场景、模式、摇杆去向和轴绑定统一在
@@ -129,6 +136,8 @@ struct OperatorOutput
     uint8_t gimbal_mode{engibot_interfaces::command_constants::kModeDisabled};
     uint8_t arm_mode{engibot_interfaces::command_constants::kModeDisabled};
     uint8_t gantry_mode{engibot_interfaces::command_constants::kModeDisabled};
+    uint8_t shooter_mode{engibot_interfaces::command_constants::kModeDisabled};
+    uint8_t shooter_fire_mode{engibot_interfaces::command_constants::kFireStop};
     double chassis_vx{0.0};
     double chassis_vy{0.0};
     double chassis_wz{0.0};
@@ -141,6 +150,8 @@ struct OperatorOutput
     double gimbal_yaw_rate{0.0};
     double gantry_vx{0.0};
     double gantry_vy{0.0};
+    double shooter_pitch_rate{0.0};
+    double shooter_yaw_rate{0.0};
     uint64_t sequence{0};
     uint64_t authorization_generation{0};
 };

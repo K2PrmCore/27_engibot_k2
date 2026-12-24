@@ -1,5 +1,5 @@
-#ifndef ARM_CONTROLLER__LEADER_RECEIVER_HPP_
-#define ARM_CONTROLLER__LEADER_RECEIVER_HPP_
+#ifndef ARM_CONTROLLER__INTERNAL__LEADER_RECEIVER_HPP_
+#define ARM_CONTROLLER__INTERNAL__LEADER_RECEIVER_HPP_
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 #include <realtime_tools/realtime_buffer.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 
-#include "arm_controller/arm_types.hpp"
+#include "arm_controller/internal/arm_types.hpp"
 #include "engibot_controller_base/command_receiver.hpp"
 
 namespace engibot_controller
@@ -131,4 +131,4 @@ private:
 
 }  // namespace engibot_controller
 
-#endif  // ARM_CONTROLLER__LEADER_RECEIVER_HPP_
+#endif  // ARM_CONTROLLER__INTERNAL__LEADER_RECEIVER_HPP_

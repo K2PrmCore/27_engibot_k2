@@ -94,10 +94,7 @@ CallbackReturn DjiMotor::on_init(const hardware_interface::ComponentInfo & info)
         }
         zero_offset_rad_ = read_number(params, "zero_offset_rad", 0.0);
 
-        max_velocity_ = read_positive_required(params, "v_limit");
         max_torque_ = read_positive_required(params, "t_limit");
-        max_kp_ = read_positive_required(params, "max_kp");
-        max_kd_ = read_positive_required(params, "max_kd");
         max_temperature_ = read_number(params, "max_motor_temperature", 80.0);
         if (max_temperature_ <= 0.0) {
             throw std::invalid_argument("max_motor_temperature 必须为正");
@@ -254,12 +251,9 @@ CanWriteResult DjiMotor::write(std::unordered_map<std::uint32_t, struct can_fram
 
     const double pos_meas = state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)];
     const double vel_meas = state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)];
-    const double ratio_sq = gear_ratio_ * gear_ratio_;
-    const double kp_eff = std::clamp(kp, 0.0, max_kp_ * ratio_sq);
-    const double kd_eff = std::clamp(kd, 0.0, max_kd_ * ratio_sq);
 
-    const double joint_tau = kp_eff * (pos_cmd - pos_meas) +
-        kd_eff * (vel_cmd - vel_meas) + eff_cmd;
+    const double joint_tau = kp * (pos_cmd - pos_meas) +
+        kd * (vel_cmd - vel_meas) + eff_cmd;
     const double signed_ratio = direction_ * gear_ratio_;
     const double motor_tau = std::clamp(joint_tau / signed_ratio, -max_torque_, max_torque_);
     const long raw_long = std::lround((motor_tau / max_torque_) * raw_current_max_);

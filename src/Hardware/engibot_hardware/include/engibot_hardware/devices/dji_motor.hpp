@@ -79,10 +79,7 @@ private:
     double internal_gear_ratio_{3591.0 / 187.0};
     double raw_current_max_{16384.0};
     double zero_offset_rad_{0.0};
-    double max_velocity_{50.0};
     double max_torque_{6.337};
-    double max_kp_{500.0};
-    double max_kd_{5.0};
     double max_temperature_{80.0};
 
     bool encoder_initialized_{false};

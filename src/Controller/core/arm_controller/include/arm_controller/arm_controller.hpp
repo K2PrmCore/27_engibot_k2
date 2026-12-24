@@ -5,10 +5,10 @@
 #include <cstdint>
 #include <string>
 
-#include "arm_controller/arm_types.hpp"
-#include "arm_controller/cartesian_motion.hpp"
-#include "arm_controller/joint_motion.hpp"
-#include "arm_controller/leader_receiver.hpp"
+#include "arm_controller/internal/arm_types.hpp"
+#include "arm_controller/internal/cartesian_motion.hpp"
+#include "arm_controller/internal/joint_motion.hpp"
+#include "arm_controller/internal/leader_receiver.hpp"
 #include "arm_solver/arm_solver.hpp"
 #include "engibot_controller_base/mechanism_controller_base.hpp"
 

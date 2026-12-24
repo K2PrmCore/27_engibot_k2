@@ -1,0 +1,41 @@
+shooter_controller:
+  ros__parameters:
+    command_topic: "/robot/control"
+    joints:
+      - shooter_pitch_joint
+      - shooter_yaw_joint
+      - shooter_fric_left_joint
+      - shooter_fric_right_joint
+      - shooter_trigger_joint
+
+    # 发射云台（DM-J4340 pitch, DM-J4310-V1.1 yaw）
+    max_pitch_rate: 1.5
+    max_yaw_rate: 2.0
+    pitch_limits: [-0.35, 0.35]
+    yaw_limits: [-1.57, 1.57]
+    head_kp: [40.0, 25.0]
+    head_kd: [1.5, 1.0]
+    pitch_cos_gravity_torque: 0.0
+
+    # 双摩擦轮（参考 2026_hero_step shoot_task.c：一阶低通 + PI + 停火微反力防漏弹）
+    # 以下为实机待标定初值（约 4600 RPM 目标，3000 RPM 就绪）
+    friction_target_speed: 480.0
+    friction_ready_speed: 315.0
+    friction_speed_lpf_alpha: 0.15
+    friction_kd: 0.02
+    friction_ki: 0.05
+    friction_max_i_effort: 0.15
+    friction_anti_leak_effort: 0.005
+
+    # 拨弹盘（参考 2026_hero_step shoot_task.c：6 齿格位对齐单发 / 双门控连发 / 堵转反转脱困）
+    bullets_per_revolution: 6
+    trigger_pos_kp: 18.0
+    trigger_max_speed: 15.0
+    trigger_deadband_rad: 0.01
+    trigger_vel_kd: 0.8
+    trigger_vel_ki: 1.5
+    trigger_max_i_effort: 2.5
+    trigger_stall_speed_threshold: 2.0
+    trigger_stall_detect_s: 0.5
+    trigger_unjam_speed: 8.0
+    trigger_unjam_duration_s: 0.15

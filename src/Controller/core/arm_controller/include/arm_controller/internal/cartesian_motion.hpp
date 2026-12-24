@@ -1,10 +1,10 @@
-#ifndef ARM_CONTROLLER__CARTESIAN_MOTION_HPP_
-#define ARM_CONTROLLER__CARTESIAN_MOTION_HPP_
+#ifndef ARM_CONTROLLER__INTERNAL__CARTESIAN_MOTION_HPP_
+#define ARM_CONTROLLER__INTERNAL__CARTESIAN_MOTION_HPP_
 
 #include <array>
 #include <string>
 
-#include "arm_controller/arm_types.hpp"
+#include "arm_controller/internal/arm_types.hpp"
 #include "arm_solver/arm_solver.hpp"
 
 namespace engibot_controller
@@ -59,4 +59,4 @@ private:
 
 }  // namespace engibot_controller
 
-#endif  // ARM_CONTROLLER__CARTESIAN_MOTION_HPP_
+#endif  // ARM_CONTROLLER__INTERNAL__CARTESIAN_MOTION_HPP_

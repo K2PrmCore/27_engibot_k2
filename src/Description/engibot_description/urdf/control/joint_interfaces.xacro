@@ -10,11 +10,13 @@
         <xacro:property name="motor_params" value="${dm_table[motor_type] if is_dm else dji_table[motor_type]}"/>
         <param name="motor_vendor">${'DM' if is_dm else 'DJI'}</param>
         <param name="motor_type">${motor_type}</param>
-        <param name="p_limit">${motor_params['p_limit']}</param>
-        <param name="v_limit">${motor_params['v_limit']}</param>
         <param name="t_limit">${motor_params['t_limit']}</param>
-        <param name="max_kp">${motor_params['max_kp']}</param>
-        <param name="max_kd">${motor_params['max_kd']}</param>
+        <xacro:if value="${is_dm}">
+            <param name="p_limit">${motor_params['p_limit']}</param>
+            <param name="v_limit">${motor_params['v_limit']}</param>
+            <param name="max_kp">${motor_params['max_kp']}</param>
+            <param name="max_kd">${motor_params['max_kd']}</param>
+        </xacro:if>
         <xacro:if value="${is_dji}">
             <param name="internal_gear_ratio">${motor_params['internal_gear_ratio']}</param>
             <param name="raw_current_max">${motor_params['raw_current_max']}</param>
@@ -123,7 +125,7 @@
 
         <xacro:motor_joint
             name="${prefix}front_left_steer2dummy_joint"
-            motor_type="DM3507"
+            motor_type="DM-J3507-2EC"
             slave_id="0x05"
             master_id="0x15"
             direction="1"
@@ -131,7 +133,7 @@
 
         <xacro:motor_joint
             name="${prefix}rear_left_steer2dummy_joint"
-            motor_type="DM3507"
+            motor_type="DM-J3507-2EC"
             slave_id="0x06"
             master_id="0x16"
             direction="1"
@@ -139,7 +141,7 @@
 
         <xacro:motor_joint
             name="${prefix}rear_right_steer2dummy_joint"
-            motor_type="DM3507"
+            motor_type="DM-J3507-2EC"
             slave_id="0x07"
             master_id="0x17"
             direction="1"
@@ -147,7 +149,7 @@
 
         <xacro:motor_joint
             name="${prefix}front_right_steer2dummy_joint"
-            motor_type="DM3507"
+            motor_type="DM-J3507-2EC"
             slave_id="0x08"
             master_id="0x18"
             direction="1"
@@ -250,8 +252,58 @@
         <xacro:motor_joint
             name="${prefix}gantry_y_joint"
             motor_type="DM-J4310-2EC-V1.2"
-            slave_id="0x02"
-            master_id="0x12"
+            slave_id="0x0A"
+            master_id="0x1A"
+            gear_ratio="1.0"
+            direction="1"
+        />
+    </xacro:macro>
+
+    <xacro:macro name="Shooter_dm_joints" params="prefix:=''">
+        <xacro:motor_joint
+            name="${prefix}shooter_pitch_joint"
+            motor_type="DM-J4340-2EC-V1.1"
+            slave_id="0x0B"
+            master_id="0x1B"
+            gear_ratio="1.0"
+            direction="1"
+            position_continuous="false"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}shooter_yaw_joint"
+            motor_type="DM-J4310-2EC-V1.1"
+            slave_id="0x0C"
+            master_id="0x1C"
+            gear_ratio="1.0"
+            direction="1"
+            position_continuous="false"
+        />
+    </xacro:macro>
+
+    <!-- 3 个大疆发射电机型号与电调 ID 待最终实车选型确认；与 gantry_x_joint (esc_id=1) 共用经典 CAN 0x200 帧。 -->
+    <xacro:macro name="Shooter_dji_joints"
+        params="prefix:='' fric_motor_type:='M3508-DIRECT' trigger_motor_type:='M3508-P19'">
+        <xacro:motor_joint
+            name="${prefix}shooter_fric_left_joint"
+            motor_type="${fric_motor_type}"
+            esc_id="2"
+            gear_ratio="1.0"
+            direction="-1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}shooter_fric_right_joint"
+            motor_type="${fric_motor_type}"
+            esc_id="3"
+            gear_ratio="1.0"
+            direction="1"
+        />
+
+        <xacro:motor_joint
+            name="${prefix}shooter_trigger_joint"
+            motor_type="${trigger_motor_type}"
+            esc_id="4"
             gear_ratio="1.0"
             direction="1"
         />

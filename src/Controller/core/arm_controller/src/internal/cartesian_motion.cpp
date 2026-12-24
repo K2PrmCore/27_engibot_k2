@@ -1,4 +1,4 @@
-#include "arm_controller/cartesian_motion.hpp"
+#include "arm_controller/internal/cartesian_motion.hpp"
 
 #include "control_utils/dls_ik.hpp"
 #include "control_utils/so3.hpp"

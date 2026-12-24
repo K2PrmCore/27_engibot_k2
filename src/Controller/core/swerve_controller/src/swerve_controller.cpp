@@ -44,6 +44,18 @@ double elapsed_s(
     return std::chrono::duration<double>(now - then).count();
 }
 
+// Manager 已给出车体系速度。保留普通转向，只限制偏航角速度。
+bool compute_target(const BodyVelocity & requested, double max_wz, BodyVelocity & target)
+{
+    if (!std::all_of(requested.begin(), requested.end(),
+            [](double value) { return std::isfinite(value); })) {
+        return false;
+    }
+    target = requested;
+    target[2] = std::clamp(requested[2], -max_wz, max_wz);
+    return true;
+}
+
 }  // namespace
 
 SwerveController::SwerveController() = default;
@@ -282,7 +294,7 @@ bool SwerveController::update_mpc(
     const BodyVelocity requested{
         snapshot.chassis_vx, snapshot.chassis_vy, snapshot.chassis_wz};
     if (!std::isfinite(dt) || dt <= 0.0 ||
-        !swerve_mpc::compute_target(requested, max_wz_, target_velocity)) {
+        !compute_target(requested, max_wz_, target_velocity)) {
         invalidate_input();
         return false;
     }

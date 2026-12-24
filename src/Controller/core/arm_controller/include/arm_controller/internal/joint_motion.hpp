@@ -1,9 +1,9 @@
-#ifndef ARM_CONTROLLER__JOINT_MOTION_HPP_
-#define ARM_CONTROLLER__JOINT_MOTION_HPP_
+#ifndef ARM_CONTROLLER__INTERNAL__JOINT_MOTION_HPP_
+#define ARM_CONTROLLER__INTERNAL__JOINT_MOTION_HPP_
 
 #include <array>
 
-#include "arm_controller/arm_types.hpp"
+#include "arm_controller/internal/arm_types.hpp"
 #include "control_utils/quintic_trajectory.hpp"
 
 namespace engibot_controller
@@ -42,4 +42,4 @@ private:
 
 }  // namespace engibot_controller
 
-#endif  // ARM_CONTROLLER__JOINT_MOTION_HPP_
+#endif  // ARM_CONTROLLER__INTERNAL__JOINT_MOTION_HPP_

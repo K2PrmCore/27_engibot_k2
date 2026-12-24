@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<library path="shooter_controller">
+    <class
+        name="shooter_controller/ShooterController"
+        type="engibot_controller::ShooterController"
+        base_class_type="controller_interface::ControllerInterface">
+        <description>Merged 5-axis shooter controller (pitch, yaw, dual friction wheels, trigger feeder with unjam).</description>
+    </class>
+</library>

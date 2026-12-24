@@ -1,5 +1,5 @@
-#ifndef ARM_CONTROLLER__ARM_TYPES_HPP_
-#define ARM_CONTROLLER__ARM_TYPES_HPP_
+#ifndef ARM_CONTROLLER__INTERNAL__ARM_TYPES_HPP_
+#define ARM_CONTROLLER__INTERNAL__ARM_TYPES_HPP_
 
 #include <algorithm>
 #include <array>
@@ -81,4 +81,4 @@ inline bool within_joint_limits(
 
 }  // namespace engibot_controller
 
-#endif  // ARM_CONTROLLER__ARM_TYPES_HPP_
+#endif  // ARM_CONTROLLER__INTERNAL__ARM_TYPES_HPP_

@@ -2,8 +2,9 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
     <xacro:arg name="use_fake_hardware" default="false"/>
     <xacro:arg name="backend" default="hardware"/>
-    <xacro:arg name="gantry_x_can_port" default="can2"/>
-    <xacro:arg name="gantry_y_can_port" default="can3"/>
+    <xacro:arg name="chassis_can_port" default="can0"/>
+    <xacro:arg name="upper_dm_can_port" default="can1"/>
+    <xacro:arg name="dji_can_port" default="can2"/>
     <xacro:property name="backend" value="$(arg backend)"/>
 
     <xacro:include filename="geometry/mobile.xacro"/>
@@ -11,10 +12,8 @@
 
     <xacro:if value="${backend == 'hardware'}">
         <xacro:include filename="control/hardware_control.xacro"/>
-        <xacro:hardware_ros2_control name="Swerve" can_port="can0" can_fd="true"/>
-        <xacro:hardware_ros2_control name="Gimbal" can_port="can1" can_fd="true"/>
-        <xacro:hardware_ros2_control name="Arm" can_port="can1" can_fd="true"/>
-        <xacro:hardware_ros2_control name="GantryX" can_port="$(arg gantry_x_can_port)" can_fd="false"/>
-        <xacro:hardware_ros2_control name="GantryY" can_port="$(arg gantry_y_can_port)" can_fd="true"/>
+        <xacro:hardware_ros2_control name="ChassisCan" can_port="$(arg chassis_can_port)" can_fd="true"/>
+        <xacro:hardware_ros2_control name="UpperDmCan" can_port="$(arg upper_dm_can_port)" can_fd="true"/>
+        <xacro:hardware_ros2_control name="DjiCan" can_port="$(arg dji_can_port)" can_fd="false"/>
     </xacro:if>
 </robot>

@@ -1,4 +1,4 @@
-#include "swerve_controller/vehicle_observer.hpp"
+#include "swerve_controller/internal/vehicle_observer.hpp"
 
 #include <algorithm>
 #include <cmath>

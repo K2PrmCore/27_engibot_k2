@@ -11,26 +11,22 @@
                 <!-- Enable is a per-joint command interface; no enable topic is read. -->
             </hardware>
 
-            <xacro:if value="${name == 'Swerve'}">
+            <xacro:if value="${name == 'ChassisCan'}">
                 <xacro:Swerve_joints prefix="${prefix}"/>
             </xacro:if>
 
-            <xacro:if value="${name == 'Gimbal'}">
-                <xacro:Gimbal_joints prefix="${prefix}"/>
-            </xacro:if>
-
-            <xacro:if value="${name == 'Arm'}">
+            <xacro:if value="${name == 'UpperDmCan'}">
                 <!-- J1 单独反向。J1～J6 为有限位的转动关节，夹爪仍为连续轴。 -->
                 <xacro:Arm_joints prefix="${prefix}" default_direction="1" position_continuous="false"
                     include_effector="${include_effector}"/>
-            </xacro:if>
-
-            <xacro:if value="${name == 'GantryX'}">
-                <xacro:Gantry_x_joints prefix="${prefix}"/>
-            </xacro:if>
-
-            <xacro:if value="${name == 'GantryY'}">
+                <xacro:Gimbal_joints prefix="${prefix}"/>
                 <xacro:Gantry_y_joints prefix="${prefix}"/>
+                <xacro:Shooter_dm_joints prefix="${prefix}"/>
+            </xacro:if>
+
+            <xacro:if value="${name == 'DjiCan'}">
+                <xacro:Gantry_x_joints prefix="${prefix}"/>
+                <xacro:Shooter_dji_joints prefix="${prefix}"/>
             </xacro:if>
 
         </ros2_control>

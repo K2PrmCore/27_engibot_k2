@@ -1,4 +1,4 @@
-#include "arm_controller/joint_motion.hpp"
+#include "arm_controller/internal/joint_motion.hpp"
 
 #include <algorithm>
 #include <cmath>

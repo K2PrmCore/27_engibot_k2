@@ -1,5 +1,5 @@
-#ifndef SWERVE_CONTROLLER__VEHICLE_OBSERVER_HPP_
-#define SWERVE_CONTROLLER__VEHICLE_OBSERVER_HPP_
+#ifndef SWERVE_CONTROLLER__INTERNAL__VEHICLE_OBSERVER_HPP_
+#define SWERVE_CONTROLLER__INTERNAL__VEHICLE_OBSERVER_HPP_
 
 #include <array>
 #include <atomic>
@@ -14,13 +14,19 @@
 #include <realtime_tools/realtime_buffer.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 
-#include "swerve_controller/swerve_mode_target.hpp"
 #include "swerve_mpc_solver/swerve_mpc_solver.hpp"
+#include "swerve_mpc_solver/swerve_types.hpp"
 #include "swerve_vehicle_mhe/swerve_vehicle_mhe.hpp"
 
 namespace engibot_controller::swerve_mpc
 {
 
+using swerve_mpc_solver::BodyVelocity;
+using swerve_mpc_solver::Feedback;
+using swerve_mpc_solver::JointValues;
+using swerve_mpc_solver::ModuleValues;
+using swerve_mpc_solver::joint_count;
+using swerve_mpc_solver::module_count;
 using swerve_mpc_solver::Solution;
 using swerve_mpc_solver::Solver;
 using swerve_mpc_solver::SolverDiagnostics;
@@ -95,4 +101,4 @@ private:
 
 }  // namespace engibot_controller::swerve_mpc
 
-#endif  // SWERVE_CONTROLLER__VEHICLE_OBSERVER_HPP_
+#endif  // SWERVE_CONTROLLER__INTERNAL__VEHICLE_OBSERVER_HPP_

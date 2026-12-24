@@ -462,7 +462,8 @@ private:
             snapshot.chassis_vx, snapshot.chassis_vy, snapshot.chassis_wz,
             snapshot.arm_vx, snapshot.arm_vy, snapshot.arm_vz,
             snapshot.arm_wx, snapshot.arm_wy, snapshot.arm_wz,
-            snapshot.gimbal_yaw_rate, snapshot.gantry_vx, snapshot.gantry_vy};
+            snapshot.gimbal_yaw_rate, snapshot.gantry_vx, snapshot.gantry_vy,
+            snapshot.shooter_pitch_rate, snapshot.shooter_yaw_rate};
         return std::all_of(
             std::begin(values), std::end(values),
             [](double value) { return std::isfinite(value); });

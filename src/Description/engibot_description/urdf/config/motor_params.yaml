@@ -84,4 +84,14 @@ DJI_MOTOR:
     internal_gear_ratio: 19.20320856  # 3591 / 187 行星减速箱
     raw_current_max: 16384            # C620 电调 [-16384, 16384] <-> [-20A, 20A]
 
+  M3508-DIRECT:
+    t_limit: 0.33
+    internal_gear_ratio: 1.0          # 拆减速箱直驱摩擦轮转子
+    raw_current_max: 16384            # C620 电调 [-16384, 16384] <-> [-20A, 20A]
+
+  M2006-P36:
+    t_limit: 1.0
+    internal_gear_ratio: 36.0         # 36:1 行星减速箱
+    raw_current_max: 10000            # C610 电调 [-10000, 10000] <-> [-10A, 10A]
+
 

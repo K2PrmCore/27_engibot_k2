@@ -36,6 +36,8 @@ struct ControlCommandSnapshot
     uint8_t gimbal_mode{0};
     uint8_t arm_mode{0};
     uint8_t gantry_mode{0};
+    uint8_t shooter_mode{0};
+    uint8_t shooter_fire_mode{0};
     double chassis_vx{0.0};
     double chassis_vy{0.0};
     double chassis_wz{0.0};
@@ -48,6 +50,8 @@ struct ControlCommandSnapshot
     double gimbal_yaw_rate{0.0};
     double gantry_vx{0.0};
     double gantry_vy{0.0};
+    double shooter_pitch_rate{0.0};
+    double shooter_yaw_rate{0.0};
     TimePoint received_at{};
 };
 
@@ -102,6 +106,8 @@ public:
         snapshot.gimbal_mode = message.gimbal_mode;
         snapshot.arm_mode = message.arm_mode;
         snapshot.gantry_mode = message.gantry_mode;
+        snapshot.shooter_mode = message.shooter_mode;
+        snapshot.shooter_fire_mode = message.shooter_fire_mode;
         snapshot.chassis_vx = message.chassis_twist.linear.x;
         snapshot.chassis_vy = message.chassis_twist.linear.y;
         snapshot.chassis_wz = message.chassis_twist.angular.z;
@@ -114,6 +120,8 @@ public:
         snapshot.gimbal_yaw_rate = message.gimbal_yaw_rate;
         snapshot.gantry_vx = message.gantry_vx;
         snapshot.gantry_vy = message.gantry_vy;
+        snapshot.shooter_pitch_rate = message.shooter_pitch_rate;
+        snapshot.shooter_yaw_rate = message.shooter_yaw_rate;
         snapshot.received_at = received_at;
         return true;
     }

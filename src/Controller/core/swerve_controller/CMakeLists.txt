@@ -19,7 +19,7 @@ find_package(Threads REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
     src/swerve_controller.cpp
-    src/vehicle_observer.cpp
+    src/internal/vehicle_observer.cpp
 )
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

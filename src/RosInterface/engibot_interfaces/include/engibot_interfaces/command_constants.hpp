@@ -29,6 +29,21 @@ static_assert(kModeTeleop == engibot_interfaces::msg::ControlCommand::MODE_TELEO
 static_assert(kModeJointFollow == engibot_interfaces::msg::ControlCommand::MODE_JOINT_FOLLOW,
     "MODE_JOINT_FOLLOW 必须与 ControlCommand.msg 一致");
 
+// 发射火控模式编码；消息常量与 C++ 常量在编译期保持一致。
+inline constexpr std::uint8_t kFireStop = 0;
+inline constexpr std::uint8_t kFirePrime = 1;
+inline constexpr std::uint8_t kFireSingle = 2;
+inline constexpr std::uint8_t kFireBurst = 3;
+
+static_assert(kFireStop == engibot_interfaces::msg::ControlCommand::FIRE_STOP,
+    "FIRE_STOP 必须与 ControlCommand.msg 一致");
+static_assert(kFirePrime == engibot_interfaces::msg::ControlCommand::FIRE_PRIME,
+    "FIRE_PRIME 必须与 ControlCommand.msg 一致");
+static_assert(kFireSingle == engibot_interfaces::msg::ControlCommand::FIRE_SINGLE,
+    "FIRE_SINGLE 必须与 ControlCommand.msg 一致");
+static_assert(kFireBurst == engibot_interfaces::msg::ControlCommand::FIRE_BURST,
+    "FIRE_BURST 必须与 ControlCommand.msg 一致");
+
 inline constexpr const char * kSourceGamepad = "gamepad";
 inline constexpr const char * kSourceEt08 = "et08";
 
