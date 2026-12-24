@@ -5,7 +5,8 @@
 #include <cstddef>
 #include <cstdint>
 
-// Versioned little-endian UDP frame from the Windows XInput capture script.
+// Versioned little-endian UDP frame sent by the gamepad capture tools
+// (Linux joydev or Windows XInput).
 // Layout (48 bytes):
 //   0  uint32 magic "EGPB"
 //   4  uint8  version (2)

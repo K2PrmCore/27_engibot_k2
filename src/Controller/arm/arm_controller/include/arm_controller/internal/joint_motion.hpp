@@ -4,7 +4,7 @@
 #include <array>
 
 #include "arm_controller/internal/arm_types.hpp"
-#include "control_utils/quintic_trajectory.hpp"
+#include "arm_controller/internal/quintic_trajectory.hpp"
 
 namespace engibot_controller
 {

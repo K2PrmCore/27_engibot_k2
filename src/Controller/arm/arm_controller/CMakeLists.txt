@@ -7,11 +7,12 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
-find_package(arm_solver REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(pinocchio REQUIRED)
+find_package(yaml-cpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(controller_interface REQUIRED)
-find_package(control_utils REQUIRED)
 find_package(engibot_controller_base REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(engibot_interfaces REQUIRED)
@@ -25,6 +26,7 @@ add_library(${PROJECT_NAME} SHARED
     src/arm_controller.cpp
     src/internal/cartesian_motion.cpp
     src/internal/joint_motion.cpp
+    src/internal/arm_solver.cpp
 )
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -33,11 +35,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 ament_target_dependencies(${PROJECT_NAME}
     ament_index_cpp
-    arm_solver
     controller_interface
     std_msgs
     geometry_msgs
-    control_utils
     engibot_controller_base
     hardware_interface
     engibot_interfaces
@@ -46,6 +46,12 @@ ament_target_dependencies(${PROJECT_NAME}
     rclcpp_lifecycle
     realtime_tools
     sensor_msgs
+)
+
+target_link_libraries(${PROJECT_NAME}
+        Eigen3::Eigen
+        pinocchio::pinocchio
+        yaml-cpp
 )
 
 pluginlib_export_plugin_description_file(controller_interface arm_controller.xml)
@@ -63,11 +69,9 @@ ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_include_directories(include)
 ament_export_dependencies(
     ament_index_cpp
-    arm_solver
     controller_interface
     std_msgs
     geometry_msgs
-    control_utils
     engibot_controller_base
     hardware_interface
     engibot_interfaces
@@ -75,6 +79,7 @@ ament_export_dependencies(
     rclcpp
     rclcpp_lifecycle
     realtime_tools
-    sensor_msgs)
+    sensor_msgs
+    Eigen3)
 
 ament_package()

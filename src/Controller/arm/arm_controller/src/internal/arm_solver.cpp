@@ -1,4 +1,4 @@
-#include "arm_solver/arm_solver.hpp"
+#include "arm_controller/internal/arm_solver.hpp"
 
 #include <algorithm>
 #include <cmath>

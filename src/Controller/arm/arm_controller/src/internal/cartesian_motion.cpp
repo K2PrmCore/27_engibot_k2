@@ -1,7 +1,7 @@
 #include "arm_controller/internal/cartesian_motion.hpp"
 
-#include "control_utils/dls_ik.hpp"
-#include "control_utils/so3.hpp"
+#include "arm_controller/internal/dls_ik.hpp"
+#include "arm_controller/internal/so3.hpp"
 
 #include <algorithm>
 #include <cmath>

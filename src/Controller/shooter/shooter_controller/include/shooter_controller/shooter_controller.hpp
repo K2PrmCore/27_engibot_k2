@@ -45,6 +45,7 @@ private:
         std::uint8_t mode, const CommandSnapshot & snapshot,
         const Feedback & feedback, double dt, JointCommands & commands) override;
 
+    //
     void reset_fire_state();
     void update_head(
         std::uint8_t mode, const CommandSnapshot & snapshot,

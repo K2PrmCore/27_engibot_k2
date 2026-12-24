@@ -62,5 +62,11 @@ install(TARGETS engibot_input_core et08_input keyboard_input gamepad_input
 install(DIRECTORY et08/include/ gamepad/include/ keyboard/include/
     DESTINATION include
 )
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+# 输入端独立测试工具：采集器（joydev -> EGPB UDP）与监视器（InputState 可视化）
+install(FILES gamepad/tools/gamepad_protocol.py
+    DESTINATION share/${PROJECT_NAME}/gamepad_tools)
+install(PROGRAMS gamepad/tools/gamepad_capture_linux.py gamepad/tools/gamepad_monitor.py
+    DESTINATION share/${PROJECT_NAME}/gamepad_tools)
 
 ament_package()

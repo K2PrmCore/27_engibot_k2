@@ -76,7 +76,7 @@ ArmController::CallbackReturn ArmController::configure_controller()
             "/urdf/engibot_arm_dynamic.urdf";
     }
     if (dynamics_param_path.empty()) {
-        dynamics_param_path = ament_index_cpp::get_package_share_directory("arm_solver") +
+        dynamics_param_path = ament_index_cpp::get_package_share_directory("arm_controller") +
             "/config/engibot_arm_dynamic_config.yaml";
     }
     std::string error;

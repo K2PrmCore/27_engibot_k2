@@ -9,7 +9,7 @@
 #include "arm_controller/internal/cartesian_motion.hpp"
 #include "arm_controller/internal/joint_motion.hpp"
 #include "arm_controller/internal/leader_receiver.hpp"
-#include "arm_solver/arm_solver.hpp"
+#include "arm_controller/internal/arm_solver.hpp"
 #include "engibot_controller_base/mechanism_controller_base.hpp"
 
 namespace engibot_controller

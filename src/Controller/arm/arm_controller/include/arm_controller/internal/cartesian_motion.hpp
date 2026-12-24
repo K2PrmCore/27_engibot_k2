@@ -5,7 +5,7 @@
 #include <string>
 
 #include "arm_controller/internal/arm_types.hpp"
-#include "arm_solver/arm_solver.hpp"
+#include "arm_controller/internal/arm_solver.hpp"
 
 namespace engibot_controller
 {

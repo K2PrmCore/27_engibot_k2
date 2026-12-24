@@ -143,7 +143,7 @@ def decode_packet(data):
 
 
 class GamepadSender:
-    """Windows-source event memory used by gamepad_capture.py and offline tests.
+    """Sender event memory shared by the gamepad capture tools and offline tests.
 
     Increments disable_seq once on each connected B press edge and once on each
     connected -> disconnected transition. The counter is copied into every
