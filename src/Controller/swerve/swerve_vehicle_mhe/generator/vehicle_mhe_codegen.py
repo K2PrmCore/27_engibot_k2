@@ -15,11 +15,13 @@ Unobservable parameters are frozen by the runtime at their prior; all other
 parameters are optimized jointly with the entire state/force trajectory.
 """
 from pathlib import Path
+import os as _os
 import sys
 import numpy as np
 
 # Read the shared chassis physical parameters and geometry.
 SHARED_PARAMETERS_DIR = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[5]  # .../27_engibot_k2（修复 main() 未定义 ROOT）
 if str(SHARED_PARAMETERS_DIR) not in sys.path:
     sys.path.insert(0, str(SHARED_PARAMETERS_DIR))
 from swerve_parameters import (
@@ -113,7 +115,11 @@ def build_ocp(export_dir, horizon=N):
     opt.nlp_solver_tol_ineq = 1e-5
     opt.nlp_solver_tol_comp = 1e-5
     opt.qp_solver = 'PARTIAL_CONDENSING_HPIPM'
-    opt.qp_solver_cond_N = min(5, horizon)
+    # 2026-12-26: N=20 时 min(5, horizon) 会把 20 个区间 partial-condense 成 5 块稠密大 QP，
+    # RDK X5(A55) 上单次 MHE 求解 ~127ms；默认改为不 condense（cond_N=horizon），
+    # 可用环境变量 MHE_COND_N 覆盖做单变量对比（留痕见板端 worklog/2026-12-26.md）。
+    cond_n_env = _os.environ.get("MHE_COND_N", "").strip()
+    opt.qp_solver_cond_N = int(cond_n_env) if cond_n_env else horizon
     opt.qp_solver_ric_alg = 0
     opt.qp_solver_cond_ric_alg = 0
     opt.qp_solver_iter_max = 100

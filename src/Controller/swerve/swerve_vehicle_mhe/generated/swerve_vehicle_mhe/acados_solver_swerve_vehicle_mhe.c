@@ -464,18 +464,6 @@ void swerve_vehicle_mhe_acados_create_setup_nlp_in_numerical_values(swerve_vehic
         cost_scaling[6] = 1;
         cost_scaling[7] = 1;
         cost_scaling[8] = 1;
-        cost_scaling[9] = 1;
-        cost_scaling[10] = 1;
-        cost_scaling[11] = 1;
-        cost_scaling[12] = 1;
-        cost_scaling[13] = 1;
-        cost_scaling[14] = 1;
-        cost_scaling[15] = 1;
-        cost_scaling[16] = 1;
-        cost_scaling[17] = 1;
-        cost_scaling[18] = 1;
-        cost_scaling[19] = 1;
-        cost_scaling[20] = 1;
         for (int i = 0; i <= N; i++)
         {
             ocp_nlp_cost_model_set(nlp_config, nlp_dims, nlp_in, i, "scaling", &cost_scaling[i]);
@@ -966,7 +954,7 @@ static void swerve_vehicle_mhe_acados_create_set_opts(swerve_vehicle_mhe_solver_
     ocp_nlp_solver_opts_set(nlp_config, nlp_opts, "levenberg_marquardt", &levenberg_marquardt);
 
     /* options QP solver */
-    int qp_solver_cond_N;const int qp_solver_cond_N_ori = 5;
+    int qp_solver_cond_N;const int qp_solver_cond_N_ori = 8;
     qp_solver_cond_N = N < qp_solver_cond_N_ori ? N : qp_solver_cond_N_ori; // use the minimum value here
     ocp_nlp_solver_opts_set(nlp_config, nlp_opts, "qp_cond_N", &qp_solver_cond_N);
 

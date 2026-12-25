@@ -19,7 +19,8 @@
 
 namespace swerve_mhe {
 namespace {
-constexpr int horizon_steps = 20, node_count = horizon_steps + 1;
+// 2026-12-26: 路线B 缩窗 20 -> 8（X5 上 N=20 单次求解 ~104ms 太慢；与生成的 SWERVE_VEHICLE_MHE_N=8 对应，\n// 不一致时下方 static_assert 会编译失败）。
+constexpr int horizon_steps = 8, node_count = horizon_steps + 1;
 constexpr int NX = 50, NU = 30, NP = 19, NY = 56, NY0 = 106, NYE = 24;
 using State = std::array<double, NX>;
 using model::mx;

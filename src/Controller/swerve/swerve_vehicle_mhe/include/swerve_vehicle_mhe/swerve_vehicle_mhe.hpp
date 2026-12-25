@@ -38,7 +38,7 @@ public:
     };
 
     struct Config {
-        std::size_t horizon{20};  // 保留区间数；OCP 为 20 个区间、21 个节点
+        std::size_t horizon{8};  // 保留区间数；OCP 为 8 个区间、9 个节点（2026-12-26 缩窗，原 20）
         double max_gap_s{0.1};
         double wheel_deadband{model::wheel_deadband};
         double steer_deadband{model::steer_deadband};
