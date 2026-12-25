@@ -180,7 +180,8 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     feedback.ID = frame.data[0] & 0x0F;
     if(feedback.ID != (slave_id_ & 0x0F)){ return CanReadResult::NOT_FOR_ME; }
 
-    feedback.ERR = static_cast<MotorStatus>(frame.data[0] >> 4);
+    // 实车固件 MIT 反馈帧 data[0] 为 slave_id 回显（0x01~0x08 / 0x11~0x13），不含状态位；
+    // 使能/故障状态不再从反馈帧解读，改由 write() 记录的使能意图给出，温度保护仍走下方过温分支。
     feedback.PositionFdb = (frame.data[1] << 8) | frame.data[2];
     feedback.SpeedFdb = (frame.data[3] << 4) | (frame.data[4] >> 4);
     feedback.TorqueFdb = ((frame.data[4] & 0x0F) << 8) | frame.data[5];
@@ -193,7 +194,9 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     double tem_mos = static_cast<double>(feedback.TemMOS);
     double tem_rotor = static_cast<double>(feedback.TemRotor);
 
-    const MotorStatus status = feedback.ERR;
+    const MotorStatus status = commanded_enable_.load()
+        ? MotorStatus::OK_ENABLE
+        : MotorStatus::ERR_DISABLE;
 
     // 温度过高保护
     MotorStatus effective_status = status;
@@ -226,18 +229,18 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_ROTOR)] = tem_rotor;
     state_interfaces_[static_cast<std::size_t>(StateIndex::ERROR)] = error_label;
 
-    if (status == MotorStatus::OK_ENABLE) {
+    if (effective_status == MotorStatus::OK_ENABLE) {
         enabled_.store(true);
         error_occurred_ = false;
     } else {
         enabled_.store(false);
-        if (status != MotorStatus::ERR_DISABLE) {
+        if (effective_status != MotorStatus::ERR_DISABLE) {
             error_occurred_ = true;
             RCLCPP_WARN_THROTTLE(
                 *get_logger(), *get_clock(), 2000,
                 "DM 电机 %s 发生错误，错误码：0x%X (%s)",
-                get_name().c_str(), static_cast<int>(status),
-                status_name(status).c_str());
+                get_name().c_str(), static_cast<int>(effective_status),
+                status_name(effective_status).c_str());
         } else {
             error_occurred_ = false;
         }
@@ -266,6 +269,8 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
 
     const double enable = command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)];
     // Only exactly 1.0 enables; 0 and invalid values request disable.
+    // 记录使能意图，read() 以此生成 error_label（反馈帧内无状态位）。
+    commanded_enable_.store(enable == 1.0);
     if (enable != 1.0) {
         // 失能态下若存在历史硬件故障码，交替发送清错帧(0xFB)与失能帧(0xFD)，
         // 使瞬态故障消失后能回到 ERR_DISABLE(0)，避免死锁；安全锁存由上层代次保证。

@@ -87,6 +87,9 @@ public:
 
 protected:
     std::atomic<bool> enabled_{false};
+    // 使能意图：write() 收到 enable=1.0 置位。实车固件反馈帧无状态位，
+    // error_label/enabled_ 由该意图推导，不再从反馈帧解读。
+    std::atomic<bool> commanded_enable_{false};
     std::vector<double> state_interfaces_;
     std::vector<double> command_interfaces_;
 
