@@ -3,6 +3,8 @@
     <xacro:include filename="arm.xacro"/>
     <xacro:include filename="gimbal.xacro"/>
     <xacro:include filename="swerve.xacro"/>
+    <xacro:include filename="gantry.xacro"/>
+    <xacro:include filename="shooter.xacro"/>
 
     <!-- 各入口共用整车装配，只有需要关节阻尼的入口提供参数文件。 -->
     <xacro:macro name="mobile_geometry"
@@ -12,5 +14,8 @@
             dynamics_file="${gimbal_dynamics_file}"/>
         <xacro:arm mount_joint="false" include_effector="${include_effector}"
             dynamics_file="${arm_dynamics_file}"/>
+        <!-- 上装：龙门架固定在车体坐标系，发射头挂在 gantry_x_link 末端（frog 迁移）。 -->
+        <xacro:gantry parent_link="dummy_link"/>
+        <xacro:shooter parent_link="gantry_x_link"/>
     </xacro:macro>
 </robot>

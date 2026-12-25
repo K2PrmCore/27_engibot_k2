@@ -1,0 +1,15 @@
+controller_manager:
+  ros__parameters:
+    # 仅上装（gantry + shooter）独立 bringup，不与底盘 bringup 同时运行。
+    # gantry（龙门双轴）与 shooter（发射 5 轴）同在一个 CM 下，取 250Hz（shooter 设计频率）；
+    # 旧 frog gantry 为 1000Hz，若实车需要更高频率再拆独立 CM 或提高本值（注意 X5 负载）。
+    update_rate: 250
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    gantry_controller:
+      type: gantry_controller/GantryController
+
+    shooter_controller:
+      type: shooter_controller/ShooterController

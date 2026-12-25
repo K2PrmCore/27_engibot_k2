@@ -2,7 +2,9 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <xacro:include filename="$(find engibot_description)/urdf/control/joint_interfaces.xacro"/>
 
-    <xacro:macro name="hardware_ros2_control" params="name can_port can_fd:=true prefix:='' include_effector:=true">
+    <!-- include_arm / include_gimbal 仅用于上装台架入口（engibot_upper_urdf.xacro）：
+         不装 arm/gimbal 时可关掉它们的关节声明，避免硬件层去轮询不存在的电机。 -->
+    <xacro:macro name="hardware_ros2_control" params="name can_port can_fd:=true prefix:='' include_effector:=true include_arm:=true include_gimbal:=true">
         <ros2_control name="${name}" type="system">
             <hardware>
                 <plugin>engibot_hardware/EngibotHardwareSystem</plugin>
@@ -17,9 +19,13 @@
 
             <xacro:if value="${name == 'UpperDmCan'}">
                 <!-- J1 单独反向。J1～J6 为有限位的转动关节，夹爪仍为连续轴。 -->
-                <xacro:Arm_joints prefix="${prefix}" default_direction="1" position_continuous="false"
-                    include_effector="${include_effector}"/>
-                <xacro:Gimbal_joints prefix="${prefix}"/>
+                <xacro:if value="${include_arm}">
+                    <xacro:Arm_joints prefix="${prefix}" default_direction="1" position_continuous="false"
+                        include_effector="${include_effector}"/>
+                </xacro:if>
+                <xacro:if value="${include_gimbal}">
+                    <xacro:Gimbal_joints prefix="${prefix}"/>
+                </xacro:if>
                 <xacro:Gantry_y_joints prefix="${prefix}"/>
                 <xacro:Shooter_dm_joints prefix="${prefix}"/>
             </xacro:if>

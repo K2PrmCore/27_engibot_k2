@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_upper">
+    <!-- 仅上装（gantry + shooter）入口：只装配龙门架/发射机构几何 + UpperDmCan/DjiCan 两条总线，
+         不初始化底盘、arm、gimbal，台架可单独给上装上电调试。
+         几何链：dummy_link → gantry_mount → gantry_y → gantry_x → shooter_mount → pitch → yaw → fric/trigger。
+         全车入口见 engibot_urdf.xacro；纯底盘入口见 engibot_chassis_urdf.xacro。 -->
+    <xacro:arg name="upper_dm_can_port" default="can1"/>
+    <xacro:arg name="dji_can_port" default="can2"/>
+
+    <!-- 上装台架没有底盘质量体，dummy_link 仅作为根坐标系。 -->
+    <link name="dummy_link"/>
+
+    <xacro:include filename="geometry/gantry.xacro"/>
+    <xacro:include filename="geometry/shooter.xacro"/>
+    <xacro:gantry parent_link="dummy_link"/>
+    <xacro:shooter parent_link="gantry_x_link"/>
+
+    <xacro:include filename="control/hardware_control.xacro"/>
+    <xacro:hardware_ros2_control name="UpperDmCan" can_port="$(arg upper_dm_can_port)" can_fd="true"
+        include_arm="false" include_gimbal="false"/>
+    <xacro:hardware_ros2_control name="DjiCan" can_port="$(arg dji_can_port)" can_fd="false"
+        include_arm="false" include_gimbal="false"/>
+</robot>

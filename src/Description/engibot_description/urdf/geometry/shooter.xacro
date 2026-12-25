@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- 发射机构（自 frog 2027_engibot-jeston 迁移，按 k2 构型拆分）：
+         k2 把旧 gantry 的 yaw/pitch 划入发射头（pitch=DM-J4340-2EC-V1.1 0x0B，
+         yaw=DM-J4310-2EC-V1.1 0x0C），另含双摩擦轮（M3508 直驱，esc 2/3）和拨弹盘
+         （M3508-P19，esc 4）。限位取自 shooter_controller.yaml：pitch ±0.35、yaw ±1.57 rad。
+         质量/惯量/外形与安装位置为占位估算（frog 旧 URDF 无几何），待实机标定。 -->
+    <xacro:macro name="shooter" params="parent_link:=dummy_link mount_joint:=true
+            mount_xyz:='0 0 0' mount_rpy:='0 0 0'">
+
+        <xacro:if value="${mount_joint}">
+            <joint name="shooter_mount_joint" type="fixed">
+                <parent link="${parent_link}"/>
+                <child link="shooter_base_link"/>
+                <origin xyz="${mount_xyz}" rpy="${mount_rpy}"/>
+            </joint>
+        </xacro:if>
+
+        <link name="shooter_base_link">
+            <inertial>
+                <origin xyz="0 0 0.03"/>
+                <mass value="0.5"/>
+                <inertia ixx="0.00065" ixy="0" ixz="0" iyy="0.00089" iyz="0" izz="0.00099"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0.03"/>
+                <geometry><box size="0.14 0.10 0.06"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.03"/>
+                <geometry><box size="0.14 0.10 0.06"/></geometry>
+            </collision>
+        </link>
+
+        <!-- 发射云台 pitch：DM-J4340-2EC-V1.1，绕 Y 轴，限位 ±0.35 rad -->
+        <link name="shooter_pitch_link">
+            <inertial>
+                <origin xyz="0 0 0.05"/>
+                <mass value="0.6"/>
+                <inertia ixx="0.00075" ixy="0" ixz="0" iyy="0.00060" iyz="0" izz="0.00085"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0.05"/>
+                <geometry><box size="0.10 0.12 0.10"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.05"/>
+                <geometry><box size="0.10 0.12 0.10"/></geometry>
+            </collision>
+        </link>
+        <joint name="shooter_pitch_joint" type="revolute">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="shooter_base_link"/>
+            <child link="shooter_pitch_link"/>
+            <axis xyz="0 1 0"/>
+            <limit lower="-0.35" upper="0.35" effort="40.0" velocity="11.7"/>
+        </joint>
+
+        <!-- 发射云台 yaw：DM-J4310-2EC-V1.1，绕 Z 轴，限位 ±1.57 rad -->
+        <link name="shooter_yaw_link">
+            <inertial>
+                <origin xyz="0.03 0 0.01"/>
+                <mass value="0.45"/>
+                <inertia ixx="0.00055" ixy="0" ixz="0" iyy="0.00060" iyz="0" izz="0.00045"/>
+            </inertial>
+            <visual>
+                <origin xyz="0.03 0 0.01"/>
+                <geometry><box size="0.12 0.10 0.05"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0.03 0 0.01"/>
+                <geometry><box size="0.12 0.10 0.05"/></geometry>
+            </collision>
+        </link>
+        <joint name="shooter_yaw_joint" type="revolute">
+            <origin xyz="0 0 0.10" rpy="0 0 0"/>
+            <parent link="shooter_pitch_link"/>
+            <child link="shooter_yaw_link"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="-1.57" upper="1.57" effort="7.0" velocity="41.9"/>
+        </joint>
+
+        <!-- 双摩擦轮：M3508-DIRECT（esc 2 左 / esc 3 右），连续轴 -->
+        <link name="shooter_fric_left_link">
+            <inertial>
+                <origin xyz="0 0 0"/>
+                <mass value="0.12"/>
+                <inertia ixx="0.00007" ixy="0" ixz="0" iyy="0.00007" iyz="0" izz="0.00011"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0"/>
+                <geometry><cylinder radius="0.030" length="0.025"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0"/>
+                <geometry><cylinder radius="0.030" length="0.025"/></geometry>
+            </collision>
+        </link>
+        <joint name="shooter_fric_left_joint" type="continuous">
+            <origin xyz="0.10 0.045 0.01" rpy="0 0 0"/>
+            <parent link="shooter_yaw_link"/>
+            <child link="shooter_fric_left_link"/>
+            <axis xyz="0 0 1"/>
+        </joint>
+
+        <link name="shooter_fric_right_link">
+            <inertial>
+                <origin xyz="0 0 0"/>
+                <mass value="0.12"/>
+                <inertia ixx="0.00007" ixy="0" ixz="0" iyy="0.00007" iyz="0" izz="0.00011"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0"/>
+                <geometry><cylinder radius="0.030" length="0.025"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0"/>
+                <geometry><cylinder radius="0.030" length="0.025"/></geometry>
+            </collision>
+        </link>
+        <joint name="shooter_fric_right_joint" type="continuous">
+            <origin xyz="0.10 -0.045 0.01" rpy="0 0 0"/>
+            <parent link="shooter_yaw_link"/>
+            <child link="shooter_fric_right_link"/>
+            <axis xyz="0 0 1"/>
+        </joint>
+
+        <!-- 拨弹盘：M3508-P19（esc 4），连续轴 -->
+        <link name="shooter_trigger_link">
+            <inertial>
+                <origin xyz="0 0 0"/>
+                <mass value="0.25"/>
+                <inertia ixx="0.00025" ixy="0" ixz="0" iyy="0.00025" iyz="0" izz="0.00045"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0"/>
+                <geometry><cylinder radius="0.045" length="0.020"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0"/>
+                <geometry><cylinder radius="0.045" length="0.020"/></geometry>
+            </collision>
+        </link>
+        <joint name="shooter_trigger_joint" type="continuous">
+            <origin xyz="-0.04 0 -0.02" rpy="0 0 0"/>
+            <parent link="shooter_yaw_link"/>
+            <child link="shooter_trigger_link"/>
+            <axis xyz="0 0 1"/>
+        </joint>
+    </xacro:macro>
+</robot>

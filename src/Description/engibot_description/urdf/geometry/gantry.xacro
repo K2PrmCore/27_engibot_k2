@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- 龙门架（自 frog 2027_engibot-jeston 迁移）：Y（DM-J4310 同步带，slave 0x0A）→ X
+         （M3508+C620 齿条，esc 1）两个移动轴。行程沿用旧版 gantry.xacro 的 0~0.3 m；
+         质量/惯量/外形为占位估算（frog 旧 URDF 无质量/网格），待实机称重或 CAD 替换。
+         关节名与控制接口一一对应：Gantry_y_joints / Gantry_x_joints（control/joint_interfaces.xacro）。 -->
+    <xacro:macro name="gantry" params="parent_link:=dummy_link mount_joint:=true
+            mount_xyz:='0 0 0' mount_rpy:='0 0 0'">
+
+        <xacro:if value="${mount_joint}">
+            <joint name="gantry_mount_joint" type="fixed">
+                <parent link="${parent_link}"/>
+                <child link="gantry_base_link"/>
+                <origin xyz="${mount_xyz}" rpy="${mount_rpy}"/>
+            </joint>
+        </xacro:if>
+
+        <link name="gantry_base_link">
+            <inertial>
+                <origin xyz="0 0 0.02"/>
+                <mass value="0.8"/>
+                <inertia ixx="0.00277" ixy="0" ixz="0" iyy="0.00395" iyz="0" izz="0.00650"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0.02"/>
+                <geometry><box size="0.24 0.20 0.04"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.02"/>
+                <geometry><box size="0.24 0.20 0.04"/></geometry>
+            </collision>
+        </link>
+
+        <!-- Y：4310 + 同步带，prismatic，单位 m -->
+        <link name="gantry_y_link">
+            <inertial>
+                <origin xyz="0 0 0.015"/>
+                <mass value="0.5"/>
+                <inertia ixx="0.00139" ixy="0" ixz="0" iyy="0.00170" iyz="0" izz="0.00302"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0.015"/>
+                <geometry><box size="0.20 0.18 0.03"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.015"/>
+                <geometry><box size="0.20 0.18 0.03"/></geometry>
+            </collision>
+        </link>
+        <joint name="gantry_y_joint" type="prismatic">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="gantry_base_link"/>
+            <child link="gantry_y_link"/>
+            <axis xyz="0 1 0"/>
+            <limit lower="0.0" upper="0.3" effort="300" velocity="0.5"/>
+        </joint>
+
+        <!-- X：3508 + 齿轮齿条，prismatic，单位 m；发射机构挂在本轴末端（见 shooter.xacro） -->
+        <link name="gantry_x_link">
+            <inertial>
+                <origin xyz="0 0 0.015"/>
+                <mass value="0.35"/>
+                <inertia ixx="0.00032" ixy="0" ixz="0" iyy="0.00060" iyz="0" izz="0.00086"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0.015"/>
+                <geometry><box size="0.14 0.10 0.03"/></geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.015"/>
+                <geometry><box size="0.14 0.10 0.03"/></geometry>
+            </collision>
+        </link>
+        <joint name="gantry_x_joint" type="prismatic">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <parent link="gantry_y_link"/>
+            <child link="gantry_x_link"/>
+            <axis xyz="1 0 0"/>
+            <limit lower="0.0" upper="0.3" effort="300" velocity="0.5"/>
+        </joint>
+    </xacro:macro>
+</robot>
