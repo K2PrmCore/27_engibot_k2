@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# 仅底盘一键启动：CAN(c1M/5M FD) + chassis bringup（control/manager/手柄/IMU）。
+# 仅底盘一键启动：CAN(1M/5M FD) + chassis bringup（control/manager/手柄/IMU）。
+# 接口默认按 frog 拓扑为 can0（先跑 scripts/can/init_can.sh 统一改名）；
+# 单适配器临时台架若枚举为 can1，可用 CHASSIS_CAN=can1 覆盖。
 # 用法：./scripts/bringup/start_chassis.sh            # 前台跑 launch（Ctrl+C 全停）
 #       ./scripts/bringup/start_chassis.sh bg        # 后台跑，日志 /tmp/chassis_launch.log
 #       ./scripts/bringup/start_chassis.sh status    # 看关键进程与话题
@@ -7,17 +9,18 @@
 set -e
 WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOG=/tmp/chassis_launch.log
+CHASSIS_CAN="${CHASSIS_CAN:-can0}"
 
 source /opt/ros/humble/setup.bash
 source "$WS_DIR/install/setup.bash"
 export ACADOS_SOURCE_DIR="$HOME/myk/deps/acados-v0.6.0"
 export LD_LIBRARY_PATH="$ACADOS_SOURCE_DIR/lib:$LD_LIBRARY_PATH"
 
-# CAN：拉起 can1（仲裁 1M / 数据 5M / FD），其余接口不动
-sudo -n ip link set can1 down
-sudo -n ip link set can1 type can bitrate 1000000 sample-point 0.75 \
+# CAN：拉起底盘接口（仲裁 1M / 数据 5M / FD），其余接口不动
+sudo -n ip link set "$CHASSIS_CAN" down
+sudo -n ip link set "$CHASSIS_CAN" type can bitrate 1000000 sample-point 0.75 \
     dbitrate 5000000 dsample-point 0.75 fd on
-sudo -n ip link set can1 up
+sudo -n ip link set "$CHASSIS_CAN" up
 
 # 环境自检：LD_LIBRARY_PATH 必须含 engibot_interfaces，否则 dlopen 必挂
 ld_count=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -c engibot_interfaces)
@@ -46,12 +49,12 @@ case "${1:-}" in
         ;;
     bg)
         nohup ros2 launch engibot_chassis_bringup engibot_chassis.launch.py \
-            chassis_can_port:=can1 use_imu:=true imu_port:=/dev/ttyACM0 \
+            chassis_can_port:="$CHASSIS_CAN" use_imu:=true imu_port:=/dev/ttyACM0 \
             </dev/null > "$LOG" 2>&1 &
         echo "[start_chassis] 后台启动中，日志 $LOG（进程 $!）"
         ;;
     *)
         exec ros2 launch engibot_chassis_bringup engibot_chassis.launch.py \
-            chassis_can_port:=can1 use_imu:=true imu_port:=/dev/ttyACM0
+            chassis_can_port:="$CHASSIS_CAN" use_imu:=true imu_port:=/dev/ttyACM0
         ;;
 esac

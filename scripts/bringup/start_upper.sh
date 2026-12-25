@@ -10,23 +10,17 @@ WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOG=/tmp/upper_launch.log
 
 # 总线端口与波特率：UpperDmCan=can1（FD 1M/5M，达妙 DM4310/DM4340），
-# DjiCan=can2（经典 CAN 1M，C620 esc1~4）。可用环境变量覆盖。
+# DjiCan=can_dji（经典 CAN 1M，C620 esc1~4）。默认先跑 scripts/can/init_can.sh；
+# 已手工配好同名时设 SKIP_INIT_CAN=1，也可用环境变量覆盖接口名。
 UPPER_DM_CAN="${UPPER_DM_CAN:-can1}"
-DJI_CAN="${DJI_CAN:-can2}"
+DJI_CAN="${DJI_CAN:-can_dji}"
 
 source /opt/ros/humble/setup.bash
 source "$WS_DIR/install/setup.bash"
 export ACADOS_SOURCE_DIR="$HOME/myk/deps/acados-v0.6.0"
 export LD_LIBRARY_PATH="$ACADOS_SOURCE_DIR/lib:$LD_LIBRARY_PATH"
 
-# CAN：UpperDmCan 拉 FD（仲裁 1M / 数据 5M / 采样 75%），DjiCan 拉经典 CAN 1M
-sudo -n ip link set "$UPPER_DM_CAN" down
-sudo -n ip link set "$UPPER_DM_CAN" type can bitrate 1000000 sample-point 0.75 \
-    dbitrate 5000000 dsample-point 0.75 fd on
-sudo -n ip link set "$UPPER_DM_CAN" up
-sudo -n ip link set "$DJI_CAN" down
-sudo -n ip link set "$DJI_CAN" type can bitrate 1000000
-sudo -n ip link set "$DJI_CAN" up
+# CAN 配置在启动分支里做（默认走 scripts/can/init_can.sh）
 
 # 环境自检：LD_LIBRARY_PATH 必须含 engibot_interfaces，否则 dlopen 必挂
 ld_count=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | grep -c engibot_interfaces)
@@ -53,12 +47,18 @@ case "${1:-}" in
         echo "[start_upper] 已停止"
         ;;
     bg)
+        if [ "${SKIP_INIT_CAN:-0}" != "1" ]; then
+            sudo -n bash "$WS_DIR/scripts/can/init_can.sh"
+        fi
         nohup ros2 launch engibot_upper_bringup engibot_upper.launch.py \
             upper_dm_port:="$UPPER_DM_CAN" dji_port:="$DJI_CAN" \
             </dev/null > "$LOG" 2>&1 &
         echo "[start_upper] 后台启动中，日志 $LOG（进程 $!）"
         ;;
     *)
+        if [ "${SKIP_INIT_CAN:-0}" != "1" ]; then
+            sudo -n bash "$WS_DIR/scripts/can/init_can.sh"
+        fi
         exec ros2 launch engibot_upper_bringup engibot_upper.launch.py \
             upper_dm_port:="$UPPER_DM_CAN" dji_port:="$DJI_CAN"
         ;;

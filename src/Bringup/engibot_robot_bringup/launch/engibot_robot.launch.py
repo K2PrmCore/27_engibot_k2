@@ -132,7 +132,7 @@ def generate_launch_description():
             description="ChassisCan 接口（底盘 swerve，CAN-FD）"),
         DeclareLaunchArgument("upper_dm_can_port", default_value="can1",
             description="UpperDmCan 接口（gantry_y + shooter pitch/yaw，CAN-FD）"),
-        DeclareLaunchArgument("dji_can_port", default_value="can2",
+        DeclareLaunchArgument("dji_can_port", default_value="can_dji",
             description="DjiCan 接口（gantry_x + 3 个发射电机，经典 CAN）"),
         DeclareLaunchArgument("use_imu", default_value="true",
             description="是否启动 chassis_imu"),

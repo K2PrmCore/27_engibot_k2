@@ -114,7 +114,7 @@ def generate_launch_description():
             "upper_dm_port", default_value="can1",
             description="UpperDmCan 的 SocketCAN 接口（CAN-FD：gantry_y + shooter pitch/yaw）"),
         DeclareLaunchArgument(
-            "dji_port", default_value="can2",
+            "dji_port", default_value="can_dji",
             description="DjiCan 的 SocketCAN 接口（经典 CAN：gantry_x + 3 个发射电机）"),
         DeclareLaunchArgument(
             "inactive", default_value="false",

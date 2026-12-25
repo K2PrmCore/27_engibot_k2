@@ -6,7 +6,7 @@
          用于同时测试底盘（含 MHE）+ 龙门/发射；全车入口见 engibot_urdf.xacro。 -->
     <xacro:arg name="chassis_can_port" default="can0"/>
     <xacro:arg name="upper_dm_can_port" default="can1"/>
-    <xacro:arg name="dji_can_port" default="can2"/>
+    <xacro:arg name="dji_can_port" default="can_dji"/>
 
     <xacro:include filename="geometry/swerve.xacro"/>
     <xacro:include filename="geometry/gantry.xacro"/>

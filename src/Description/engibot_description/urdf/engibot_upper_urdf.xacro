@@ -5,7 +5,7 @@
          几何链：dummy_link → gantry_mount → gantry_y → gantry_x → shooter_mount → pitch → yaw → fric/trigger。
          全车入口见 engibot_urdf.xacro；纯底盘入口见 engibot_chassis_urdf.xacro。 -->
     <xacro:arg name="upper_dm_can_port" default="can1"/>
-    <xacro:arg name="dji_can_port" default="can2"/>
+    <xacro:arg name="dji_can_port" default="can_dji"/>
 
     <!-- 上装台架没有底盘质量体，dummy_link 仅作为根坐标系。 -->
     <link name="dummy_link"/>

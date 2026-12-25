@@ -4,7 +4,7 @@
     <xacro:arg name="backend" default="hardware"/>
     <xacro:arg name="chassis_can_port" default="can0"/>
     <xacro:arg name="upper_dm_can_port" default="can1"/>
-    <xacro:arg name="dji_can_port" default="can2"/>
+    <xacro:arg name="dji_can_port" default="can_dji"/>
     <xacro:property name="backend" value="$(arg backend)"/>
 
     <xacro:include filename="geometry/mobile.xacro"/>

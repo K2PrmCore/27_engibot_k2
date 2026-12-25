@@ -2,16 +2,16 @@
 # 底盘 + 上装（gantry + shooter）联合台架一键启动，含 MHE（swerve_controller mhe.yaml）。
 # 三条 CAN：ChassisCan（底盘，FD 1M/5M） / UpperDmCan（gantry_y + shooter pitch/yaw，FD） /
 # DjiCan（gantry_x + 3 发射电机，经典 CAN 1M）。
-# 接口默认 can1 / can2 / can3，可用环境变量覆盖，例如：
-#   CHASSIS_CAN=can1 UPPER_DM_CAN=can2 DJI_CAN=can3 ./scripts/bringup/start_robot.sh bg
+# 默认按 frog 拓扑命名：can0=底盘、can1=上装 DM、can_dji=DJI（先跑 scripts/can/init_can.sh 统一改名）。
+# 接口已手工配好同名时设 SKIP_INIT_CAN=1；也可用环境变量覆盖接口名。
 # 用法：./scripts/bringup/start_robot.sh [bg|status|stop]
 set -e
 WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOG=/tmp/robot_launch.log
 
-CHASSIS_CAN="${CHASSIS_CAN:-can1}"
-UPPER_DM_CAN="${UPPER_DM_CAN:-can2}"
-DJI_CAN="${DJI_CAN:-can3}"
+CHASSIS_CAN="${CHASSIS_CAN:-can0}"
+UPPER_DM_CAN="${UPPER_DM_CAN:-can1}"
+DJI_CAN="${DJI_CAN:-can_dji}"
 
 source /opt/ros/humble/setup.bash
 source "$WS_DIR/install/setup.bash"
@@ -55,9 +55,9 @@ case "${1:-}" in
         echo "[start_robot] 已停止"
         ;;
     bg)
-        setup_can_fd "$CHASSIS_CAN"
-        setup_can_fd "$UPPER_DM_CAN"
-        setup_can_classic "$DJI_CAN"
+        if [ "${SKIP_INIT_CAN:-0}" != "1" ]; then
+            sudo -n bash "$WS_DIR/scripts/can/init_can.sh"
+        fi
         nohup ros2 launch engibot_robot_bringup engibot_robot.launch.py \
             chassis_can_port:="$CHASSIS_CAN" upper_dm_can_port:="$UPPER_DM_CAN" \
             dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0 \
@@ -65,9 +65,9 @@ case "${1:-}" in
         echo "[start_robot] 后台启动中，日志 $LOG（进程 $!）"
         ;;
     *)
-        setup_can_fd "$CHASSIS_CAN"
-        setup_can_fd "$UPPER_DM_CAN"
-        setup_can_classic "$DJI_CAN"
+        if [ "${SKIP_INIT_CAN:-0}" != "1" ]; then
+            sudo -n bash "$WS_DIR/scripts/can/init_can.sh"
+        fi
         exec ros2 launch engibot_robot_bringup engibot_robot.launch.py \
             chassis_can_port:="$CHASSIS_CAN" upper_dm_can_port:="$UPPER_DM_CAN" \
             dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0

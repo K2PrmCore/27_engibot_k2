@@ -6,7 +6,7 @@
 | 文件 | 用途 |
 |---|---|
 | `start_chassis.sh` | 仅底盘 bringup：CAN `can1`(1M/5M FD) + `engibot_chassis_bringup`（controller/manager/手柄/IMU）。用法 `./scripts/bringup/start_chassis.sh [bg\|status\|stop]`，日志 `/tmp/chassis_launch.log` |
-| `start_robot.sh` | 底盘 + 上装联合台架：can1(底盘 FD) + can2(上装 DM FD) + can3(经典 CAN)，拉起 `engibot_robot_bringup`（swerve+MHE+gantry+shooter+manager+IMU）；接口可用 `CHASSIS_CAN`/`UPPER_DM_CAN`/`DJI_CAN` 覆盖，日志 `/tmp/robot_launch.log` |
+| `start_robot.sh` | 底盘+上装联合台架（含 MHE）：默认 frog 拓扑 can0(底盘 FD)/can1(上装 DM FD)/can_dji(DJI 经典 CAN)，先调 `scripts/can/init_can.sh` 再启 `engibot_robot_bringup`；可用 `SKIP_INIT_CAN=1` 与 `CHASSIS_CAN`/`UPPER_DM_CAN`/`DJI_CAN` 覆盖，日志 `/tmp/robot_launch.log` |
 | `start_upper.sh` | 仅上装（gantry+shooter）bringup：`can1` FD + `can2` 经典 CAN + `engibot_upper_bringup`。不与底盘同时跑（共用 manager）；日志 `/tmp/upper_launch.log` |
 | `start_gamepad.sh` | 手柄接收链路（js0 → gamepad_capture_linux → gamepad_input），可带实时监视器 |
 | `start_gamepad.md` | 手柄脚本说明文档 |
@@ -14,6 +14,7 @@
 ## can/ —— CAN 总线配置与排查工具
 | 文件 | 用途 |
 |---|---|
+| `init_can.sh` | 自 frog 迁移：板载 tcan4x5x→can_board，双通道 gs_usb→can0/can1（FD 1M/5M），单通道→can_dji（经典 1M）；按 USB interface 通道数自动识别、统一改名并拉起 |
 | `start_can.sh` | USB-CAN-FD 适配器探查/拉起/嗅探：`status \| up [iface] \| probe [iface] \| down [iface]` |
 | `probe_chassis_can.py` | 发失能帧并抓取 3 秒应答，统计各 master_id 是否在线 |
 | `discover_chassis.py` | 扫描波特率与 master_id，定位 8 个底盘电机 |
@@ -29,7 +30,8 @@
 ./scripts/bringup/start_chassis.sh status
 ./scripts/bringup/start_chassis.sh stop
 
-# 联合台架（底盘+上装+MHE，默认 can1=ChassisCan / can2=UpperDmCan / can3=DjiCan）
+# 联合台架（底盘+上装+MHE）：先统一 CAN 命名，再启动（start_robot 会自己再调一次 init_can）
+sudo bash scripts/can/init_can.sh
 ./scripts/bringup/start_robot.sh bg
 ./scripts/bringup/start_robot.sh stop
 
