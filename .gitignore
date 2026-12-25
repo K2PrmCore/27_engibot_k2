@@ -14,3 +14,7 @@
 # Python bytecode cache
 __pycache__/
 *.pyc
+
+# 报告中的图片/录波数据仅存本机，不入库（工具脚本 tools/ 已入库，可再生成）
+/report_2026-12-25_mpc_mhe/figures/
+/report_2026-12-25_mpc_mhe/data/

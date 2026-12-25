@@ -212,6 +212,8 @@ DIAG update_mpc 失败: valid=1 gen_ok=1 fresh_ok=0 est_ok=1 track_ok=0 age=0.01
 
 ## 7. 归档内容与复现
 
+> **入库约定**：本目录只有 `REPORT.md` 与 `tools/`（脚本/bench）纳入 git；`figures/`（PNG 图）与 `data/`（CSV 录波）属于本地产物，已被 `.gitignore` 忽略、仅保存在板端该目录下（不随仓库分发）。在其他机器复现图时：先把录波放到 `data/` 下，再跑 `tools/plot_*.py`；或按第 5 节复测重新录制。如需长期保存图片/录波，请另行备份（如本文件所在的板端目录或外部归档）。
+
 ```
 report_2026-12-25_mpc_mhe/
 ├── REPORT.md                 本报告
