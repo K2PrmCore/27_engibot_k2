@@ -178,7 +178,7 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
 
     RawMotorFeedback feedback = {};
     feedback.ID = frame.data[0] & 0x0F;
-    if(feedback.ID != slave_id_){ return CanReadResult::NOT_FOR_ME; }
+    if(feedback.ID != (slave_id_ & 0x0F)){ return CanReadResult::NOT_FOR_ME; }
 
     feedback.ERR = static_cast<MotorStatus>(frame.data[0] >> 4);
     feedback.PositionFdb = (frame.data[1] << 8) | frame.data[2];

@@ -107,9 +107,9 @@ hardware_interface::CallbackReturn HardwareInterface::on_init(
         return CallbackReturn::ERROR;
     }
 
-    int disable_send_interval_ms = static_cast<int>(disable_send_interval_.count());
-    if (!read_integer_parameter(parameters, "disable_send_times", 1, disable_send_times_, logger) ||
-        !read_integer_parameter(parameters, "disable_send_interval_ms", 0, disable_send_interval_ms, logger))
+    int disable_send_interval_ms = 10;
+    if (!read_integer_parameter(parameters, "disable_send_times", 5, disable_send_times_, logger) ||
+        !read_integer_parameter(parameters, "disable_send_interval_ms", 10, disable_send_interval_ms, logger))
     { return CallbackReturn::ERROR;  }
 
     disable_send_interval_ = std::chrono::milliseconds{disable_send_interval_ms};
@@ -214,7 +214,8 @@ hardware_interface::CallbackReturn HardwareInterface::on_activate(
 hardware_interface::CallbackReturn HardwareInterface::on_deactivate(
     const rclcpp_lifecycle::State &)
 {
-    const bool disable_frames_sent = stop_all_devices(&CANDeviceInterface::deactivate, "失能");
+    const bool disable_frames_sent = stop_all_devices(
+        &CANDeviceInterface::deactivate, "失能", disable_send_times_, disable_send_interval_);
     return disable_frames_sent ? CallbackReturn::SUCCESS : CallbackReturn::ERROR;
 }
 
