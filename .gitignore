@@ -18,3 +18,7 @@ __pycache__/
 # 报告中的图片/录波数据仅存本机，不入库（工具脚本 tools/ 已入库，可再生成）
 /report_2026-12-25_mpc_mhe/figures/
 /report_2026-12-25_mpc_mhe/data/
+
+# worklog 附件（图/录波/临时脚本/构建日志）只留本地，不进 git
+/worklog/attachments/
+/worklog/tmp/
