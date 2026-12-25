@@ -4,7 +4,7 @@
 # DjiCan（gantry_x + 3 发射电机，经典 CAN 1M）。
 # 默认按 frog 拓扑命名：can0=底盘、can1=上装 DM、can_dji=DJI（先跑 scripts/can/init_can.sh 统一改名）。
 # 接口已手工配好同名时设 SKIP_INIT_CAN=1；也可用环境变量覆盖接口名。
-# 用法：./scripts/bringup/start_robot.sh [bg|status|stop]
+# 用法：./scripts/bringup/start_robot.sh [bg|status|stop]，不带参数=前台运行，Ctrl+C 优雅退出并自动发失能帧
 set -e
 WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOG=/tmp/robot_launch.log
@@ -68,8 +68,11 @@ case "${1:-}" in
         if [ "${SKIP_INIT_CAN:-0}" != "1" ]; then
             sudo -n bash "$WS_DIR/scripts/can/init_can.sh"
         fi
-        exec ros2 launch engibot_robot_bringup engibot_robot.launch.py \
+        # 前台运行：Ctrl+C 第一轮触发 ros2 launch 优雅退出（deactivate 逐电机发失能帧），连按两轮强杀。
+        # 输出同时落 /tmp/robot_launch.log，断开 ssh 不丢日志。
+        ros2 launch engibot_robot_bringup engibot_robot.launch.py \
             chassis_can_port:="$CHASSIS_CAN" upper_dm_can_port:="$UPPER_DM_CAN" \
-            dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0
+            dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0 \
+            2>&1 | tee "$LOG"
         ;;
 esac
