@@ -140,6 +140,35 @@ bool ManagerCore::source_armed(const std::string & source) const
     return slot_for(source).armed;
 }
 
+ManagerCore::StatusSnapshot ManagerCore::status(TimePoint now) const
+{
+    StatusSnapshot snap;
+    snap.source = selected_source_;
+    snap.generation = authorization_generation_;
+    snap.sequence = sequence_;
+    if (selected_source_.empty()) {
+        return snap;
+    }
+    const SourceSlot & active = slot_for(selected_source_);
+    snap.online = slot_online(active, now);
+    snap.armed = active.armed;
+    snap.zero_motion = is_idle(active, now);
+    snap.handover_blocked = active.handover_pending;
+    if (selected_source_ == kSourceGamepad) {
+        snap.scene = active.gamepad_layout.sc;
+        snap.sa = active.gamepad_layout.sa;
+        snap.sb = active.gamepad_layout.sb;
+        snap.fric_armed = active.gamepad_layout.shooter_fric_armed;
+    } else {
+        snap.scene = active.raw.sc;
+        snap.sa = active.raw.sa;
+        snap.sb = active.raw.sb;
+    }
+    snap.destination = static_cast<uint8_t>(
+        input_stick_destination(snap.scene, snap.sa));
+    return snap;
+}
+
 bool ManagerCore::slot_online(const SourceSlot & slot, TimePoint now) const
 {
     return slot.has_sample && slot.online_flag && now >= slot.received_at &&

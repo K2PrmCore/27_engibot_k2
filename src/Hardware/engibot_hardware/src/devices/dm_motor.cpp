@@ -74,8 +74,8 @@ CallbackReturn DMMotor::on_init( const hardware_interface::ComponentInfo& info)
         const int slave_id = std::stoi(params.at("slave_id"), nullptr, 0);
         const int master_id = std::stoi(params.at("master_id"), nullptr, 0);
 
-        if (slave_id < 0 || slave_id > 0x0F) {
-            RCLCPP_ERROR(*get_logger(), "slave_id %d 超出范围 [0, 15]", slave_id);
+        if (slave_id < 0 || slave_id > 0x7FF) {
+            RCLCPP_ERROR(*get_logger(), "slave_id %d 超出范围 [0, 2047]", slave_id);
             return CallbackReturn::ERROR;
         }
         if (master_id < 0 || master_id > 0xFF) {

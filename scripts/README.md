@@ -43,3 +43,9 @@ sudo bash scripts/can/init_can.sh
 ./scripts/can/start_can.sh status
 python3 scripts/can/probe_chassis_can.py can1
 ```
+
+## 终端状态监视
+```bash
+./scripts/bringup/status_monitor.sh     # Ctrl+C 只退监视器，不影响 bringup
+```
+显示 Manager 授权/场景/SA/SB/摇杆去向、/robot/control 各机构模式与指令、手柄原始摇杆/扳机/按键与当前场景键位提示、关节反馈（发射头 pitch/yaw 限位、摩擦轮速度对照目标/就绪阈值、拨弹盘、龙门、底盘轮速）。

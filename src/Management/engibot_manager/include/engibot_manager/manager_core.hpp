@@ -37,6 +37,23 @@ public:
     const std::string & active_source() const { return selected_source_; }
     bool source_armed(const std::string & source) const;
 
+    struct StatusSnapshot
+    {
+        std::string source;
+        bool online{false};
+        bool armed{false};
+        uint8_t scene{0};
+        uint8_t sa{0};
+        uint8_t sb{0};
+        uint8_t destination{0};
+        bool fric_armed{false};
+        bool handover_blocked{false};
+        bool zero_motion{false};
+        uint64_t generation{0};
+        uint64_t sequence{0};
+    };
+    StatusSnapshot status(TimePoint now) const;
+
 private:
     struct SourceSlot
     {

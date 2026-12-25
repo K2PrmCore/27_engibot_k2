@@ -14,6 +14,7 @@
 
 #include <rcl_interfaces/msg/set_parameters_result.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <std_msgs/msg/string.hpp>
 
 namespace engibot_manager
 {
@@ -69,6 +70,8 @@ public:
             });
         command_publisher_ = create_publisher<engibot_interfaces::msg::ControlCommand>(
             "/robot/control", command_qos);
+        status_publisher_ = create_publisher<std_msgs::msg::String>(
+            "/robot/manager_status", command_qos);
         timer_ = create_wall_timer(std::chrono::milliseconds(20), [this]() {
             publish_command();
         });
@@ -209,6 +212,23 @@ private:
         msg.shooter_pitch_rate = output.shooter_pitch_rate;
         msg.shooter_yaw_rate = output.shooter_yaw_rate;
         command_publisher_->publish(msg);
+
+        const auto status = core_.status(std::chrono::steady_clock::now());
+        std_msgs::msg::String status_msg;
+        status_msg.data =
+            "{\"source\":\"" + status.source +
+            "\",\"online\":" + (status.online ? "true" : "false") +
+            ",\"armed\":" + (status.armed ? "true" : "false") +
+            ",\"scene\":" + std::to_string(status.scene) +
+            ",\"sa\":" + std::to_string(status.sa) +
+            ",\"sb\":" + std::to_string(status.sb) +
+            ",\"destination\":" + std::to_string(status.destination) +
+            ",\"fric_armed\":" + (status.fric_armed ? "true" : "false") +
+            ",\"handover_blocked\":" + (status.handover_blocked ? "true" : "false") +
+            ",\"zero_motion\":" + (status.zero_motion ? "true" : "false") +
+            ",\"generation\":" + std::to_string(status.generation) +
+            ",\"sequence\":" + std::to_string(status.sequence) + "}";
+        status_publisher_->publish(status_msg);
     }
 
     ManagerCore core_;
@@ -216,6 +236,7 @@ private:
     rclcpp::Subscription<engibot_interfaces::msg::InputState>::SharedPtr et08_subscription_;
     rclcpp::Subscription<engibot_interfaces::msg::InputState>::SharedPtr gamepad_subscription_;
     rclcpp::Publisher<engibot_interfaces::msg::ControlCommand>::SharedPtr command_publisher_;
+    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr parameter_callback_;
 };
