@@ -204,6 +204,9 @@ DIAG update_mpc 失败: valid=1 gen_ok=1 fresh_ok=0 est_ok=1 track_ok=0 age=0.01
 旧版判据 `history.size() >= 2 && rms < 2` 比现在更松，但当前判据（`quality_ok() && valid_prior()`）在 worker 里实测 **qok=1、vp=1、valid=1，是过的**；问题出在结果发布后被窗口重置清掉，改判据不解决任何事。
 
 ### 6.4 处置与后续
+
+> **2026-12-26 更新**：已按路线 B 把窗口缩到 N=8 重新生成（WSL venv，`cond_N=8`），板端单次 solve 127→**34 ms**、bench `valid` 897/900；`mhe.yaml` 暂仍 `enabled: false`，实机复测待 USB-CAN(can1) 接入。详见 `MHE_FIX_ANALYSIS.md` §7 与 `worklog/2026-12-26.md` A-10。
+
 - 已改 `src/Controller/swerve/swerve_controller/config/mhe.yaml`：`enabled: true → false`。重启后日志 `车辆 MHE enabled=0`，双控制器 active、无报错、CPU 回落。底盘控制不依赖 MHE（模型参数已固化为实测值，转向稳定）。
 - 若要让 MHE 真正上线：需重新生成**瘦身版** MHE 模型（区间数从 20 降到 ~5 或简化代价/约束；估算 solve ∝ 区间数 → ~30 ms，可在 20~30 Hz 下使用），需要 PC/WSL 侧具备 `acados_template` + `casadi` 环境运行 `vehicle_mhe_generator`，板上目前没有这两个包。工作量大且需重新验证，列为后续项。
 - 板端源码中目前**仍留有临时诊断打印**（`[MV]/[MV3]/[RST]/[SAVE]/[SUB]/[INV]`，均为 `fprintf(stderr, ...)` 节流输出）。MHE 关闭时 `[MV*]/[RST]/[SAVE]` 不会执行，`[SUB]` 需 observer 存在；`[INV]` 亦需 observer。清理工作待用户确认后进行。

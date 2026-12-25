@@ -92,3 +92,11 @@ colcon build --symlink-install --packages-select swerve_vehicle_mhe \
 - 备份：`generated.bak` 保存旧模型；`mhe.yaml` 可随时 `enabled: false` 回退（MPC 不依赖 MHE）。
 - 若 A/B 后 solve 仍 >20 ms：维持 disabled，或走路线 D（轻量在线辨识）。
 - 当前板端 `src/Controller/swerve/swerve_vehicle_mhe/src/swerve_vehicle_mhe.cpp` 与 `vehicle_observer.cpp` 还留着临时诊断打印（`[MV*]/[RST]/[SAVE]/[SUB]/[INV]`），MHE 关闭时不会触发 MHE 相关分支（但 observer 的 `[SUB]` 在 enabled=false 时不会走 submit？——以实测为准，修好启用后需一并清理）。
+
+## 7. 实测结果（2026-12-26 更新）
+
+- 生成：WSL `tools/mhe_codegen_condn.py`（板端归档 `report_2026-12-25_mpc_mhe/tools/wsl_mhe_codegen_condn.py`）；板端 `colcon build --packages-select swerve_vehicle_mhe`；验证用 `/tmp/bench_mhe 16`。
+- 路线 A（N=20，`cond_N=20`）：avg **104 ms** / max 113 ms（原 N=20、`cond_N=5` 为 133/146 ms）→ 仅降约 18%，仍 >100 ms、仍被 `max_gap_s=0.1` 重置，不够。
+- 路线 B（N=8，`cond_N=8`）：avg **34.3 ms** / max 41.6 ms，`it=2/1`，`status=0`，`try_get_valid=897/900`，窗口稳定填满 8 帧、无重置、`has_valid=1`。
+- 同步改动：`swerve_vehicle_mhe.cpp:23 horizon_steps=8`、`hpp:41 horizon{8}`、`vehicle_mhe_codegen.py`（`cond_N` 默认 `=horizon`，`MHE_COND_N` 可覆盖，补 `ROOT`）；`generated/` 4 文件更新（提交 `ea9c18b3`）。
+- 当前状态：`mhe.yaml` 仍 `enabled: false`（板端只枚举到 can0，USB-CAN/can1 未插）；实机使能复测待硬件接入。MHE worker 连续求解约 29 Hz、占约 1 核，实机需观察对 MPC 时序的影响。
