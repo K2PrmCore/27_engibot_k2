@@ -270,8 +270,11 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
     const double enable = command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)];
     // Only exactly 1.0 enables; 0 and invalid values request disable.
     // 记录使能意图，read() 以此生成 error_label（反馈帧内无状态位）。
+    const bool prev_enable = commanded_enable_.load();
     commanded_enable_.store(enable == 1.0);
     if (enable != 1.0) {
+        enable_clear_pending_ = 0;
+        enable_frame_pending_ = false;
         // 失能态下若存在历史硬件故障码，交替发送清错帧(0xFB)与失能帧(0xFD)，
         // 使瞬态故障消失后能回到 ERR_DISABLE(0)，避免死锁；安全锁存由上层代次保证。
         if (error_occurred_) {
@@ -285,11 +288,30 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
         }
         return CanWriteResult::SUCCESS;
     }
+    // 失能→使能跃迁：先发数帧清错帧(0xFB)再进使能流程。实车固件掉线保护会锁存
+    // 故障态（反馈 ERR=D，LED 红闪），该状态下使能帧/MIT 帧均无效，唯一恢复路径
+    // 是清错帧（worklog A-21 实测）；对健康电机清错帧为空操作，无副作用。
+    if (!prev_enable) {
+        enable_clear_pending_ = 4;
+        enable_frame_pending_ = true;
+    }
     if (error_occurred_) {
         frames.insert_or_assign(clear_error_frame_.can_id, clear_error_frame_);
         return CanWriteResult::SUCCESS;
     }
+    if (enable_clear_pending_ > 0) {
+        --enable_clear_pending_;
+        frames.insert_or_assign(clear_error_frame_.can_id, clear_error_frame_);
+        return CanWriteResult::SUCCESS;
+    }
     clear_error_toggle_ = false;
+    // 清错等待期占用过的周期里 read() 已按使能意图把 enabled_ 置位，若无此标志
+    // 使能帧会被跳过，而该固件使能需要使能帧后跟随 MIT 帧才生效。
+    if (enable_frame_pending_) {
+        enable_frame_pending_ = false;
+        frames.insert_or_assign(enable_frame_.can_id, enable_frame_);
+        return CanWriteResult::SUCCESS;
+    }
     if (!enabled_.load()) {
         frames.insert_or_assign(enable_frame_.can_id, enable_frame_);
         return CanWriteResult::SUCCESS;

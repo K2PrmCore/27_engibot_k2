@@ -90,6 +90,10 @@ protected:
     // 使能意图：write() 收到 enable=1.0 置位。实车固件反馈帧无状态位，
     // error_label/enabled_ 由该意图推导，不再从反馈帧解读。
     std::atomic<bool> commanded_enable_{false};
+    // 使能跃迁时的清错等待：失能→使能沿先发 4 周期清错帧(0xFB)再发使能帧，
+    // 处理固件掉线保护的 D 态锁存（worklog A-21）。
+    int enable_clear_pending_ = 0;
+    bool enable_frame_pending_ = false;
     std::vector<double> state_interfaces_;
     std::vector<double> command_interfaces_;
 
