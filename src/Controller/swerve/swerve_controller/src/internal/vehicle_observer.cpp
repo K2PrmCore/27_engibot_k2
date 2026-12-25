@@ -1,6 +1,7 @@
 #include "swerve_controller/internal/vehicle_observer.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <cmath>
 #include <stdexcept>
 
@@ -127,6 +128,9 @@ std::uint64_t VehicleObserver::sample(
     }
     if (!enabled) {
         if (sources_ >= 0) {
+            static int c1 = 0;
+            if (c1++ < 5 || c1 % 500 == 0)
+                std::fprintf(stderr, "[INV] disabled n=%d\n", c1);
             invalidate();
         }
         return mhe_session_;
@@ -134,6 +138,13 @@ std::uint64_t VehicleObserver::sample(
     if (generation_ != generation || command_session_ != command_session ||
         (submitted_at_ != TimePoint{} &&
         std::chrono::duration<double>(now - submitted_at_).count() > max_gap_s)) {
+        static int c2 = 0;
+        if (c2++ < 8 || c2 % 500 == 0)
+            std::fprintf(stderr, "[INV] gen_cmd n=%d gen=%llu/%llu cmd=%llu/%llu gap=%.4f\n", c2,
+                (unsigned long long)generation_, (unsigned long long)generation,
+                (unsigned long long)command_session_, (unsigned long long)command_session,
+                submitted_at_ != TimePoint{} ?
+                    std::chrono::duration<double>(now - submitted_at_).count() : -1.0);
         invalidate();
         generation_ = generation;
         command_session_ = command_session;
@@ -151,6 +162,10 @@ std::uint64_t VehicleObserver::sample(
     const int sources = int(effort_valid) + 2 * int(has_velocity) + 4 * int(has_acceleration);
     if (sources_ != -1 && sources_ != sources) {
         // 丢弃旧窗口，但保留触发来源切换的新鲜观测。
+        static int c3 = 0;
+        if (c3++ < 12 || c3 % 500 == 0)
+            std::fprintf(stderr, "[INV] sources n=%d src=%d->%d eff=%d vel=%d acc=%d\n", c3,
+                sources_, sources, int(effort_valid), int(has_velocity), int(has_acceleration));
         const auto start = mhe_session_start_;
         invalidate();
         mhe_session_start_ = start;
@@ -174,8 +189,17 @@ std::uint64_t VehicleObserver::sample(
     sample.body_velocity_measurement = velocity.values;
     sample.acceleration_valid = has_acceleration;
     sample.body_acceleration = {acceleration.values[0], acceleration.values[1]};
-    if (mhe_->submit(sample)) {
-        submitted_at_ = now;
+    {
+        static int sc = 0;
+        const bool subok = mhe_->submit(sample);
+        if (sc++ < 30)
+            std::fprintf(stderr, "[SUB] n=%d t=%.3f el=%.4f int=%.4f ok=%d\n", sc,
+                std::chrono::duration<double>(now - mhe_session_start_).count(),
+                submitted_at_ != TimePoint{} ?
+                    std::chrono::duration<double>(now - submitted_at_).count() : -1.0,
+                std::chrono::duration<double>(interval_).count(), int(subok));
+        if (subok)
+            submitted_at_ = now;
     }
     return mhe_session_;
 }
@@ -195,7 +219,30 @@ std::int64_t VehicleObserver::stage(
         return 0;
     }
     Mhe::Estimate e;
-    const bool valid = mhe_->try_get(e) && e.generation == mhe_session;
+    const bool got = mhe_->try_get(e);
+    const bool valid = got && e.generation == mhe_session;
+    {
+        static int counter = 0;
+        if (++counter % 125 == 0) {
+            std::fprintf(stderr,
+                "[MHE DIAG] got=%d e.valid=%d gen=%llu session=%llu samples=%zu iter=%d "
+                "status=%d rms=%.4f res=[%.3e %.3e %.3e %.3e] qok=%d samples_cfg=%d\n",
+                int(got), int(e.valid),
+                static_cast<unsigned long long>(e.generation),
+                static_cast<unsigned long long>(mhe_session), e.samples, e.iterations,
+                e.solver_status, e.measurement_rms, e.residual_stationarity,
+                e.residual_dynamics, e.residual_inequality, e.residual_complementarity,
+                int(e.quality_ok()), int(e.samples >= 2));
+            std::fprintf(stderr,
+                "[MHE PARAM] mass=%.3f yaw=%.3f r=%.4f dJ=%.3e dB=%.4f dC=%.3f dT0=%.4f "
+                "sJ=%.3e sB=%.4f sC=%.3f sT0=%.4f ident=%d\n",
+                e.mass, e.yaw_inertia, e.wheel_radius,
+                e.drive_inertia[0], e.drive_viscous[0], e.drive_coulomb[0], e.drive_offset[0],
+                e.steer_inertia[0], e.steer_viscous[0], e.steer_coulomb[0], e.steer_offset[0],
+                int(std::count(e.parameter_identifiable.begin(),
+                               e.parameter_identifiable.end(), true)));
+        }
+    }
     diagnostics_->status = e.solver_status;
     diagnostics_->stamp_ns = valid ? e.stamp_ns : 0;
     diagnostics_->valid = valid;

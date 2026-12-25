@@ -6,6 +6,7 @@
 #include <acados_c/ocp_nlp_interface.h>
 #include <Eigen/Dense>
 #include <algorithm>
+#include <cstdio>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -213,17 +214,28 @@ struct SwerveVehicleMhe::Impl {
         const auto within = [](double v, double lo, double hi) {
             return std::isfinite(v) && v >= lo && v <= hi;
         };
-        if (!finite(pack(e)) || !within(e.mass, cfg.min_mass, cfg.max_mass) ||
-            !within(e.yaw_inertia, cfg.min_yaw_inertia, cfg.max_yaw_inertia) ||
-            !within(e.wheel_radius, cfg.min_wheel_radius, cfg.max_wheel_radius))
-            return false;
+        bool ok = finite(pack(e)) && within(e.mass, cfg.min_mass, cfg.max_mass) &&
+            within(e.yaw_inertia, cfg.min_yaw_inertia, cfg.max_yaw_inertia) &&
+            within(e.wheel_radius, cfg.min_wheel_radius, cfg.max_wheel_radius);
         for (int i = 0; i < 4; ++i)
-            if (!within(e.drive_inertia[i], 1e-5, 1) || !within(e.steer_inertia[i], 1e-5, 1) ||
-                !within(e.drive_viscous[i], 0, 2) || !within(e.steer_viscous[i], 0, 2) ||
-                !within(e.drive_coulomb[i], 0, 5) || !within(e.steer_coulomb[i], 0, 5) ||
-                !within(e.drive_offset[i], -5, 5) || !within(e.steer_offset[i], -5, 5))
-                return false;
-        return true;
+            ok = ok && within(e.drive_inertia[i], 1e-5, 1) && within(e.steer_inertia[i], 1e-5, 1) &&
+                within(e.drive_viscous[i], 0, 2) && within(e.steer_viscous[i], 0, 2) &&
+                within(e.drive_coulomb[i], 0, 5) && within(e.steer_coulomb[i], 0, 5) &&
+                within(e.drive_offset[i], -5, 5) && within(e.steer_offset[i], -5, 5);
+        if (!ok) {
+            static int dbg_n = 0;
+            if (dbg_n++ < 3) {
+                std::fprintf(stderr, "[MV] ok=0 finite=%d mass=%.17g yaw=%.17g r=%.17g bounds m[%g,%g] y[%g,%g] r[%g,%g]\n",
+                    int(finite(pack(e))), e.mass, e.yaw_inertia, e.wheel_radius,
+                    cfg.min_mass, cfg.max_mass, cfg.min_yaw_inertia, cfg.max_yaw_inertia,
+                    cfg.min_wheel_radius, cfg.max_wheel_radius);
+                for (int i = 0; i < 4; ++i)
+                    std::fprintf(stderr, "[MV] i=%d dJ=%.17g sJ=%.17g dB=%.17g sB=%.17g dC=%.17g sC=%.17g dO=%.17g sO=%.17g\n",
+                        i, e.drive_inertia[i], e.steer_inertia[i], e.drive_viscous[i], e.steer_viscous[i],
+                        e.drive_coulomb[i], e.steer_coulomb[i], e.drive_offset[i], e.steer_offset[i]);
+            }
+        }
+        return ok;
     }
     ~Impl() {
         stop();
@@ -499,6 +511,21 @@ struct SwerveVehicleMhe::Impl {
             }
             result.measurement_rms = std::sqrt(squared / 12);
             result.valid = result.quality_ok() && valid_prior(result);
+            {
+                static int vn = 0;
+                const int k = vn++;
+                int nmask = 0;
+                for (bool b : mask) nmask += int(b);
+                if (k % 100 == 0 || (!result.valid && k < 600)) {
+                    std::fprintf(stderr,
+                        "[MV3] k=%d qok=%d vp=%d valid=%d hist=%zu ep=%llu warm=%d nmask=%d status=%d it=%d rms=%.4f res=[%.2e %.2e %.2e %.2e] mass=%.3f\n",
+                        k, int(result.quality_ok()), int(valid_prior(result)), int(result.valid),
+                        history.size(), (unsigned long long)epoch.load(), int(warm), nmask,
+                        result.solver_status, result.iterations, result.measurement_rms,
+                        result.residual_stationarity, result.residual_dynamics,
+                        result.residual_inequality, result.residual_complementarity, result.mass);
+                }
+            }
             if (result.valid) {
                 for (int k = 0; k <= n; ++k)
                     ocp_nlp_out_get(config, dims, out, k, "x", trajectory[k].data());
@@ -582,6 +609,11 @@ struct SwerveVehicleMhe::Impl {
                     }
                     if (sample.generation != prev.generation || sample.dt > cfg.max_gap_s ||
                         sample.dt <= 0) {
+                        static int rc = 0;
+                        if (rc++ < 16 || rc % 500 == 0)
+                            std::fprintf(stderr, "[RST] n=%d gen=%llu/%llu dt=%.6f hist=%zu warm=%d\n",
+                                rc, (unsigned long long)sample.generation,
+                                (unsigned long long)prev.generation, sample.dt, history.size(), int(warm));
                         history.clear();
                         solution_valid = false;
                         warm = false;
@@ -614,6 +646,11 @@ struct SwerveVehicleMhe::Impl {
                         output_epoch = ticket;
                         output = result;
                         solution_valid = result.valid;
+                    } else {
+                        static int sc = 0;
+                        if (sc++ < 8 || sc % 500 == 0)
+                            std::fprintf(stderr, "[SAVE] skipped ticket=%llu epoch=%llu valid=%d\n",
+                                (unsigned long long)ticket, (unsigned long long)epoch.load(), int(result.valid));
                     }
                 }
             }

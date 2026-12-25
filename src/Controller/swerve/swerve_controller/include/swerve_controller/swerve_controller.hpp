@@ -94,6 +94,8 @@ private:
     double max_wz_{5.0};
     double imu_timeout_s_{};
     double solution_timeout_s_{};
+    double tracking_timeout_s_{};
+    double drive_rampdown_s_{};
     double power_limit_w_{};
     swerve_mpc::TrackingGains gains_{};
 
@@ -111,6 +113,8 @@ private:
     TimePoint activated_at_{};
     std::uint64_t generation_{0};
     bool input_valid_{false};
+    SolverResult active_result_{};
+    swerve_mpc::JointValues last_effort_{};
 };
 
 }  // namespace engibot_controller

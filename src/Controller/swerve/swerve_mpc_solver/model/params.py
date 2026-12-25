@@ -67,7 +67,9 @@ class PowerLossModel:
 @dataclass(frozen=True)
 class MotorSet:
     drive_torque_limit: Tuple[float, float, float, float] = (10.0, 10.0, 10.0, 10.0)
-    steer_torque_limit: Tuple[float, float, float, float] = (5.0, 5.0, 5.0, 5.0)
+    # 实测转向轴力矩饱和约 1.89 Nm（2026-12-25 波形辨识）；生成后与运行时的
+    # Solver 构造函数覆盖保持一致。
+    steer_torque_limit: Tuple[float, float, float, float] = (1.8, 1.8, 1.8, 1.8)
     drive_omega_limit: Tuple[float, float, float, float] = DRIVE_OMEGA_LIMIT
     steer_omega_limit: Tuple[float, float, float, float] = STEER_OMEGA_LIMIT
     drive_power: PowerLossModel = field(default_factory=lambda: PowerLossModel(0.060, 0.8264462809917354, 1.0))

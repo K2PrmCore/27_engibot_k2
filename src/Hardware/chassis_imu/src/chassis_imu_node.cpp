@@ -30,6 +30,8 @@ public:
             throw std::invalid_argument("serial_port、timeout_s 或 reconnect_ms 参数无效");
         }
         reconnect_interval_ = std::chrono::milliseconds(reconnect_ms);
+        // 云台偏航关节名：纯底盘台架没有云台时传空串，跳过云台角速度扣除。
+        yaw_joint_ = declare_parameter<std::string>("gimbal_yaw_joint", "gimbal_yaw_joint");
 
         serial_.setPort(serial_port_);
         serial_.setBaudrate(460800);
@@ -41,7 +43,7 @@ public:
         joints_ = create_subscription<sensor_msgs::msg::JointState>(
             "/joint_states", qos, [this](const sensor_msgs::msg::JointState & msg) {
                 for (std::size_t i = 0; i < msg.name.size() && i < msg.velocity.size(); ++i) {
-                    if (msg.name[i] == "gimbal_yaw_joint") {
+                    if (msg.name[i] == yaw_joint_) {
                         yaw_rate_ = msg.velocity[i];
                         yaw_received_at_ = std::chrono::steady_clock::now();
                         break;
@@ -115,10 +117,11 @@ private:
             !data.content.valid_flg || !data.content.gyro) {
             return;
         }
-        if (!std::isfinite(yaw_rate_) ||
-            yaw_received_at_ == std::chrono::steady_clock::time_point{} ||
-            steady_now < yaw_received_at_ ||
-            std::chrono::duration<double>(steady_now - yaw_received_at_).count() > timeout_s_) {
+        if (!yaw_joint_.empty() &&
+            (!std::isfinite(yaw_rate_) ||
+             yaw_received_at_ == std::chrono::steady_clock::time_point{} ||
+             steady_now < yaw_received_at_ ||
+             std::chrono::duration<double>(steady_now - yaw_received_at_).count() > timeout_s_)) {
             return;
         }
 
@@ -126,7 +129,8 @@ private:
         sensor_msgs::msg::Imu imu;
         imu.header.stamp = now();
         imu.header.frame_id = "dummy_link";
-        imu.angular_velocity.z = data.gyro.z / 57.29577952383886 - yaw_rate_;
+        imu.angular_velocity.z = data.gyro.z / 57.29577952383886 -
+            (yaw_joint_.empty() ? 0.0 : yaw_rate_);
         // 仅提供平面偏航反馈，不能将云台姿态或加速度当作车体测量。
         imu.orientation_covariance[0] = -1.0;
         imu.linear_acceleration_covariance[0] = -1.0;
@@ -140,6 +144,7 @@ private:
     serial::Serial serial_;
     std::unique_ptr<yesense::yesense_decoder> decoder_{
         std::make_unique<yesense::yesense_decoder>()};
+    std::string yaw_joint_;
     double yaw_rate_{0.0};
     std::chrono::steady_clock::time_point yaw_received_at_{};
     rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr publisher_;

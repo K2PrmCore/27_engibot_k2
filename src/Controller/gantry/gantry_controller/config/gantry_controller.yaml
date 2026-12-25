@@ -9,7 +9,7 @@ gantry_controller:
     max_vy: 0.5
     # 数组顺序 gantry_x_joint、gantry_y_joint；hold_kp 默认 [0, 0] 表示位置保持需先实机标定。
     # 2.5 为待标定初值（达妙编码区间 0 到 5 的中点），不代表已调好或安全。
-    hold_kp: [0.0, 0.0]
-    hold_kd: [2.5, 2.5]
+    hold_kp: [10.0, 10.0]
+    hold_kd: [0.5, 0.5]
     # Velocity 模式固定 kp=0，仅使用 velocity_kd 做速度阻尼。
     velocity_kd: [2.5, 2.5]

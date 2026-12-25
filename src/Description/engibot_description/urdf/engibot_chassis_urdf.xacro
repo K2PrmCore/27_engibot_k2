@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_chassis">
+    <!-- 仅底盘入口：只装配 swerve 底盘几何 + ChassisCan 一条 ros2_control 总线，
+         不包含 arm/gimbal/gantry/shooter，也不初始化 can1/can2，台架可安全上电调试。
+         全车入口见 engibot_urdf.xacro。 -->
+    <xacro:arg name="chassis_can_port" default="can0"/>
+
+    <xacro:include filename="geometry/swerve.xacro"/>
+    <!-- swerve_chassis 会创建根链接 dummy_link（整车惯量/外观），swerve 控制器的车体系即它。 -->
+    <xacro:swerve_chassis parent_link="dummy_link"/>
+
+    <xacro:include filename="control/hardware_control.xacro"/>
+    <xacro:hardware_ros2_control name="ChassisCan" can_port="$(arg chassis_can_port)" can_fd="true"/>
+</robot>

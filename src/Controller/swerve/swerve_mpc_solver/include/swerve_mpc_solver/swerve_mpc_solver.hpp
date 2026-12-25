@@ -70,11 +70,12 @@ private:
     std::unique_ptr<Workspace> workspace_;
 };
 
-// 在首个预测步内按计划年龄 age_s 无状态修正已接受计划。
+// 按计划年龄 age_s 无状态修正已接受计划；age_s > prediction_dt 时按常加速度外推。
 // age_s 是解相对采样时刻的年龄而非控制周期，因此该函数保持纯函数性质。
 bool tracking_effort(
     const Solution & solution, double age_s, const Feedback & feedback,
-    const TrackingGains & gains, double power_limit_w, JointValues & effort);
+    const TrackingGains & gains, double power_limit_w, JointValues & effort,
+    double max_age_s = prediction_dt);
 
 }  // namespace swerve_mpc_solver
 

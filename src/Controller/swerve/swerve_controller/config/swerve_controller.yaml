@@ -2,7 +2,12 @@ swerve_controller:
   ros__parameters:
     command_topic: "/robot/control"
     imu_topic: "/chassis/imu"
-    solution_timeout_s: 0.010
+    # 解过期契约（对齐旧版 27_engibot_temp）：
+    #   age <= tracking_timeout_s 正常跟踪；之后进入 drive_rampdown_s 斜坡衰减残余力矩；
+    #   age > solution_timeout_s 才判定不可用退回失能。
+    solution_timeout_s: 0.120
+    tracking_timeout_s: 0.025
+    drive_rampdown_s: 0.100
     power_limit_w: 292.0
 
     # 车体系偏航速度上限，rad/s。

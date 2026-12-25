@@ -1,6 +1,10 @@
 #include "swerve_mpc_solver/swerve_mpc_solver.hpp"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <chrono>
 #include <cmath>
 #include <stdexcept>
 #include <optional>
@@ -388,6 +392,36 @@ Solver::Solver(double power_limit_w)
     if (OCP(_acados_create)(&capsule) != ACADOS_SUCCESS) {
         throw std::runtime_error("创建底盘 acados 求解器失败");
     }
+    // 调试用：运行时覆盖 QP 选项，环境变量 SWERVE_QP_OPTS="qp_warm_start=1;qp_iter_max=10"
+    if (const char * overrides = std::getenv("SWERVE_QP_OPTS")) {
+        const std::string text(overrides);
+        std::size_t pos = 0;
+        while (pos < text.size()) {
+            const std::size_t end = text.find(';', pos);
+            const std::string item = text.substr(
+                pos, end == std::string::npos ? std::string::npos : end - pos);
+            const std::size_t eq = item.find('=');
+            if (eq != std::string::npos) {
+                const std::string name = item.substr(0, eq);
+                int value = std::atoi(item.substr(eq + 1).c_str());
+                ocp_nlp_solver_opts_set(capsule.nlp_config, capsule.nlp_opts, name.c_str(), &value);
+                std::fprintf(stderr, "[solver opts] %s=%d\n", name.c_str(), value);
+            }
+            if (end == std::string::npos) {
+                break;
+            }
+            pos = end + 1;
+        }
+        std::fflush(stderr);
+    }
+    if (const char * cond_env = std::getenv("SWERVE_QP_COND_N")) {
+        const int cond_n = std::atoi(cond_env);
+        if (cond_n >= 1 && cond_n <= 12) {
+            OCP(_acados_update_qp_solver_cond_N)(&capsule, cond_n);
+            std::fprintf(stderr, "[solver opts] cond_N=%d\n", cond_n);
+            std::fflush(stderr);
+        }
+    }
     auto * config = capsule.nlp_config;
     auto * dims = capsule.nlp_dims;
     auto * in = capsule.nlp_in;
@@ -400,6 +434,50 @@ Solver::Solver(double power_limit_w)
     w.nominal = w.p;
     ocp_nlp_constraints_model_get(config, dims, in, 0, "uh", w.torque_limit.data());
     ocp_nlp_constraints_model_get(config, dims, in, 1, "ubx", w.omega_limit.data());
+    // 实机修正（2026-12-25 波形辨识）：
+    //  1) 转向轴实测力矩饱和约 1.89 Nm，而生成模型按 5 Nm 规划，默认按 1.8 Nm 收窄 con_h
+    //     约束并同步 p[accel_scale]；
+    //  2) 转向有效惯量实测约 8.9e-4 kg·m^2（生成模型 0.02 偏大约 22 倍，旧版由 MHE 在线
+    //     辨识补偿），摩擦参数同步按实测覆盖。
+    // 环境变量 SWERVE_STEER_TORQUE_LIMIT / SWERVE_STEER_INERTIA 可临时覆盖。
+    double steer_limit = 1.8;
+    if (const char * lim_env = std::getenv("SWERVE_STEER_TORQUE_LIMIT")) {
+        const double value = std::atof(lim_env);
+        if (value > 0.0) {
+            steer_limit = value;
+        }
+    }
+    double steer_inertia = 0.0009;
+    if (const char * inertia_env = std::getenv("SWERVE_STEER_INERTIA")) {
+        const double value = std::atof(inertia_env);
+        if (value > 0.0) {
+            steer_inertia = value;
+        }
+    }
+    for (std::size_t i = 0; i < module_count; ++i) {
+        const std::size_t j = module_count + i;
+        w.torque_limit[j] = steer_limit;
+        w.p[inertia + j] = steer_inertia;
+        w.p[u_scale + j] = steer_limit / steer_inertia;
+        w.p[viscous_b + j] = 0.006;
+        w.p[tau_c + j] = 0.13;
+        w.p[tau_0 + j] = 0.017;
+    }
+    w.nominal = w.p;
+    JointValues lower{};
+    for (std::size_t j = 0; j < joint_count; ++j) {
+        lower[j] = -w.torque_limit[j];
+    }
+    for (int k = 0; k < horizon_steps; ++k) {
+        ocp_nlp_constraints_model_set(
+            config, dims, in, capsule.nlp_out, k, "lh", lower.data());
+        ocp_nlp_constraints_model_set(
+            config, dims, in, capsule.nlp_out, k, "uh", w.torque_limit.data());
+    }
+    std::fprintf(
+        stderr, "[solver] steer_torque_limit=%.3f steer_inertia=%.5f\n",
+        steer_limit, steer_inertia);
+    std::fflush(stderr);
     for (int k = 0; k < horizon_steps; ++k) {
         double dt{};
         ocp_nlp_in_get(config, dims, in, k, "Ts", &dt);
@@ -501,7 +579,8 @@ bool Solver::compute(
     std::copy_n(initial.begin(), 3, w.use.body_velocity.begin());
     w.shift_s += control_dt;
     int status = ACADOS_UNKNOWN;
-    if (all_finite(initial) && w.prepare(limited_target, initial)) {
+    const bool prepared = all_finite(initial) && w.prepare(limited_target, initial);
+    if (prepared) {
         status = OCP(_acados_solve)(&w.capsule);
         if (status == ACADOS_SUCCESS && !w.read_solution(initial, solution)) {
             status = ACADOS_UNKNOWN;
@@ -517,10 +596,11 @@ bool Solver::compute(
 
 bool tracking_effort(
     const Solution & solution, double age_s, const Feedback & feedback,
-    const TrackingGains & gains, double power_limit_w, JointValues & effort)
+    const TrackingGains & gains, double power_limit_w, JointValues & effort,
+    double max_age_s)
 {
     effort = JointValues{};
-    if (!(age_s >= 0.0 && age_s <= prediction_dt)) {
+    if (!(age_s >= 0.0 && age_s <= max_age_s)) {
         return false;
     }
 

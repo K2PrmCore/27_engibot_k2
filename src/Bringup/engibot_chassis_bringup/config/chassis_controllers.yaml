@@ -1,0 +1,11 @@
+controller_manager:
+  ros__parameters:
+    # X5 上单次 MPC 求解实测 3~6ms，慢于 250Hz 的 4ms 帧；控制环取 125Hz（8ms），配合
+    # 底盘解过期契约（tracking_timeout 25ms / solution_timeout 120ms / 斜坡衰减）稳定。
+    update_rate: 125
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    swerve_controller:
+      type: swerve_controller/SwerveController

@@ -26,13 +26,14 @@ class Geometry:
 @dataclass(frozen=True)
 class Dynamics:
     drive_eff_inertia: Tuple[float, float, float, float] = (0.006, 0.006, 0.006, 0.006)
-    steer_eff_inertia: Tuple[float, float, float, float] = (0.02, 0.02, 0.02, 0.02)
+    # 实测转向轴有效惯量约 8.9e-4 kg·m^2（2026-12-25 波形辨识；旧值 0.02 偏大 22 倍）。
+    steer_eff_inertia: Tuple[float, float, float, float] = (0.0009, 0.0009, 0.0009, 0.0009)
     drive_b: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
     drive_tau_c: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
     drive_tau_0: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
-    steer_b: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
-    steer_tau_c: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
-    steer_tau_0: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
+    steer_b: Tuple[float, float, float, float] = (0.006, 0.006, 0.006, 0.006)
+    steer_tau_c: Tuple[float, float, float, float] = (0.13, 0.13, 0.13, 0.13)
+    steer_tau_0: Tuple[float, float, float, float] = (0.017, 0.017, 0.017, 0.017)
 
     drive_coulomb_scale: float = 0.20
     steer_coulomb_scale: float = 0.10
