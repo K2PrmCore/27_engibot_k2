@@ -252,8 +252,8 @@
         <xacro:motor_joint
             name="${prefix}gantry_y_joint"
             motor_type="DM-J4310-2EC-V1.2"
-            slave_id="0x0A"
-            master_id="0x1A"
+            slave_id="0x11"
+            master_id="0x21"
             gear_ratio="1.0"
             direction="1"
         />
@@ -263,8 +263,8 @@
         <xacro:motor_joint
             name="${prefix}shooter_pitch_joint"
             motor_type="DM-J4340-2EC-V1.1"
-            slave_id="0x0B"
-            master_id="0x1B"
+            slave_id="0x13"
+            master_id="0x23"
             gear_ratio="1.0"
             direction="1"
             position_continuous="false"
@@ -273,8 +273,8 @@
         <xacro:motor_joint
             name="${prefix}shooter_yaw_joint"
             motor_type="DM-J4310-2EC-V1.1"
-            slave_id="0x0C"
-            master_id="0x1C"
+            slave_id="0x12"
+            master_id="0x22"
             gear_ratio="1.0"
             direction="1"
             position_continuous="false"

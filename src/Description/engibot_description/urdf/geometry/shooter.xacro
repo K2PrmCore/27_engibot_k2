@@ -2,8 +2,8 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!-- 发射机构（自 frog 2027_engibot-jeston 迁移，按 k2 构型拆分）：
-         k2 把旧 gantry 的 yaw/pitch 划入发射头（pitch=DM-J4340-2EC-V1.1 0x0B，
-         yaw=DM-J4310-2EC-V1.1 0x0C），另含双摩擦轮（M3508 直驱，esc 2/3）和拨弹盘
+         k2 把旧 gantry 的 yaw/pitch 划入发射头（pitch=DM-J4340-2EC-V1.1 0x13，
+         yaw=DM-J4310-2EC-V1.1 0x12），另含双摩擦轮（M3508 直驱，esc 2/3）和拨弹盘
          （M3508-P19，esc 4）。限位取自 shooter_controller.yaml：pitch ±0.35、yaw ±1.57 rad。
          质量/惯量/外形与安装位置为占位估算（frog 旧 URDF 无几何），待实机标定。 -->
     <xacro:macro name="shooter" params="parent_link:=dummy_link mount_joint:=true

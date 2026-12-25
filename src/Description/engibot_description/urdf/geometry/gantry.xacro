@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <!-- 龙门架（自 frog 2027_engibot-jeston 迁移）：Y（DM-J4310 同步带，slave 0x0A）→ X
+    <!-- 龙门架（自 frog 2027_engibot-jeston 迁移）：Y（DM-J4310 同步带，slave 0x11）→ X
          （M3508+C620 齿条，esc 1）两个移动轴。行程沿用旧版 gantry.xacro 的 0~0.3 m；
          质量/惯量/外形为占位估算（frog 旧 URDF 无质量/网格），待实机称重或 CAD 替换。
          关节名与控制接口一一对应：Gantry_y_joints / Gantry_x_joints（control/joint_interfaces.xacro）。 -->
