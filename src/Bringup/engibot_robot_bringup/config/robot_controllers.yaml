@@ -1,0 +1,17 @@
+controller_manager:
+  ros__parameters:
+    # 底盘+上装联合台架：单 CM 统一 125 Hz（与底盘实测稳定的频率一致）。
+    # 旧上装 gantry 1000Hz / shooter 250Hz，若后续需要更高频再拆独立 CM。
+    update_rate: 125
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    swerve_controller:
+      type: swerve_controller/SwerveController
+
+    gantry_controller:
+      type: gantry_controller/GantryController
+
+    shooter_controller:
+      type: shooter_controller/ShooterController

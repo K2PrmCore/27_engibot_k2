@@ -1,7 +1,7 @@
 swerve_controller:
     ros__parameters:
         mhe:
-            enabled: false
+            enabled: true
             apply_corrections: true
             use_effort: true
             rate_hz: 100.0
