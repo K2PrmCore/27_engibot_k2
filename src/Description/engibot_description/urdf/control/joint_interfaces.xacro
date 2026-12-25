@@ -266,7 +266,7 @@
             slave_id="0x13"
             master_id="0x23"
             gear_ratio="1.0"
-            direction="1"
+            direction="-1"
             position_continuous="false"
         />
 
