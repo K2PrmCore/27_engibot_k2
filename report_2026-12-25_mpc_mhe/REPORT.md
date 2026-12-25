@@ -23,7 +23,7 @@
 - 板端：RDK X5，Ubuntu 22.04.5，内核 `6.1.83-rt28`，8×Cortex-A55；用户 `sunrise`（免密 sudo）
 - 工程：`/home/sunrise/k2/27_engibot_k2`（WSL 侧镜像 `k2tok3/myk/27_engibot_k2`，remote `github.com/K2PrmCore/27_engibot_k2`）
 - 依赖：`~/myk/deps/acados-v0.6.0`（板上原生编译，Release）；`ACADOS_SOURCE_DIR` / `LD_LIBRARY_PATH` 已在 `~/.bashrc` 配置
-- 底盘启动：`./start_chassis.sh bg|status|stop`，日志 `/tmp/chassis_launch.log`
+- 底盘启动：`./scripts/bringup/start_chassis.sh bg|status|stop`，日志 `/tmp/chassis_launch.log`
 - 使能流程：手柄 十字键左（选底盘）→ A（使能）；控制环 `chassis_controllers.yaml` 的 `update_rate: 125`
 - 总线：`can1`（DM-USB2FDCAN 单通道，gs_usb，仲裁 1M / 数据域 5M / 采样点 75% / FD）；8 电机 master_id 0x11~0x18
 

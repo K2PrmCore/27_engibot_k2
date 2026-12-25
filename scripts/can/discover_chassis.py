@@ -5,7 +5,7 @@
   2) 存活通道上向全 ID 段（0x01..max_id）以经典+FD 双格式发使能帧并监听应答；
   3) 过滤自身发送的 ID，报告真实应答（master_id 0x11..0x18 或其他未知节点）。
 结束自动发失能帧恢复。
-用法：python3 discover_chassis.py [max_id_hex] [波特率列表逗号分隔]
+用法：python3 scripts/can/discover_chassis.py [max_id_hex] [波特率列表逗号分隔]
   默认 max_id=0x7F，波特率 1M,500k,250k,800k,400k
 """
 import socket

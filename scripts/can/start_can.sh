@@ -4,10 +4,10 @@
 # 父设备 /sys/class/net/canX/device 指向 usb 总线）。本脚本自动挑第一个 USB-CAN 接口，
 # 也可显式指定。比特率：仲裁 1M / 数据 5M，FD 开。
 # 用法：
-#   ./start_can.sh status          # 列出所有 can 接口及其父设备，标注 USB 适配器通道
-#   ./start_can.sh up [iface]      # 配置比特率并拉起（默认自动识别的第一个 USB-CAN）
-#   ./start_can.sh probe [iface]   # 嗅探 3 秒，看电机报文与错误计数
-#   ./start_can.sh down [iface]    # 拉下指定接口（板载 can0 也可用它拉下）
+#   ./scripts/can/start_can.sh status          # 列出所有 can 接口及其父设备，标注 USB 适配器通道
+#   ./scripts/can/start_can.sh up [iface]      # 配置比特率并拉起（默认自动识别的第一个 USB-CAN）
+#   ./scripts/can/start_can.sh probe [iface]   # 嗅探 3 秒，看电机报文与错误计数
+#   ./scripts/can/start_can.sh down [iface]    # 拉下指定接口（板载 can0 也可用它拉下）
 
 BITRATE=1000000
 DBITRATE=5000000
@@ -16,7 +16,7 @@ RESTART_MS=100
 info() { echo "[start_can] $*"; }
 die()  { echo "[start_can] 错误：$*" >&2; exit 1; }
 
-root_or_die() { sudo -n true 2>/dev/null || die "需要 root：请用 sudo ./start_can.sh $*"; }
+root_or_die() { sudo -n true 2>/dev/null || die "需要 root：请用 sudo ./scripts/can/start_can.sh $*"; }
 
 exists() { ip link show "$1" >/dev/null 2>&1; }
 
@@ -37,7 +37,7 @@ usb_can_ifaces() {
 default_iface() {
     local first
     first=$(usb_can_ifaces | head -1)
-    [ -n "$first" ] || die "没找到 USB-CAN 接口（适配器没插？跑 ./start_can.sh status 看）"
+    [ -n "$first" ] || die "没找到 USB-CAN 接口（适配器没插？跑 ./scripts/can/start_can.sh status 看）"
     echo "$first"
 }
 
@@ -91,7 +91,7 @@ down() {
 probe() {
     require_iface "$@" || return 1
     exists "$IFACE" || die "$IFACE 不存在"
-    ip -br link show "$IFACE" | grep -q UP || die "$IFACE 未拉起，先 ./start_can.sh up $IFACE"
+    ip -br link show "$IFACE" | grep -q UP || die "$IFACE 未拉起，先 ./scripts/can/start_can.sh up $IFACE"
     info "嗅探 $IFACE 3 秒（对应通道接了底盘且上电才有帧）…"
     local frames
     frames=$(timeout 3 candump -n 200 "$IFACE" 2>/dev/null | tee /tmp/candump_last.txt | wc -l)
@@ -110,5 +110,5 @@ case "${1:-}" in
     up)     shift; up "$@" ;;
     down)   shift; down "$@" ;;
     probe)  shift; probe "$@" ;;
-    *)      echo "用法：./start_can.sh [status|up|probe|down] [iface]"; exit 1 ;;
+    *)      echo "用法：./scripts/can/start_can.sh [status|up|probe|down] [iface]"; exit 1 ;;
 esac

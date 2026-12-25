@@ -3,15 +3,15 @@
 # 数据流：/dev/input/js0 -> gamepad_capture_linux (EGPB UDP 127.0.0.1:9876)
 #        -> gamepad_input 节点 -> /input/gamepad/raw (InputState)
 # 用法：
-#   ./start_gamepad.sh              # 启动链路并进入实时监视器（Ctrl+C 只退监视器，链路保留）
-#   ./start_gamepad.sh --no-monitor # 只启动链路后返回（适合后台/开机自启）
-#   ./start_gamepad.sh --status     # 查看运行状态
-#   ./start_gamepad.sh --stop       # 停止链路和监视器
-#   ./start_gamepad.sh --restart    # 重启链路（不进监视器）
+#   ./scripts/bringup/start_gamepad.sh              # 启动链路并进入实时监视器（Ctrl+C 只退监视器，链路保留）
+#   ./scripts/bringup/start_gamepad.sh --no-monitor # 只启动链路后返回（适合后台/开机自启）
+#   ./scripts/bringup/start_gamepad.sh --status     # 查看运行状态
+#   ./scripts/bringup/start_gamepad.sh --stop       # 停止链路和监视器
+#   ./scripts/bringup/start_gamepad.sh --restart    # 重启链路（不进监视器）
 
 # 注意：不要用 set -u——colcon 生成的 ROS setup.bash 在 nounset 下会报 unbound
 # variable 并静默终止本脚本。
-WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TOOLS="$WS_DIR/install/engibot_input/share/engibot_input/gamepad_tools"
 CAPTURE="$TOOLS/gamepad_capture_linux.py"
 MONITOR="$TOOLS/gamepad_monitor.py"
@@ -79,12 +79,12 @@ start_chain() {
 usage() {
     cat <<'EOF'
 手柄接收链路一键脚本（js0 -> UDP 9876 -> /input/gamepad/raw）
-  ./start_gamepad.sh              启动链路 + 进入实时监视器（Ctrl+C 只退监视器，链路保留）
-  ./start_gamepad.sh --no-monitor 只后台启动（适合自启/脚本调用）
-  ./start_gamepad.sh --status     查状态
-  ./start_gamepad.sh --stop       全停（含监视器）
-  ./start_gamepad.sh --restart    重启链路
-  ./start_gamepad.sh --help       显示本帮助
+  ./scripts/bringup/start_gamepad.sh              启动链路 + 进入实时监视器（Ctrl+C 只退监视器，链路保留）
+  ./scripts/bringup/start_gamepad.sh --no-monitor 只后台启动（适合自启/脚本调用）
+  ./scripts/bringup/start_gamepad.sh --status     查状态
+  ./scripts/bringup/start_gamepad.sh --stop       全停（含监视器）
+  ./scripts/bringup/start_gamepad.sh --restart    重启链路
+  ./scripts/bringup/start_gamepad.sh --help       显示本帮助
 详细说明见同目录 start_gamepad.md
 EOF
 }

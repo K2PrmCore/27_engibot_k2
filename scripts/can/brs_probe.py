@@ -2,7 +2,7 @@
 """FD+BRS 使能帧探测：向 0x01..0x08 发带 BRS 的 FD 使能帧（数据段 5M 生效），
 同时保留无 BRS 版本对照；can1 发，can1/can2 都监听（过滤自发 ID 0x01..0x08）。
 结束发失能帧（FD+BRS）恢复。
-用法：python3 brs_probe.py [can1]
+用法：python3 scripts/can/brs_probe.py [can1]
 """
 import socket
 import struct

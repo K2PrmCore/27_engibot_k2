@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """单通道适配器全波特率使能探测：每个波特率下以 经典 + FD(无BRS) + FD(BRS) 三种
 格式向 0x01..0x08 发使能帧，过滤自发 ID（0x01..0x08），报告真实应答。
-结束发失能帧恢复。用法：python3 sweep_single.py [iface] [波特率列表逗号分隔]
+结束发失能帧恢复。用法：python3 scripts/can/sweep_single.py [iface] [波特率列表逗号分隔]
 """
 import socket
 import struct

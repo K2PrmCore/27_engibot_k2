@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 仅上装（gantry 龙门 + shooter 发射）一键启动：CAN(UpperDmCan FD / DjiCan 经典 CAN) + upper bringup。
 # 注意：与底盘 bringup 共用 engibot_manager / /robot/control，台架请二选一，不要同时跑。
-# 用法：./start_upper.sh            # 前台跑 launch（Ctrl+C 全停）
-#       ./start_upper.sh bg        # 后台跑，日志 /tmp/upper_launch.log
-#       ./start_upper.sh status    # 看关键进程与硬件接口
-#       ./start_upper.sh stop      # 全停
+# 用法：./scripts/bringup/start_upper.sh            # 前台跑 launch（Ctrl+C 全停）
+#       ./scripts/bringup/start_upper.sh bg        # 后台跑，日志 /tmp/upper_launch.log
+#       ./scripts/bringup/start_upper.sh status    # 看关键进程与硬件接口
+#       ./scripts/bringup/start_upper.sh stop      # 全停
 set -e
-WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOG=/tmp/upper_launch.log
 
 # 总线端口与波特率：UpperDmCan=can1（FD 1M/5M，达妙 DM4310/DM4340），

@@ -7,8 +7,8 @@ slave_id（0x01..0x08），应答帧来自 master_id（= slave_id + 0x10）。
 失能态），监听总线上所有报文，按 master_id 对号入座并报告未知节点。
 
 用法：
-  python3 probe_chassis_can.py can1                # 失能帧探测（默认，无副作用）
-  python3 probe_chassis_can.py can1 2.5 enable     # 使能帧探测（电机零力矩使能，结束自动失能）
+  python3 scripts/can/probe_chassis_can.py can1                # 失能帧探测（默认，无副作用）
+  python3 scripts/can/probe_chassis_can.py can1 2.5 enable     # 使能帧探测（电机零力矩使能，结束自动失能）
 """
 
 import socket

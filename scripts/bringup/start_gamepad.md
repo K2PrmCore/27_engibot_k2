@@ -8,12 +8,12 @@
 
 ```bash
 cd /home/sunrise/k2/27_engibot_k2
-./start_gamepad.sh              # 启动链路 + 进入实时监视器（Ctrl+C 只退监视器，链路保留）
-./start_gamepad.sh --no-monitor # 只后台启动（适合自启/脚本调用）
-./start_gamepad.sh --status     # 查状态
-./start_gamepad.sh --stop       # 全停（含监视器）
-./start_gamepad.sh --restart    # 重启链路
-./start_gamepad.sh --help       # 帮助
+./scripts/bringup/start_gamepad.sh              # 启动链路 + 进入实时监视器（Ctrl+C 只退监视器，链路保留）
+./scripts/bringup/start_gamepad.sh --no-monitor # 只后台启动（适合自启/脚本调用）
+./scripts/bringup/start_gamepad.sh --status     # 查状态
+./scripts/bringup/start_gamepad.sh --stop       # 全停（含监视器）
+./scripts/bringup/start_gamepad.sh --restart    # 重启链路
+./scripts/bringup/start_gamepad.sh --help       # 帮助
 ```
 
 ## 看数据
@@ -38,7 +38,7 @@ cd /home/sunrise/k2/27_engibot_k2
 
 ## 文件位置
 
-- 脚本：仓库根 `start_gamepad.sh`（本说明旁边）
+- 脚本：`scripts/bringup/start_gamepad.sh`（本说明旁边）
 - 采集器/监视器：`src/Management/engibot_input/gamepad/tools/`
 - ROS 节点：`src/Management/engibot_input/gamepad/src/gamepad_node.cpp`（可执行名 `gamepad_input`）
 - launch：`src/Management/engibot_input/launch/input_test.launch.py`（`ros2 launch engibot_input input_test.launch.py`，与脚本等价的前台版）

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # 仅底盘一键启动：CAN(c1M/5M FD) + chassis bringup（control/manager/手柄/IMU）。
-# 用法：./start_chassis.sh            # 前台跑 launch（Ctrl+C 全停）
-#       ./start_chassis.sh bg        # 后台跑，日志 /tmp/chassis_launch.log
-#       ./start_chassis.sh status    # 看关键进程与话题
-#       ./start_chassis.sh stop      # 全停
+# 用法：./scripts/bringup/start_chassis.sh            # 前台跑 launch（Ctrl+C 全停）
+#       ./scripts/bringup/start_chassis.sh bg        # 后台跑，日志 /tmp/chassis_launch.log
+#       ./scripts/bringup/start_chassis.sh status    # 看关键进程与话题
+#       ./scripts/bringup/start_chassis.sh stop      # 全停
 set -e
-WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOG=/tmp/chassis_launch.log
 
 source /opt/ros/humble/setup.bash

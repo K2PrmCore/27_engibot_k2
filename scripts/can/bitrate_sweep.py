@@ -2,7 +2,7 @@
 """跨波特率使能探测（双通道同发版）：每个候选波特率下，can1/can2 同时向 8 个达妙
 电机发使能帧（覆盖车接在任一通道的情况），两接口都监听应答；过滤自身发的帧
 （ID 0x01..0x08），报告真实应答（通常在 master_id 0x11..0x18）。结束自动发失能帧。
-用法：python3 bitrate_sweep.py [波特率列表，逗号分隔，默认 1M,500k,250k,125k,800k,400k]
+用法：python3 scripts/can/bitrate_sweep.py [波特率列表，逗号分隔，默认 1M,500k,250k,125k,800k,400k]
 """
 import socket
 import struct
