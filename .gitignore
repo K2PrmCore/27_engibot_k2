@@ -32,3 +32,6 @@ __pycache__/
 /worklog/
 /docs/
 /commands/
+
+# 板端实验原始数据与离线分析结果
+/src/Analysis/experiments/
