@@ -53,6 +53,7 @@ def start_simulation(context):
     controllers = LaunchConfiguration("controllers").perform(context) == "true"
     viewer = LaunchConfiguration("viewer").perform(context) == "true"
     cameras = LaunchConfiguration("cameras").perform(context) == "true"
+    snapshot_topic = LaunchConfiguration("snapshot_topic", default="").perform(context)
     operator = LaunchConfiguration("operator").perform(context) == "true"
     mhe = LaunchConfiguration("mhe", default="false").perform(context) == "true"
     gamepad = LaunchConfiguration("gamepad").perform(context) == "true"
@@ -85,13 +86,9 @@ def start_simulation(context):
         if reason:
             actions.append(LogInfo(msg=f"相机已禁用。{reason}。继续以无界面模式运行。"))
             cameras = False
-    if viewer or cameras:
+    if viewer or cameras or snapshot_topic:
         # A private stream per launch prevents mixing states from different runs.
-        hardware = robot.getElementsByTagName("ros2_control")[0].getElementsByTagName("hardware")[0]
-        topic = robot.createElement("param")
-        topic.setAttribute("name", "viewer_topic")
-        topic.appendChild(robot.createTextNode(f"/engibot_mujoco/viewer_{uuid4().hex}"))
-        hardware.appendChild(topic)
+        set_hardware_param(robot, "viewer_topic", snapshot_topic or f"/engibot_mujoco/viewer_{uuid4().hex}")
     description = ParameterValue(robot.toxml(), value_type=str)
 
     plugins = {"joint_state_broadcaster": "joint_state_broadcaster/JointStateBroadcaster"}
@@ -127,7 +124,7 @@ def start_simulation(context):
             package="controller_manager",
             executable="ros2_control_node",
             parameters=[parameters],
-            on_exit=[Shutdown(reason="仿真已退出")] if (viewer or cameras) else None,
+            on_exit=[Shutdown(reason="仿真已退出")] if (viewer or cameras or snapshot_topic) else None,
             output="screen",
         ),
         Node(
@@ -191,6 +188,7 @@ def generate_launch_description():
         DeclareLaunchArgument("model", default_value="robot", choices=["robot", "arm"]),
         DeclareLaunchArgument("controllers", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("viewer", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("snapshot_topic", default_value=""),
         DeclareLaunchArgument("cameras", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("world", default_value="flat"),
         DeclareLaunchArgument("operator", default_value="false", choices=["true", "false"]),
