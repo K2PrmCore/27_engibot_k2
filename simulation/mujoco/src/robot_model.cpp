@@ -96,6 +96,28 @@ void configure_contacts(mjSpec * spec)
     }
 }
 
+void configure_tyre(mjsBody * wheel, mjsGeom * tread, const std::string & name)
+{
+    // A full-width flat cylinder loads its edge on the 1.5 degree field slopes.
+    // Approximate a crowned tyre with a centre strip and recessed shoulders.
+    constexpr double half_strip = 0.001;  // m, provisional
+    constexpr double recess = 0.002;      // m, provisional
+    auto * shoulder = mjs_addGeom(wheel, nullptr);
+    const auto id = wheel_collision_geom(name) + "_shoulder";
+    if (!shoulder || mjs_setName(shoulder->element, id.c_str()) != 0 ||
+        tread->size[0] <= recess || tread->size[1] <= half_strip) {
+        throw std::runtime_error("车轮胎肩碰撞体无效：" + name);
+    }
+    shoulder->type = mjGEOM_CYLINDER;
+    mju_copy3(shoulder->pos, tread->pos);
+    mju_copy4(shoulder->quat, tread->quat);
+    shoulder->size[0] = tread->size[0] - recess;
+    shoulder->size[1] = tread->size[1];
+    shoulder->contype = tread->contype;
+    shoulder->conaffinity = tread->conaffinity;
+    tread->size[1] = half_strip;
+}
+
 void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const SpawnPose & spawn)
 {
     auto * chassis = mjs_findBody(spec, chassis_link.c_str());
@@ -107,8 +129,7 @@ void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const Spaw
     // Lift dummy_link so the lowest point of every tyre is tangent to z=0.
     double height = 0.0;
     double radius = 0.0;
-    for (const char * name : {"front_left_wheel", "rear_left_wheel",
-            "rear_right_wheel", "front_right_wheel"}) {
+    for (const char * name : wheel_bodies) {
         auto * wheel = mjs_findBody(spec, name);
         auto * element = wheel ? mjs_firstChild(wheel, mjOBJ_GEOM, 0) : nullptr;
         while (element && mjs_asGeom(element)->type == mjGEOM_MESH) {
@@ -119,7 +140,7 @@ void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const Spaw
             (radius > 0.0 && radius != cylinder->size[0])) {
             throw std::runtime_error(std::string("车轮碰撞圆柱无效：") + name);
         }
-        const auto * steer = mjs_getParent(wheel->element);
+        auto * steer = mjs_getParent(wheel->element);
         if (!steer || mjs_getParent(steer->element) != chassis) {
             throw std::runtime_error(std::string("转向节父刚体无效：") + name);
         }
@@ -130,6 +151,14 @@ void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const Spaw
         }
         radius = cylinder->size[0];
         height = lift;
+        auto * hinge = mjs_firstChild(steer, mjOBJ_JOINT, 0);
+        if (!hinge || mjs_asJoint(hinge)->type != mjJNT_HINGE) {
+            throw std::runtime_error(std::string("缺少转向关节：") + name);
+        }
+        // Joint-side values shared with swerve_vehicle_mhe/generator/swerve_parameters.py.
+        mjs_asJoint(hinge)->frictionloss = 0.13;
+        mjs_asJoint(hinge)->damping[0] = 0.006;
+        configure_tyre(wheel, cylinder, name);
     }
     chassis->pos[0] = spawn.x;
     chassis->pos[1] = spawn.y;

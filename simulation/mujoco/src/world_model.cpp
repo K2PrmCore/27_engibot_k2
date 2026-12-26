@@ -278,8 +278,7 @@ void add_world(mjSpec & spec, const WorldScene & scene)
         element->group = 0;
 
         const auto & material = material_for(scene, geom.material);
-        for (const char * wheel : wheel_bodies) {
-            const std::string wheel_geom = wheel_collision_geom(wheel);
+        const auto add_pair = [&](const std::string & wheel_geom) {
             auto * pair = mjs_addPair(&spec, nullptr);
             if (!pair) {
                 throw std::runtime_error(
@@ -294,6 +293,11 @@ void add_world(mjSpec & spec, const WorldScene & scene)
             if (mjs_setName(pair->element, pair_name.c_str()) != 0) {
                 throw std::runtime_error("无法命名接触对 '" + pair_name + "'");
             }
+        };
+        for (const char * wheel : wheel_bodies) {
+            const auto tread = wheel_collision_geom(wheel);
+            add_pair(tread);
+            add_pair(tread + "_shoulder");
         }
     }
 }
