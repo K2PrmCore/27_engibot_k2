@@ -16,8 +16,8 @@ __pycache__/
 *.pyc
 
 # 报告中的图片/录波数据仅存本机，不入库（工具脚本 tools/ 已入库，可再生成）
-/report_2026-12-25_mpc_mhe/figures/
-/report_2026-12-25_mpc_mhe/data/
+# /report_2026-12-25_mpc_mhe/figures/
+# /report_2026-12-25_mpc_mhe/data/
 
 # worklog 附件（图/录波/临时脚本/构建日志）只留本地，不进 git
 /worklog/attachments/
@@ -28,7 +28,7 @@ __pycache__/
 
 # 本地资料不入库：构建默认配置、历史报告、过程日志与答疑文档
 /colcon_defaults.yaml
-/report_*/
+# /report_*/
 /worklog/
 /docs/
 /commands/
