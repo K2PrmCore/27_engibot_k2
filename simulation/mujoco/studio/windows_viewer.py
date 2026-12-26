@@ -101,7 +101,7 @@ class Stream:
         return s0 + weight * (s1 - s0), state
 
 
-def main():
+def main(keyboard=False):
     model = mujoco.MjModel.from_xml_path(str(OUTPUT / "rmuc_2027_live.xml"))
     model.vis.global_.cameraid = model.camera("k2").id
     data = mujoco.MjData(model)
@@ -112,12 +112,17 @@ def main():
     config = viewer_protocol.ViewerConfig(title="Engibot K2 | WSL", width=1280, height=720,
                                           gfx="opengl_headless")
     panels = app.Config(show_options=False, show_inspector=False)
+    if keyboard:
+        from keyboard import keyboard_app
+        studio = keyboard_app(panels)
+    else:
+        studio = app.App(panels)
     next_report = 0
     last_time = None
     last_change = time.monotonic()
     stalled = False
     # No SIM_PLUGINS: only the WSL controller manager advances simulation time.
-    with launch_native.launch(config, plugins=[app.App(panels)]) as handle:
+    with launch_native.launch(config, plugins=[studio]) as handle:
         while handle.is_running() and not stream.done.is_set():
             now = time.monotonic()
             frame = stream.sample(now)
@@ -127,6 +132,8 @@ def main():
                 data.qvel[:] = state[model.nq:]
                 if data.time != last_time:
                     last_time, last_change = data.time, now
+                    if keyboard:
+                        studio.last_change = now
                 if now >= next_report and not stalled:
                     print(f"K2 | t={data.time:.3f} s | x={data.qpos[0]:.3f} y={data.qpos[1]:.3f}")
                     next_report = now + 5
@@ -143,4 +150,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main("--keyboard" in sys.argv)
