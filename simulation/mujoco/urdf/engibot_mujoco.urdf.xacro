@@ -1,9 +1,16 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_description">
-    <xacro:include filename="$(find engibot_description)/urdf/geometry/mobile.xacro"/>
-    <xacro:mobile_geometry
-        arm_dynamics_file="$(find engibot_mujoco)/urdf/config/arm_joint_dynamics.yaml"
-        gimbal_dynamics_file="$(find engibot_mujoco)/urdf/config/gimbal_joint_dynamics.yaml"/>
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/swerve.xacro"/>
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/gimbal.xacro"/>
+    <xacro:include filename="$(find engibot_description)/urdf/geometry/arm.xacro"/>
+
+    <!-- 只装配 mujoco_control.xacro 中已声明的机构，夹爪保持固定。 -->
+    <xacro:swerve_chassis parent_link="dummy_link"/>
+    <xacro:gimbal parent_link="dummy_link" child_link="base_link"
+        dynamics_file="$(find engibot_mujoco)/urdf/config/gimbal_joint_dynamics.yaml"/>
+    <xacro:arm mount_joint="false" include_effector="false"
+        dynamics_file="$(find engibot_mujoco)/urdf/config/arm_joint_dynamics.yaml"/>
+
     <xacro:include filename="control/mujoco_control.xacro"/>
     <xacro:mujoco_ros2_control mobile="true"/>
 </robot>
