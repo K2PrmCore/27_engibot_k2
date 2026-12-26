@@ -64,6 +64,7 @@ private:
         MitCommand command{};
         Feedback feedback{};
         bool enabled = false;
+        int startup_lock = -1;
     };
 
     void load_model();

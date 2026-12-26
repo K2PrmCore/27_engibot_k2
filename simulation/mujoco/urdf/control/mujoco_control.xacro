@@ -22,6 +22,8 @@
                 <param name="camera_rate">${mujoco_camera['rate_hz']}</param>
                 <xacro:if value="${mobile}">
                     <param name="chassis_link">dummy_link</param>
+                    <!-- joint_1..joint_6 in radians. Hold only until the arm controller takes over. -->
+                    <param name="arm_stow">0 -1.24 -2.50 ${pi/2} ${pi/2} ${pi/2}</param>
                     <param name="imu_topic">/chassis/imu</param>
                     <param name="pose_topic">/engibot_mujoco/base_pose</param>
                     <param name="world">flat</param>

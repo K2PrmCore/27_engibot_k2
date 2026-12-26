@@ -1,4 +1,5 @@
 #include "mujoco_system.hpp"
+#include "model_parsing.hpp"
 #include "world_model.hpp"
 
 #include <algorithm>
@@ -13,6 +14,24 @@ namespace engibot_mujoco
 {
 namespace
 {
+
+void add_arm_locks(mjSpec & spec, const std::string & angles)
+{
+    const auto pose = parse_numbers(angles.c_str(), 6, "arm_stow");
+    for (std::size_t i = 0; i < pose.size(); ++i) {
+        const auto name = "joint_" + std::to_string(i + 1);
+        auto * lock = mjs_addEquality(&spec, nullptr);
+        if (!lock || mjs_setName(lock->element, ("stow_" + name).c_str()) != 0) {
+            throw std::runtime_error("无法创建机械臂启动约束：" + name);
+        }
+        lock->type = mjEQ_JOINT;
+        lock->objtype = mjOBJ_JOINT;
+        mjs_setString(lock->name1, name.c_str());
+        lock->data[0] = pose[i];
+        lock->solref[0] = 0.004;
+        lock->active = true;
+    }
+}
 
 MitLimits read_limits(
     const hardware_interface::ComponentInfo & joint, const tinyxml2::XMLElement & robot,
@@ -100,6 +119,10 @@ void MujocoSystem::load_model()
     auto spec = parse_model(info_.original_xml, mobile ? chassis->second : "", scene.spawn);
     if (mobile) {
         add_world(*spec, scene);
+        const auto stow = info_.hardware_parameters.find("arm_stow");
+        if (stow != info_.hardware_parameters.end()) {
+            add_arm_locks(*spec, stow->second);
+        }
     }
     model_ = compile_model(*spec);
     if (model_->nmesh != 0) {
@@ -138,6 +161,14 @@ void MujocoSystem::load_model()
         }
         joints_.push_back({joint.name, model_->jnt_qposadr[id], model_->jnt_dofadr[id],
             read_limits(joint, robot, *model_, id)});
+        auto & axis = joints_.back();
+        axis.startup_lock = mj_name2id(model_.get(), mjOBJ_EQUALITY, ("stow_" + joint.name).c_str());
+        if (axis.startup_lock >= 0) {
+            const double angle = model_->eq_data[mjNEQDATA * axis.startup_lock];
+            if (angle < axis.limits.lower || angle > axis.limits.upper) {
+                throw std::runtime_error("收臂角度超出关节限位：" + joint.name);
+            }
+        }
     }
 }
 

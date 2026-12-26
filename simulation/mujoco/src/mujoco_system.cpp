@@ -45,6 +45,12 @@ MujocoSystem::CallbackReturn MujocoSystem::on_configure(const rclcpp_lifecycle::
         return CallbackReturn::ERROR;
     }
     clear_commands();
+    // Preserve the URDF reference pose in qpos0.
+    for (const auto & joint : joints_) {
+        if (joint.startup_lock >= 0) {
+            data_->qpos[joint.qpos] = model_->eq_data[mjNEQDATA * joint.startup_lock];
+        }
+    }
     mj_forward(model_.get(), data_.get());
     if (!valid_state()) {
         fail("初始状态无效");
@@ -299,6 +305,10 @@ MujocoSystem::ReturnType MujocoSystem::write(
         if (joint.command.enable == 0.0) {
             joint.enabled = false;
             data_->qfrc_applied[joint.dof] = 0.0;
+        } else if (joint.startup_lock >= 0 && joint.enabled) {
+            // The first enable only acknowledges the handshake. Release on the
+            // following command and leave the lock open on subsequent disables.
+            data_->eq_active[joint.startup_lock] = false;
         }
     }
 
