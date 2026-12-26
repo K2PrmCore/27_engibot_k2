@@ -25,3 +25,9 @@ __pycache__/
 
 # docs 附件（图/录波/临时脚本）只留本地
 /docs/attachments/
+
+# 本地资料不入库：构建默认配置、历史报告、过程日志与答疑文档
+/colcon_defaults.yaml
+/report_*/
+/worklog/
+/docs/
