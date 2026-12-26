@@ -16,7 +16,11 @@ shooter_controller:
     yaw_limits: [-1.57, 1.57]
     head_kp: [40.0, 25.0]
     head_kd: [1.5, 1.0]
+    head_gravity_kd: [0.8, 0.5]
+    # 对接后挂载完整发射体的余弦重力前馈（3 个 DJI 在线时选用）
     pitch_cos_gravity_torque: 0.0
+    # 对接前空载云台座的余弦重力前馈（3 个 DJI 离线时选用）
+    pitch_undocked_cos_gravity_torque: 0.0
 
     # 双摩擦轮（参考 2026_hero_step shoot_task.c：一阶低通 + PI + 停火微反力防漏弹）
     # 以下为实机待标定初值（约 4600 RPM 目标，3000 RPM 就绪）

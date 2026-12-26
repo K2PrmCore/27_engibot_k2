@@ -38,6 +38,7 @@ private:
     void stop_mechanism() override;
     bool decode_mode(
         const CommandSnapshot & snapshot, std::uint8_t & mode) const override;
+    bool joint_required(std::size_t joint_index) const override;
     bool on_enter_running(
         std::uint8_t mode, const CommandSnapshot & snapshot,
         const Feedback & feedback, double dt) override;
@@ -45,11 +46,12 @@ private:
         std::uint8_t mode, const CommandSnapshot & snapshot,
         const Feedback & feedback, double dt, JointCommands & commands) override;
 
-    //
+    bool fire_joints_online(const Feedback & feedback) const;
     void reset_fire_state();
     void update_head(
         std::uint8_t mode, const CommandSnapshot & snapshot,
-        const Feedback & feedback, double dt, JointCommands & commands);
+        const Feedback & feedback, double dt, bool dji_online,
+        JointCommands & commands);
     bool update_friction_wheels(
         bool active, const Feedback & feedback, double dt, JointCommands & commands);
     void update_trigger(
@@ -62,7 +64,9 @@ private:
     std::array<double, 2> pitch_limits_{-0.35, 0.35};
     std::array<double, 2> yaw_limits_{-1.57, 1.57};
     mit::JointGains<2> head_gains_{};
+    std::array<double, 2> head_gravity_kd_{0.8, 0.5};
     double pitch_cos_gravity_torque_{0.0};
+    double pitch_undocked_cos_gravity_torque_{0.0};
     std::array<double, 2> head_target_{};
     bool head_latched_{false};
 

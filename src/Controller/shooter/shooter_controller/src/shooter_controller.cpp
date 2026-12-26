@@ -59,7 +59,9 @@ ShooterController::CallbackReturn ShooterController::declare_parameters()
     auto_declare<std::vector<double>>("yaw_limits", {-1.57, 1.57});
     auto_declare<std::vector<double>>("head_kp", {40.0, 25.0});
     auto_declare<std::vector<double>>("head_kd", {1.5, 1.0});
+    auto_declare<std::vector<double>>("head_gravity_kd", {0.8, 0.5});
     auto_declare<double>("pitch_cos_gravity_torque", 0.0);
+    auto_declare<double>("pitch_undocked_cos_gravity_torque", 0.0);
 
     auto_declare<double>("friction_target_speed", 480.0);
     auto_declare<double>("friction_ready_speed", 315.0);
@@ -97,9 +99,16 @@ ShooterController::CallbackReturn ShooterController::configure_controller()
         throw std::invalid_argument("发射参数 pitch_limits/yaw_limits 必须满足 min < max");
     }
     head_gains_ = load_joint_gains<2>(node, "head_kp", "head_kd");
+    head_gravity_kd_ = load_double_array<2>(node, "head_gravity_kd", true);
     pitch_cos_gravity_torque_ = node->get_parameter("pitch_cos_gravity_torque").as_double();
     if (!std::isfinite(pitch_cos_gravity_torque_)) {
         throw std::invalid_argument("发射参数 pitch_cos_gravity_torque 必须为有限值");
+    }
+    pitch_undocked_cos_gravity_torque_ =
+        node->get_parameter("pitch_undocked_cos_gravity_torque").as_double();
+    if (!std::isfinite(pitch_undocked_cos_gravity_torque_)) {
+        throw std::invalid_argument(
+            "发射参数 pitch_undocked_cos_gravity_torque 必须为有限值");
     }
 
     friction_target_speed_ = require_positive(node, "friction_target_speed");
@@ -166,32 +175,70 @@ bool ShooterController::decode_mode(
     mode = snapshot.shooter_mode;
     const bool mode_ok = mode == command_constants::kModeDisabled ||
         mode == command_constants::kModeHold ||
-        mode == command_constants::kModeVelocity;
+        mode == command_constants::kModeVelocity ||
+        mode == command_constants::kModeGravity;
     return mode_ok && snapshot.shooter_fire_mode <= command_constants::kFireBurst;
 }
 
+bool ShooterController::joint_required(std::size_t joint_index) const
+{
+    return joint_index == kPitch || joint_index == kYaw;
+}
+
+bool ShooterController::fire_joints_online(const Feedback & feedback) const
+{
+    return mit::valid_feedback(feedback.states[kFricLeft]) &&
+        mit::valid_feedback(feedback.states[kFricRight]) &&
+        mit::valid_feedback(feedback.states[kTrigger]);
+}
+
 bool ShooterController::on_enter_running(
-    std::uint8_t, const CommandSnapshot &, const Feedback & feedback, double)
+    std::uint8_t mode, const CommandSnapshot &, const Feedback & feedback, double)
 {
     head_target_[kPitch] = feedback.joints[kPitch].position;
     head_target_[kYaw] = feedback.joints[kYaw].position;
     head_latched_ = true;
 
-    trigger_origin_pos_ = feedback.joints[kTrigger].position;
-    trigger_target_pos_ = feedback.joints[kTrigger].position;
-    trigger_latched_ = true;
-
     reset_fire_state();
-    fric_vel_lpf_[0] = feedback.joints[kFricLeft].velocity;
-    fric_vel_lpf_[1] = feedback.joints[kFricRight].velocity;
-    fric_lpf_initialized_ = true;
+    if (fire_joints_online(feedback) && mode != command_constants::kModeGravity) {
+        trigger_origin_pos_ = feedback.joints[kTrigger].position;
+        trigger_target_pos_ = feedback.joints[kTrigger].position;
+        trigger_latched_ = true;
+        fric_vel_lpf_[0] = feedback.joints[kFricLeft].velocity;
+        fric_vel_lpf_[1] = feedback.joints[kFricRight].velocity;
+        fric_lpf_initialized_ = true;
+    } else {
+        trigger_latched_ = false;
+    }
     return true;
 }
 
 void ShooterController::update_head(
     std::uint8_t mode, const CommandSnapshot & snapshot,
-    const Feedback & feedback, double dt, JointCommands & commands)
+    const Feedback & feedback, double dt, bool dji_online,
+    JointCommands & commands)
 {
+    const double cos_gravity_torque = dji_online ?
+        pitch_cos_gravity_torque_ : pitch_undocked_cos_gravity_torque_;
+    const double pitch_gravity_effort =
+        cos_gravity_torque * std::cos(feedback.joints[kPitch].position);
+
+    if (mode == command_constants::kModeGravity) {
+        // 柔顺对接期间实时同步目标角，保证切回 Hold/Velocity 时无跳变接管。
+        head_target_[kPitch] = feedback.joints[kPitch].position;
+        head_target_[kYaw] = feedback.joints[kYaw].position;
+        head_latched_ = true;
+        for (std::size_t i = 0; i < 2; ++i) {
+            commands[i].position = feedback.joints[i].position;
+            commands[i].velocity = 0.0;
+            commands[i].effort = (i == kPitch) ? pitch_gravity_effort : 0.0;
+            commands[i].kp = 0.0;
+            commands[i].kd = head_gravity_kd_[i];
+            commands[i].enable = true;
+        }
+        return;
+    }
+
     if (!head_latched_) {
         head_target_[kPitch] = feedback.joints[kPitch].position;
         head_target_[kYaw] = feedback.joints[kYaw].position;
@@ -232,8 +279,7 @@ void ShooterController::update_head(
     for (std::size_t i = 0; i < 2; ++i) {
         commands[i].position = head_target_[i];
         commands[i].velocity = rates[i];
-        commands[i].effort = (i == kPitch) ?
-            pitch_cos_gravity_torque_ * std::cos(feedback.joints[kPitch].position) : 0.0;
+        commands[i].effort = (i == kPitch) ? pitch_gravity_effort : 0.0;
         commands[i].kp = head_gains_.kp[i];
         commands[i].kd = head_gains_.kd[i];
         commands[i].enable = true;
@@ -387,15 +433,29 @@ bool ShooterController::compute_mechanism_commands(
     const Feedback & feedback, double dt, JointCommands & commands)
 {
     commands = {};
-    if (mode != command_constants::kModeHold && mode != command_constants::kModeVelocity) {
+    if (mode != command_constants::kModeHold &&
+        mode != command_constants::kModeVelocity &&
+        mode != command_constants::kModeGravity) {
         return false;
     }
-    const bool fire_active = (mode == command_constants::kModeVelocity) &&
+    const bool dji_online = fire_joints_online(feedback);
+    const bool fire_requested = (mode == command_constants::kModeVelocity) &&
         (snapshot.shooter_fire_mode != command_constants::kFireStop);
 
-    update_head(mode, snapshot, feedback, dt, commands);
-    const bool fric_ready = update_friction_wheels(fire_active, feedback, dt, commands);
-    update_trigger(fire_active, snapshot.shooter_fire_mode, fric_ready, feedback, dt, commands);
+    update_head(mode, snapshot, feedback, dt, dji_online, commands);
+    if (!dji_online || mode == command_constants::kModeGravity) {
+        trigger_latched_ = false;
+        reset_fire_state();
+        if (fire_requested && !dji_online) {
+            RCLCPP_WARN_THROTTLE(
+                get_node()->get_logger(), *get_node()->get_clock(), 2000,
+                "发射体 DJI 电机未在线，忽略火控请求");
+        }
+    } else {
+        const bool fric_ready = update_friction_wheels(fire_requested, feedback, dt, commands);
+        update_trigger(
+            fire_requested, snapshot.shooter_fire_mode, fric_ready, feedback, dt, commands);
+    }
 
     for (const auto & cmd : commands) {
         if (!std::isfinite(cmd.position) || !std::isfinite(cmd.velocity) ||

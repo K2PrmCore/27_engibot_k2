@@ -296,6 +296,7 @@ protected:
         bool all_enabled{false};
         std::size_t failed_joint{0};
         std::array<mit::JointFeedback, JointCount> joints{};
+        std::array<mit::FeedbackState, JointCount> states{};
     };
 
     using JointCommands = std::array<mit::JointCommand, JointCount>;
@@ -441,6 +442,12 @@ protected:
     virtual void stop_mechanism() = 0;
     virtual bool decode_mode(
         const CommandSnapshot & snapshot, std::uint8_t & mode) const = 0;
+    // 默认所有关节均为控制器使能与运行的常驻必需轴；对带触点热插拔子模块的机构，
+    // 派生类可将热插拔轴返回 false，并按 feedback.states[i] 独立门控该子模块输出。
+    virtual bool joint_required(std::size_t /*joint_index*/) const
+    {
+        return true;
+    }
     virtual bool prepare_mechanism(
         const CommandSnapshot &, std::uint8_t, const Feedback &, double)
     {
@@ -503,9 +510,20 @@ private:
         for (std::size_t i = 0; i < JointCount; ++i) {
             const auto state = mit::read_feedback(
                 state_interfaces_, joints_[i], feedback_timeout_s_, feedback.joints[i]);
+            feedback.states[i] = state;
+            if (state == mit::FeedbackState::Fault) {
+                feedback.valid = false;
+                feedback.fault = true;
+                feedback.all_enabled = false;
+                feedback.failed_joint = i;
+                return feedback;
+            }
+            if (!joint_required(i)) {
+                continue;
+            }
             if (!mit::valid_feedback(state)) {
                 feedback.valid = false;
-                feedback.fault = state == mit::FeedbackState::Fault;
+                feedback.fault = false;
                 feedback.all_enabled = false;
                 feedback.failed_joint = i;
                 return feedback;
@@ -555,6 +573,9 @@ private:
     {
         JointCommands commands{};
         for (std::size_t i = 0; i < JointCount; ++i) {
+            if (!joint_required(i)) {
+                continue;
+            }
             commands[i].position = feedback.joints[i].position;
             commands[i].enable = true;
         }
