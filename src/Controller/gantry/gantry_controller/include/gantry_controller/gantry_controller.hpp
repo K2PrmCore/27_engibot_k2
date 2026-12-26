@@ -5,6 +5,7 @@
 #include <cstdint>
 
 #include "engibot_controller_base/mechanism_controller_base.hpp"
+#include "gantry_controller/internal/cascade_pid.hpp"
 
 namespace engibot_controller
 {
@@ -32,10 +33,10 @@ private:
         std::uint8_t mode, const CommandSnapshot & snapshot,
         const Feedback & feedback, double dt, JointCommands & commands) override;
 
-    // x 轴（M3508+C620）沿用旧 2027_engibot gantry_controller 对接模式（模式 0）的串级 PID：
-    // 位置环 P -> v_ref（限幅 max_velocity）-> 速度环 PI -> effort（限幅 max_effort，
-    // 再按旧驱动的 kt/current_limit 电流限幅折算一次）。
-    double x_cascade_effort(double v_ref, double velocity, double dt);
+    // x 轴（M3508+C620）沿用旧 2027_engibot gantry_controller 对接模式（模式 0）的
+    // 串级 PID（算法在 internal/cascade_pid.hpp）：位置环 P -> v_ref（限幅 max_velocity）
+    // -> 速度环 PI -> effort（限幅 max_effort，再按旧驱动的 kt/current_limit
+    // 电流限幅折算一次）。执行器只收力矩/电流指令，kp/kd 接口写 0。
 
     mit::JointGains<2> hold_gains_{};
     std::array<double, 2> velocity_kd_{2.5, 2.5};
@@ -61,7 +62,8 @@ private:
     double soft_margin_{0.02};
     double kt_nm_per_a_{0.3};
     double current_limit_a_{5.0};
-    double velocity_integral_{0.0};
+    // x 轴串级 PID 算法状态（积分在算法对象内）。
+    CascadePid cascade_x_{};
 };
 
 }  // namespace engibot_controller

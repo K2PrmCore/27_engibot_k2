@@ -92,7 +92,7 @@ void GantryController::stop_mechanism()
 {
     hold_.reset();
     velocity_target_valid_ = false;
-    velocity_integral_ = 0.0;
+    cascade_x_.reset();
 }
 
 bool GantryController::decode_mode(
@@ -107,7 +107,7 @@ bool GantryController::decode_mode(
 bool GantryController::on_enter_running(
     std::uint8_t mode, const CommandSnapshot &, const Feedback & feedback, double)
 {
-    velocity_integral_ = 0.0;
+    cascade_x_.reset();
     if (mode == command_constants::kModeHold) {
         velocity_target_valid_ = false;
         hold_.latch(feedback);
@@ -121,28 +121,16 @@ bool GantryController::on_enter_running(
     return true;
 }
 
-double GantryController::x_cascade_effort(double v_ref, double velocity, double dt)
-{
-    // 旧 gantry_controller.cpp effort 分支：
-    //   e_v = v_ref - velocity;
-    //   integral_ += ki_vel * e_v * dt;  integral_ = clamp(integral_, ±max_effort);
-    //   effort = clamp(kp_vel * e_v + integral_, ±max_effort);
-    const double e_v = v_ref - velocity;
-    velocity_integral_ += ki_vel_ * e_v * dt;
-    velocity_integral_ = std::clamp(velocity_integral_, -max_effort_, max_effort_);
-    double effort = std::clamp(kp_vel_ * e_v + velocity_integral_, -max_effort_, max_effort_);
-    // 旧 dji_hardware 里电流限幅 current_limit_a 折算回输出轴力矩：kt * current_limit。
-    const double current_limited_effort = kt_nm_per_a_ * current_limit_a_;
-    effort = std::clamp(effort, -current_limited_effort, current_limited_effort);
-    return effort;
-}
-
 bool GantryController::compute_mechanism_commands(
     std::uint8_t mode, const CommandSnapshot & snapshot,
     const Feedback & feedback, double dt, JointCommands & commands)
 {
     commands = {};
     const double dt_safe = std::clamp(dt, 1e-4, 0.05);
+    // x 轴串级 PID 增益与执行器侧力矩限幅（旧 dji_hardware 电流限幅折算：kt * current_limit）。
+    const CascadePidGains cascade_gains{
+        kp_pos_, kp_vel_, ki_vel_, max_velocity_, max_effort_};
+    const double x_effort_limit = kt_nm_per_a_ * current_limit_a_;
     if (mode == command_constants::kModeHold) {
         const auto & hold_position = hold_.latch(feedback);
         // y（DM4310）：MIT 位置保持，沿用旧 mit_kp/mit_kd（17.0 / 0.8）。
@@ -161,21 +149,14 @@ bool GantryController::compute_mechanism_commands(
         }
         const double soft_min = position_limits_[0][0];
         const double soft_max = position_limits_[0][1];
-        const double target_used = std::clamp(
-            hold_position[0], soft_min + soft_margin_, soft_max - soft_margin_);
-        const double e_p = target_used - position;
-        double v_ref = std::clamp(kp_pos_ * e_p, -max_velocity_, max_velocity_);
-        const bool at_low = position <= soft_min + soft_margin_;
-        const bool at_high = position >= soft_max - soft_margin_;
-        if ((v_ref > 0.0 && at_high) || (v_ref < 0.0 && at_low)) {
-            v_ref = 0.0;
-            velocity_integral_ = 0.0;
-        }
         commands[0].position = position;
         commands[0].velocity = 0.0;
         commands[0].kp = 0.0;
         commands[0].kd = 0.0;
-        commands[0].effort = x_cascade_effort(v_ref, velocity, dt_safe);
+        commands[0].effort = cascade_x_.compute(
+            position, hold_position[0], velocity,
+            soft_min + soft_margin_, soft_max - soft_margin_,
+            cascade_gains, x_effort_limit, dt_safe);
         commands[0].enable = true;
         return std::isfinite(commands[0].effort) && std::isfinite(commands[1].position);
     }
@@ -218,21 +199,14 @@ bool GantryController::compute_mechanism_commands(
         // x（M3508+C620）：旧对接模式串级 PID，位置环目标 = 积分位置目标。
         const double soft_min = position_limits_[0][0];
         const double soft_max = position_limits_[0][1];
-        const double target_used = std::clamp(
-            velocity_target_[0], soft_min + soft_margin_, soft_max - soft_margin_);
-        const double e_p = target_used - x_position;
-        double v_ref = std::clamp(kp_pos_ * e_p, -max_velocity_, max_velocity_);
-        const bool at_low = x_position <= soft_min + soft_margin_;
-        const bool at_high = x_position >= soft_max - soft_margin_;
-        if ((v_ref > 0.0 && at_high) || (v_ref < 0.0 && at_low)) {
-            v_ref = 0.0;
-            velocity_integral_ = 0.0;
-        }
         commands[0].position = x_position;
         commands[0].velocity = 0.0;
         commands[0].kp = 0.0;
         commands[0].kd = 0.0;
-        commands[0].effort = x_cascade_effort(v_ref, x_velocity, dt_safe);
+        commands[0].effort = cascade_x_.compute(
+            x_position, velocity_target_[0], x_velocity,
+            soft_min + soft_margin_, soft_max - soft_margin_,
+            cascade_gains, x_effort_limit, dt_safe);
         commands[0].enable = true;
         return std::isfinite(commands[0].effort) && std::isfinite(commands[1].position);
     }
