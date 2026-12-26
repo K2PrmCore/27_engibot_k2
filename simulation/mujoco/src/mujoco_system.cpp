@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <stdexcept>
 
 #include <pluginlib/class_list_macros.hpp>
 
@@ -14,6 +15,142 @@ constexpr std::int64_t max_period_ns = 100'000'000;  // Controller feedback time
 constexpr double snapshot_period = 0.01;  // 100 Hz, simulation time.
 constexpr std::int64_t publish_period_ns = 5'000'000;  // Reference chassis IMU, 200 Hz.
 }  // namespace
+
+MujocoSystem::DriveTelemetry::DriveTelemetry(const rclcpp::Publisher<Snapshot>::SharedPtr & pub,
+    const mjModel & model, const std::vector<Joint> & joints)
+: publisher(pub), wheel_by_body(model.nbody, -1)
+{
+    auto & message = publisher.msg_;
+    auto & dim = message.layout.dim.emplace_back();
+    dim.label = "time,control_count,period_avg_ms,period_max_ms,"
+        "collision_count,collision_force_n,collision_peak_n,collision_steps";
+    for (std::size_t i = 0; i < wheel_bodies.size(); ++i) {
+        const std::string wheel = wheel_bodies[i];
+        const auto prefix = wheel.substr(0, wheel.rfind("_wheel"));
+        const auto name = prefix + "_steer2dummy_joint";
+        const auto axis = std::find_if(joints.begin(), joints.end(),
+            [&](const Joint & joint) { return joint.name == name; });
+        const int body = mj_name2id(&model, mjOBJ_BODY, wheel.c_str());
+        if (body <= 0 || axis == joints.end()) {
+            throw std::runtime_error("找不到舵轮遥测关节：" + name);
+        }
+        wheel_by_body[body] = static_cast<int>(i);
+        steering[i] = axis - joints.begin();
+        dim.label += "," + prefix + "_normal_n," + prefix + "_slip_mps";
+    }
+    for (const auto & joint : joints) {
+        dim.label += "," + joint.name + "_effort";
+    }
+    for (const auto index : steering) {
+        dim.label += "," + joints[index].name + "_target_rad";
+    }
+    dim.size = 1 + std::count(dim.label.begin(), dim.label.end(), ',');
+    dim.stride = dim.size;
+    message.data.resize(dim.size);
+}
+
+int MujocoSystem::DriveTelemetry::supporting_wheel(
+    const mjModel & model, const mjContact & contact) const
+{
+    // The scene is fixed to body 0. Orient the normal from the scene to the tyre.
+    // Slopes up to 45 degrees support a wheel. A wall counts as a collision.
+    constexpr double min_up = 0.7071067811865475;
+    if (contact.geom[0] < 0 || contact.geom[1] < 0) {
+        return -1;
+    }
+    const int a = model.geom_bodyid[contact.geom[0]];
+    const int b = model.geom_bodyid[contact.geom[1]];
+    if (a == 0 && contact.frame[2] >= min_up) {
+        return wheel_by_body[b];
+    }
+    if (b == 0 && -contact.frame[2] >= min_up) {
+        return wheel_by_body[a];
+    }
+    return -1;
+}
+
+void MujocoSystem::DriveTelemetry::record_step(const mjModel & model, const mjData & data)
+{
+    // Retain short impacts between samples without publishing at the physics rate.
+    interval.collision_count = 0;
+    interval.collision_force_n = 0.0;
+    for (int i = 0; i < data.ncon; ++i) {
+        const auto & contact = data.contact[i];
+        if (contact.efc_address < 0 || supporting_wheel(model, contact) >= 0) {
+            continue;
+        }
+        mjtNum force[6];
+        mj_contactForce(&model, &data, i, force);
+        if (force[0] > 0.0) {
+            ++interval.collision_count;
+            interval.collision_force_n += force[0];
+            interval.collision_peak_n = std::max(interval.collision_peak_n, force[0]);
+        }
+    }
+    if (interval.collision_count) {
+        ++interval.collision_steps;
+    }
+}
+
+void MujocoSystem::DriveTelemetry::publish(
+    const mjModel & model, const mjData & data, const std::vector<Joint> & joints)
+{
+    if (!interval.control_count || !publisher.trylock()) {
+        return;
+    }
+    auto out = publisher.msg_.data.begin();
+    *out++ = data.time;
+    *out++ = interval.control_count;
+    *out++ = interval.period_sum_ns * 1e-6 / interval.control_count;
+    *out++ = interval.period_max_ns * 1e-6;
+    *out++ = interval.collision_count;
+    *out++ = interval.collision_force_n;
+    *out++ = interval.collision_peak_n;
+    *out++ = interval.collision_steps;
+
+    // Use the final solved step's contact frame, velocity and force together.
+    // The terrain is static, so the tyre's contact-point velocity is relative.
+    std::array<double, wheel_bodies.size()> normal{}, weighted_slip{};
+    for (int i = 0; i < data.ncon; ++i) {
+        const auto & contact = data.contact[i];
+        if (contact.efc_address < 0) {
+            continue;
+        }
+        const int wheel = supporting_wheel(model, contact);
+        if (wheel < 0) {
+            continue;
+        }
+        mjtNum force[6];
+        mj_contactForce(&model, &data, i, force);
+        if (force[0] <= 0.0) {
+            continue;
+        }
+        const int a = model.geom_bodyid[contact.geom[0]];
+        const int body = a == 0 ? model.geom_bodyid[contact.geom[1]] : a;
+        mjtNum velocity[6];
+        mju_transformSpatial(velocity, data.cvel + 6 * body, 0, contact.pos,
+            data.subtree_com + 3 * model.body_rootid[body], nullptr);
+        const double slip = std::hypot(mju_dot3(velocity + 3, contact.frame + 3),
+            mju_dot3(velocity + 3, contact.frame + 6));
+        normal[wheel] += force[0];
+        weighted_slip[wheel] += force[0] * slip;
+    }
+    for (std::size_t i = 0; i < normal.size(); ++i) {
+        *out++ = normal[i];
+        *out++ = normal[i] > 0.0 ? weighted_slip[i] / normal[i] : 0.0;
+    }
+    for (const auto & joint : joints) {
+        *out++ = data.qfrc_applied[joint.dof];
+    }
+    for (const auto index : steering) {
+        const auto & joint = joints[index];
+        *out++ = joint.enabled ?
+            std::clamp(joint.command.position, joint.limits.lower, joint.limits.upper) :
+            data.qpos[joint.qpos];
+    }
+    publisher.unlockAndPublish();
+    interval = {};
+}
 
 MujocoSystem::CallbackReturn MujocoSystem::on_init(const hardware_interface::HardwareInfo & info)
 {
@@ -91,6 +228,16 @@ MujocoSystem::CallbackReturn MujocoSystem::on_configure(const rclcpp_lifecycle::
                 "视图快照已禁用：%s", error.what());
         }
     }
+    const auto telemetry = params.find("telemetry_topic");
+    if (snapshot_ && chassis_dof_ >= 0 && telemetry != params.end() && !telemetry->second.empty()) {
+        try {
+            telemetry_ = std::make_unique<DriveTelemetry>(
+                node_->create_publisher<Snapshot>(telemetry->second, qos), *model_, joints_);
+        } catch (const std::exception & error) {
+            RCLCPP_WARN(rclcpp::get_logger("engibot_mujoco"),
+                "驾驶遥测已禁用：%s", error.what());
+        }
+    }
     read_feedback();
     return CallbackReturn::SUCCESS;
 }
@@ -143,6 +290,9 @@ void MujocoSystem::clear_commands()
     active_ = false;
     remainder_ns_ = 0;
     publish_elapsed_ns_ = 0;
+    if (telemetry_) {
+        telemetry_->interval = {};
+    }
     if (data_) {
         std::fill_n(data_->qfrc_applied, model_->nv, 0.0);
     }
@@ -159,6 +309,7 @@ void MujocoSystem::clear_commands()
 
 void MujocoSystem::release_data()
 {
+    telemetry_.reset();
     snapshot_.reset();
     imu_.reset();
     pose_.reset();
@@ -237,6 +388,9 @@ void MujocoSystem::publish_snapshot()
         capture_snapshot(*model_, *data_, snapshot_->msg_);
         snapshot_->unlockAndPublish();
         next_snapshot_time_ = data_->time + snapshot_period;
+        if (telemetry_) {
+            telemetry_->publish(*model_, *data_, joints_);
+        }
     }
 }
 
@@ -294,7 +448,7 @@ MujocoSystem::ReturnType MujocoSystem::write(
     if (!active_) {
         return ReturnType::OK;
     }
-    const auto period_ns = period.nanoseconds();
+    const std::int64_t period_ns = period.nanoseconds();
     if (period_ns < 0 || period_ns > max_period_ns) {
         return fail("控制周期无效或时钟跳变");
     }
@@ -313,6 +467,12 @@ MujocoSystem::ReturnType MujocoSystem::write(
     }
 
     // One common accumulator for all joints. Hold commands across substeps, not PD torques.
+    if (telemetry_) {
+        auto & interval = telemetry_->interval;
+        ++interval.control_count;
+        interval.period_sum_ns += period_ns;
+        interval.period_max_ns = std::max(interval.period_max_ns, period_ns);
+    }
     remainder_ns_ += period_ns;
     while (remainder_ns_ >= step_ns_) {
         for (auto & joint : joints_) {
@@ -323,6 +483,9 @@ MujocoSystem::ReturnType MujocoSystem::write(
         mj_step(model_.get(), data_.get());
         if (!valid_state()) {
             return fail("MuJoCo 警告或动力学状态无效");
+        }
+        if (telemetry_) {
+            telemetry_->record_step(*model_, *data_);
         }
         remainder_ns_ -= step_ns_;
         if (imu_) {

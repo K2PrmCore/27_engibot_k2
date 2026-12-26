@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <limits>
@@ -67,6 +68,30 @@ private:
         int startup_lock = -1;
     };
 
+    struct DriveTelemetry
+    {
+        DriveTelemetry(const rclcpp::Publisher<Snapshot>::SharedPtr & publisher,
+            const mjModel & model, const std::vector<Joint> & joints);
+        void record_step(const mjModel & model, const mjData & data);
+        void publish(const mjModel & model, const mjData & data, const std::vector<Joint> & joints);
+        int supporting_wheel(const mjModel & model, const mjContact & contact) const;
+
+        struct Interval
+        {
+            std::int64_t control_count = 0;
+            std::int64_t period_sum_ns = 0;
+            std::int64_t period_max_ns = 0;
+            int collision_count = 0;
+            double collision_force_n = 0.0;
+            double collision_peak_n = 0.0;
+            std::int64_t collision_steps = 0;
+        } interval;
+
+        realtime_tools::RealtimePublisher<Snapshot> publisher;
+        std::vector<int> wheel_by_body;
+        std::array<std::size_t, wheel_bodies.size()> steering{};
+    };
+
     void load_model();
     void clear_commands();
     void release_data();
@@ -90,6 +115,7 @@ private:
     std::int64_t publish_elapsed_ns_ = 0;
     rclcpp::Node::SharedPtr node_;
     std::unique_ptr<realtime_tools::RealtimePublisher<Snapshot>> snapshot_;
+    std::unique_ptr<DriveTelemetry> telemetry_;
     double next_snapshot_time_ = 0.0;
     std::unique_ptr<realtime_tools::RealtimePublisher<Imu>> imu_;
     std::unique_ptr<realtime_tools::RealtimePublisher<Pose>> pose_;

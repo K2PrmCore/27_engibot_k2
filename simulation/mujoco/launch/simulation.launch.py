@@ -54,6 +54,7 @@ def start_simulation(context):
     viewer = LaunchConfiguration("viewer").perform(context) == "true"
     cameras = LaunchConfiguration("cameras").perform(context) == "true"
     snapshot_topic = LaunchConfiguration("snapshot_topic", default="").perform(context)
+    telemetry_topic = LaunchConfiguration("telemetry_topic", default="").perform(context)
     operator = LaunchConfiguration("operator").perform(context) == "true"
     mhe = LaunchConfiguration("mhe", default="false").perform(context) == "true"
     gamepad = LaunchConfiguration("gamepad").perform(context) == "true"
@@ -89,6 +90,8 @@ def start_simulation(context):
     if viewer or cameras or snapshot_topic:
         # A private stream per launch prevents mixing states from different runs.
         set_hardware_param(robot, "viewer_topic", snapshot_topic or f"/engibot_mujoco/viewer_{uuid4().hex}")
+    if mobile and snapshot_topic and telemetry_topic:
+        set_hardware_param(robot, "telemetry_topic", telemetry_topic)
     description = ParameterValue(robot.toxml(), value_type=str)
 
     plugins = {"joint_state_broadcaster": "joint_state_broadcaster/JointStateBroadcaster"}
@@ -189,6 +192,7 @@ def generate_launch_description():
         DeclareLaunchArgument("controllers", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("viewer", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("snapshot_topic", default_value=""),
+        DeclareLaunchArgument("telemetry_topic", default_value=""),
         DeclareLaunchArgument("cameras", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("world", default_value="flat"),
         DeclareLaunchArgument("operator", default_value="false", choices=["true", "false"]),
