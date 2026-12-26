@@ -14,7 +14,7 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Float64MultiArray, String
 
 
-def main(topic, keyboard=False):
+def main(topic, keyboard=False, record=False):
     viewer = Path(__file__).with_name("windows_viewer.py")
     win_path = subprocess.check_output(["wslpath", "-w", str(viewer)], text=True).strip()
     # Both the terminal and ros2 launch can signal the bridge on Ctrl+C.
@@ -29,15 +29,28 @@ def main(topic, keyboard=False):
     rclpy.init(args=[], signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("studio_bridge")
     command = ["python.exe", "-B", "-u", win_path]
+    qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+    recorder = None
+    if record:
+        from engibot_interfaces.msg import ControlCommand
+        from recording import Recorder
+        recorder = Recorder()
+        node.create_subscription(ControlCommand, "/robot/control", recorder.command, qos)
+        node.create_subscription(Float64MultiArray, topic + "/physics", recorder.physics, qos)
     if keyboard:
         from keyboard import KeyboardInput
-        keys = KeyboardInput(node)
+        keys = KeyboardInput(node, recorder)
         command.append("--keyboard")
+    if record or keyboard:
         last_mode = None
 
         def report_mode(message):
             nonlocal last_mode
             status = json.loads(message.data)
+            if recorder:
+                recorder.manager(status)
+            if not keyboard:
+                return
             armed = status["source"] == "gamepad" and status["armed"]
             keys.report_manager(armed)
             arm = {1: "Hold", 2: "JointFollow", 3: "Gravity"}.get(status["sb"])
@@ -50,6 +63,9 @@ def main(topic, keyboard=False):
         node.create_subscription(String, "/robot/manager_status", report_mode, 1)
     process = subprocess.Popen(command, stdin=subprocess.PIPE, start_new_session=True,
                                stdout=subprocess.PIPE if keyboard else None)
+    fd = process.stdin.fileno()
+    pipe_limit = os.fpathconf(fd, "PC_PIPE_BUF")
+    skipped = 0
     layout = None
     sim_time = 0.0
     if keyboard:
@@ -58,25 +74,34 @@ def main(topic, keyboard=False):
         node.get_logger().info("键盘模式：回中按 E 使能，WASD 平移，J/L 转向，X 或空格撤销")
 
     def forward(snapshot):
-        nonlocal layout, sim_time
+        nonlocal layout, sim_time, skipped
         if layout is None:
             dim, = snapshot.layout.dim
             if snapshot.layout.data_offset or dim.size != dim.stride or dim.size != len(snapshot.data):
                 raise ValueError("快照维度无效")
             layout = snapshot.layout
             process.stdin.write((dim.label + "\n").encode("utf-8"))
+            process.stdin.flush()
+            os.set_blocking(fd, False)
             node.get_logger().info(f"已收到 {topic} 的状态快照")
         elif layout != snapshot.layout:
             raise ValueError("运行中快照布局发生变化")
+        sim_time = snapshot.data[0]
+        if recorder:
+            recorder.frame(sim_time, layout.dim[0].label, snapshot.data)
         payload = snapshot.data.tolist()
         if keyboard:
             payload = {"state": payload, "keyboard": keys.status()}
-        frame = json.dumps(payload, allow_nan=False)
-        sim_time = snapshot.data[0]
-        process.stdin.write((frame + "\n").encode("ascii"))
-        process.stdin.flush()
+        frame = (json.dumps(payload, allow_nan=False) + "\n").encode("ascii")
+        # A nonblocking pipe write up to PIPE_BUF succeeds in full or not at all.
+        # Never stall the recorder or keyboard timer while Windows loads the scene.
+        if len(frame) > pipe_limit:
+            raise ValueError("Studio 快照超过管道单次原子写入长度")
+        try:
+            os.write(fd, frame)
+        except BlockingIOError:
+            skipped += 1
 
-    qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
     node.create_subscription(Float64MultiArray, topic, forward, qos)
     try:
         while not stopping and rclpy.ok() and process.poll() is None:
@@ -86,6 +111,10 @@ def main(topic, keyboard=False):
     finally:
         if keyboard and rclpy.ok():
             keys.update(None)
+        if recorder:
+            recorder.close()
+        if skipped:
+            node.get_logger().info(f"Windows 显示管道繁忙，跳过 {skipped} 帧显示，记录独立计数")
         node.destroy_node()
         rclpy.try_shutdown()
         try:
@@ -101,4 +130,4 @@ def main(topic, keyboard=False):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], "--keyboard" in sys.argv))
+    sys.exit(main(sys.argv[1], "--keyboard" in sys.argv, "--record" in sys.argv))

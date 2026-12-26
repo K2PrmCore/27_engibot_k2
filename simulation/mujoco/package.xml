@@ -25,6 +25,7 @@
     <exec_depend>controller_manager</exec_depend>
     <exec_depend>engibot_description</exec_depend>
     <exec_depend>engibot_input</exec_depend>
+    <exec_depend>engibot_interfaces</exec_depend>
     <exec_depend>input_interface</exec_depend>
     <exec_depend>engibot_manager</exec_depend>
     <exec_depend>gimbal_controller</exec_depend>

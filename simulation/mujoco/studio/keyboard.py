@@ -43,9 +43,10 @@ def gamepad_state(keys):
 class KeyboardInput:
     """WSL side. Only Manager can arm the robot or select a control mode."""
 
-    def __init__(self, node):
+    def __init__(self, node, recorder=None):
         from engibot_interfaces.msg import InputState
         self.node = node
+        self.recorder = recorder
         self.message = InputState()
         self.message.source = "gamepad"
         self.message.header.frame_id = "gamepad"
@@ -74,6 +75,8 @@ class KeyboardInput:
     def update(self, keys, reason="OFFLINE"):
         now = time.monotonic()
         self.reason = reason if keys is None else ""
+        if self.recorder:
+            self.recorder.keyboard(keys, self.reason)
         # A new press must start at rest. Cover Manager's neutral handover tick
         # and its following 20 ms authorization tick even for a very quick tap.
         if keys is None or keys.intersection(("X", "Space")):

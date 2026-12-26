@@ -18,6 +18,9 @@ def start_live(context):
     topic = f"/engibot_mujoco/viewer_{uuid4().hex}"
     args = {"model": "robot", "world": "rmuc_2027", "snapshot_topic": topic}
     command = [sys.executable, "-B", str(here / "bridge.py"), topic]
+    if LaunchConfiguration("record").perform(context) == "true":
+        args["telemetry_topic"] = topic + "/physics"
+        command.append("--record")
     environment = []
     if LaunchConfiguration("keyboard").perform(context) == "true":
         args.update(operator="true", gamepad="false", et08="false")
@@ -43,5 +46,6 @@ def start_live(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("keyboard", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),
         OpaqueFunction(function=start_live),
     ])
