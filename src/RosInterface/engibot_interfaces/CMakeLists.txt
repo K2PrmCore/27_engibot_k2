@@ -10,6 +10,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
     "msg/InputState.msg"
     "msg/ControlCommand.msg"
     "msg/KeyboardInput.msg"
+    "msg/VisionAim.msg"
+    "msg/VisionToGimbal.msg"
     DEPENDENCIES geometry_msgs std_msgs
 )
 

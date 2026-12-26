@@ -21,23 +21,23 @@ DM_MOTOR:
     max_kd: 5.0
 
   DM-J4310-2EC-V1.1:
-    p_limit: 3.1416
-    v_limit: 41.8879
-    t_limit: 7.0
+    p_limit: 12.5
+    v_limit: 30.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-J4310-2EC-V1.2:
-    p_limit: 3.1416
-    v_limit: 47.1239
-    t_limit: 12.5
+    p_limit: 12.5
+    v_limit: 30.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-J4340-2EC-V1.1:
-    p_limit: 3.1416
-    v_limit: 11.7286
-    t_limit: 40.0
+    p_limit: 12.5
+    v_limit: 30.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
