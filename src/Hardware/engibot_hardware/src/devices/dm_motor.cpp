@@ -5,42 +5,53 @@
 #include <cmath>
 #include <cstdlib>
 #include <stdexcept>
+#include <string>
 
-namespace engibot_hardware{
+namespace engibot_hardware
+{
 
+namespace
+{
 
-inline uint16_t float_to_uint(double value, float minimum, float maximum, int bits){
+inline std::uint16_t float_to_uint(double value, float minimum, float maximum, int bits)
+{
     // 按电机协议量程限幅后，沿用原来的 float 量化和截断方式。
     const float bounded = static_cast<float>(std::clamp<double>(value, minimum, maximum));
-    return static_cast<uint16_t>((bounded - minimum) * ((1 << bits) - 1) / (maximum - minimum));
+    return static_cast<std::uint16_t>((bounded - minimum) * ((1 << bits) - 1) / (maximum - minimum));
 }
 
-inline float uint_to_float(int x_int, float x_min, float x_max, int bits){
-    /* uint -> float, given range and number of bits */
-    float span = x_max - x_min;
-    float offset = x_min;
-    return ((float)x_int) * span / ((float)((1 << bits) - 1)) + offset;
-}
-
-
-CallbackReturn DMMotor::on_init( const hardware_interface::ComponentInfo& info)
+inline float uint_to_float(int x_int, float x_min, float x_max, int bits)
 {
-    const auto& params = info.parameters;
+    // 按给定范围与位宽将无符号整数还原为浮点数。
+    const float span = x_max - x_min;
+    const float offset = x_min;
+    return static_cast<float>(x_int) * span / static_cast<float>((1 << bits) - 1) + offset;
+}
 
-    const auto read_number = [&params](const char* name, double fallback) {
+}  // namespace
+
+CallbackReturn DMMotor::on_init(const hardware_interface::ComponentInfo & info)
+{
+    const auto & params = info.parameters;
+
+    const auto read_number = [&params](const char * name, double fallback) {
         const auto it = params.find(name);
-        if (it == params.end()) { return fallback; }
+        if (it == params.end()) {
+            return fallback;
+        }
 
-        const auto& text = it->second;
-        char* end = nullptr;
+        const auto & text = it->second;
+        char * end = nullptr;
         errno = 0;
         const double value = std::strtod(text.c_str(), &end);
         if (errno == ERANGE || end == text.c_str() || end != text.c_str() + text.size() ||
             !std::isfinite(value)) {
-            throw std::invalid_argument(std::string(name) + " 必须是有限数值，实际为 '" + text + "'");
+            throw std::invalid_argument(
+                std::string(name) + " 必须是有限数值，实际为 '" + text + "'");
         }
         return value;
     };
+
     try {
         direction_ = read_number("direction", 1.0);
         gear_ratio_ = read_number("gear_ratio", 1.0);
@@ -55,22 +66,20 @@ CallbackReturn DMMotor::on_init( const hardware_interface::ComponentInfo& info)
 
         position_continuous_ = false;
         if (const auto it = params.find("position_continuous"); it != params.end()) {
-            const auto& value = it->second;
+            const auto & value = it->second;
             if (value == "true" || value == "True" || value == "1") {
                 position_continuous_ = true;
             } else if (value != "false" && value != "False" && value != "0") {
                 throw std::invalid_argument("position_continuous 必须是 true 或 false");
             }
         }
-    } catch (const std::exception& error) {
+    } catch (const std::exception & error) {
         RCLCPP_ERROR(*get_logger(), "DM 电机 %s：%s", info.name.c_str(), error.what());
         return CallbackReturn::ERROR;
     }
-    RCLCPP_INFO(*get_logger(), "DM 电机 %s 参数：direction=%+.0f gear_ratio=%g zero_offset_rad=%g",
-        info.name.c_str(), direction_, gear_ratio_, zero_offset_rad_);
 
-    //slave_id and master_id
-    try{
+    // 读取从机与主机 CAN ID。
+    try {
         const int slave_id = std::stoi(params.at("slave_id"), nullptr, 0);
         const int master_id = std::stoi(params.at("master_id"), nullptr, 0);
 
@@ -84,46 +93,36 @@ CallbackReturn DMMotor::on_init( const hardware_interface::ComponentInfo& info)
         }
         slave_id_ = static_cast<std::uint8_t>(slave_id);
         master_id_ = static_cast<std::uint32_t>(master_id);
-    }catch(const std::exception & e){
-        RCLCPP_ERROR_STREAM(*get_logger(), "电机 " << get_name() << " 的 slave_id 或 master_id 未指定或无效");
+    } catch (const std::exception &) {
+        RCLCPP_ERROR(
+            *get_logger(), "DM 电机 %s 的 slave_id 或 master_id 未指定或无效",
+            get_name().c_str());
         return CallbackReturn::ERROR;
     }
 
-    // limits_
-    // 设置电机的限制参数
-    const auto read_positive_limit = [&params](const char* name) {
+    // 读取电机协议限幅参数。
+    const auto read_positive_limit = [&params](const char * name) {
         const float value = std::stof(params.at(name));
         if (!std::isfinite(value) || value <= 0.0f) {
             throw std::invalid_argument(std::string(name) + " 必须是有限正数");
         }
         return value;
     };
-    try{
-        limits_.MaxPosition = read_positive_limit("p_limit");
-        limits_.MinPosition = -read_positive_limit("p_limit");
-        limits_.MaxVelocity = read_positive_limit("v_limit");
-        limits_.MinVelocity = -read_positive_limit("v_limit");
-        limits_.MaxTorque = read_positive_limit("t_limit");
-        limits_.MinTorque = -read_positive_limit("t_limit");
-        limits_.MaxKp = read_positive_limit("max_kp");
-        limits_.MaxKd = read_positive_limit("max_kd");
-    }
-    catch(const std::exception & e){
-        RCLCPP_ERROR_STREAM(*get_logger(), "电机 " << get_name() << " 的限幅参数未指定或无效");
+    try {
+        limits_.max_position = read_positive_limit("p_limit");
+        limits_.min_position = -read_positive_limit("p_limit");
+        limits_.max_velocity = read_positive_limit("v_limit");
+        limits_.min_velocity = -read_positive_limit("v_limit");
+        limits_.max_torque = read_positive_limit("t_limit");
+        limits_.min_torque = -read_positive_limit("t_limit");
+        limits_.max_kp = read_positive_limit("max_kp");
+        limits_.max_kd = read_positive_limit("max_kd");
+    } catch (const std::exception &) {
+        RCLCPP_ERROR(*get_logger(), "DM 电机 %s 的限幅参数未指定或无效", get_name().c_str());
         return CallbackReturn::ERROR;
     }
-    // 输出这些limit
-    RCLCPP_INFO_STREAM(*get_logger(), "DM 电机 " << get_name() << " 限幅参数：");
-    RCLCPP_INFO_STREAM(*get_logger(), "  MaxPosition: " << limits_.MaxPosition);
-    RCLCPP_INFO_STREAM(*get_logger(), "  MinPosition: " << limits_.MinPosition);
-    RCLCPP_INFO_STREAM(*get_logger(), "  MaxVelocity: " << limits_.MaxVelocity);
-    RCLCPP_INFO_STREAM(*get_logger(), "  MinVelocity: " << limits_.MinVelocity);
-    RCLCPP_INFO_STREAM(*get_logger(), "  MaxTorque: " << limits_.MaxTorque);
-    RCLCPP_INFO_STREAM(*get_logger(), "  MinTorque: " << limits_.MinTorque);
-    RCLCPP_INFO_STREAM(*get_logger(), "  max_kp: " << limits_.MaxKp);
-    RCLCPP_INFO_STREAM(*get_logger(), "  max_kd: " << limits_.MaxKd);
 
-    // safe temperature thresholds max_rotor_temperature_ max_mos_temperature_
+    // 读取安全温度阈值。
     try {
         if (const auto it = params.find("max_motor_temperature"); it != params.end()) {
             max_rotor_temperature_ = std::stod(it->second);
@@ -131,74 +130,93 @@ CallbackReturn DMMotor::on_init( const hardware_interface::ComponentInfo& info)
         if (const auto it = params.find("max_mos_temperature"); it != params.end()) {
             max_mos_temperature_ = std::stod(it->second);
         }
-    } catch(const std::exception & e){
-        RCLCPP_ERROR(*get_logger(), "DM 电机 %s 的温度限值无效：%s", get_name().c_str(), e.what());
+    } catch (const std::exception & error) {
+        RCLCPP_ERROR(
+            *get_logger(), "DM 电机 %s 的温度限值无效：%s",
+            get_name().c_str(), error.what());
         return CallbackReturn::ERROR;
     }
-    RCLCPP_INFO_STREAM(*get_logger(), "DM 电机 " << get_name() << " max_rotor_temperature: " << max_rotor_temperature_ << "/n"
-                                                                << " max_mos_temperature: " << max_mos_temperature_);
 
-    // 初始化 四个特殊帧
+    // 初始化使能、失能与清错控制帧。
     enable_frame_.can_id = slave_id_;
     enable_frame_.can_dlc = 8;
-    std::copy(std::begin(Enable_Frame), std::end(Enable_Frame), std::begin(enable_frame_.data));
+    std::copy(kEnablePayload.begin(), kEnablePayload.end(), std::begin(enable_frame_.data));
 
     disable_frame_.can_id = slave_id_;
     disable_frame_.can_dlc = 8;
-    std::copy(std::begin(Disable_Frame), std::end(Disable_Frame), std::begin(disable_frame_.data));
-    
+    std::copy(kDisablePayload.begin(), kDisablePayload.end(), std::begin(disable_frame_.data));
+
     clear_error_frame_.can_id = slave_id_;
     clear_error_frame_.can_dlc = 8;
-    std::copy(std::begin(ClearError_Frame), std::end(ClearError_Frame), std::begin(clear_error_frame_.data));
+    std::copy(
+        kClearErrorPayload.begin(), kClearErrorPayload.end(), std::begin(clear_error_frame_.data));
 
-    // Allocate interfaces once in init to keep exported pointers stable.
+    // 在初始化阶段一次性分配接口缓冲区，保证导出的指针地址稳定。
     state_interfaces_.clear();
-    state_interfaces_.assign(expected_state_interface_count_(), 0.0);
+    state_interfaces_.assign(kStateInterfaceCount, 0.0);
 
     command_interfaces_.clear();
-    command_interfaces_.assign(expected_command_interface_count_(), 0.0);
+    command_interfaces_.assign(kCommandInterfaceCount, 0.0);
 
-    RCLCPP_INFO_STREAM(*get_logger(), "DM 电机 " << get_name() << " 初始化完成");
+    RCLCPP_INFO(
+        *get_logger(),
+        "DM 电机 %s 初始化完成：slave=0x%X master=0x%X direction=%+.0f "
+        "gear_ratio=%g zero_offset_rad=%g continuous=%d",
+        get_name().c_str(), slave_id_, master_id_, direction_, gear_ratio_,
+        zero_offset_rad_, static_cast<int>(position_continuous_));
+    RCLCPP_INFO(
+        *get_logger(),
+        "DM 电机 %s 限值：p=±%g v=±%g t=±%g max_kp=%g max_kd=%g temp_limit(mos/rotor)=%g/%g",
+        get_name().c_str(), limits_.max_position, limits_.max_velocity, limits_.max_torque,
+        limits_.max_kp, limits_.max_kd, max_mos_temperature_, max_rotor_temperature_);
 
     return CallbackReturn::SUCCESS;
 }
 
-
-CanReadResult DMMotor::read(const struct can_frame& frame){
-    if(state_interfaces_.size() < expected_state_interface_count_()){
+CanReadResult DMMotor::read(const struct can_frame & frame)
+{
+    if (state_interfaces_.size() < kStateInterfaceCount) {
         RCLCPP_ERROR_THROTTLE(
             *get_logger(), *get_clock(), 5000,
-            "DM 电机 %s 状态接口未正确初始化", get_name().c_str()
-        );
+            "DM 电机 %s 状态接口未正确初始化", get_name().c_str());
         return CanReadResult::ERROR;
     }
 
-    if(frame.can_id != master_id_){ return CanReadResult::NOT_FOR_ME; }
-    if(frame.can_dlc != 8){ return CanReadResult::ERROR; }
+    if (frame.can_id != master_id_) {
+        return CanReadResult::NOT_FOR_ME;
+    }
+    if (frame.can_dlc != 8) {
+        return CanReadResult::ERROR;
+    }
 
-    RawMotorFeedback feedback = {};
-    feedback.ID = frame.data[0] & 0x0F;
-    if(feedback.ID != (slave_id_ & 0x0F)){ return CanReadResult::NOT_FOR_ME; }
+    RawMotorFeedback feedback{};
+    feedback.id = frame.data[0] & 0x0F;
+    if (feedback.id != (slave_id_ & 0x0F)) {
+        return CanReadResult::NOT_FOR_ME;
+    }
 
-    // 实车固件 MIT 反馈帧 data[0] 为 slave_id 回显（0x01~0x08 / 0x11~0x13），不含状态位；
-    // 使能/故障状态不再从反馈帧解读，改由 write() 记录的使能意图给出，温度保护仍走下方过温分支。
-    feedback.PositionFdb = (frame.data[1] << 8) | frame.data[2];
-    feedback.SpeedFdb = (frame.data[3] << 4) | (frame.data[4] >> 4);
-    feedback.TorqueFdb = ((frame.data[4] & 0x0F) << 8) | frame.data[5];
-    feedback.TemMOS = frame.data[6];
-    feedback.TemRotor = frame.data[7];
+    // 反馈帧 data[0] 高 4 位为 ERR、低 4 位为 slave_id & 0x0F；因上装固件待机与失能态码
+    // 尚未全量标定，使能状态暂由 write() 记录的 commanded_enable_ 给出，过温保护仍走下方温度分支。
+    feedback.position_fdb = (frame.data[1] << 8) | frame.data[2];
+    feedback.speed_fdb = (frame.data[3] << 4) | (frame.data[4] >> 4);
+    feedback.torque_fdb = ((frame.data[4] & 0x0F) << 8) | frame.data[5];
+    feedback.tem_mos = frame.data[6];
+    feedback.tem_rotor = frame.data[7];
 
-    const double motor_position = uint_to_float(feedback.PositionFdb, limits_.MinPosition, limits_.MaxPosition, 16);
-    const double motor_velocity = uint_to_float(feedback.SpeedFdb, limits_.MinVelocity, limits_.MaxVelocity, 12);
-    const double motor_effort = uint_to_float(feedback.TorqueFdb, limits_.MinTorque, limits_.MaxTorque, 12);
-    double tem_mos = static_cast<double>(feedback.TemMOS);
-    double tem_rotor = static_cast<double>(feedback.TemRotor);
+    const double motor_position =
+        uint_to_float(feedback.position_fdb, limits_.min_position, limits_.max_position, 16);
+    const double motor_velocity =
+        uint_to_float(feedback.speed_fdb, limits_.min_velocity, limits_.max_velocity, 12);
+    const double motor_effort =
+        uint_to_float(feedback.torque_fdb, limits_.min_torque, limits_.max_torque, 12);
+    const double tem_mos = static_cast<double>(feedback.tem_mos);
+    const double tem_rotor = static_cast<double>(feedback.tem_rotor);
 
     const MotorStatus status = commanded_enable_.load()
         ? MotorStatus::OK_ENABLE
         : MotorStatus::ERR_DISABLE;
 
-    // 温度过高保护
+    // 过温保护。
     MotorStatus effective_status = status;
     if (tem_mos >= max_mos_temperature_) {
         RCLCPP_ERROR_THROTTLE(
@@ -218,13 +236,15 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
         over_temperature_ = false;
     }
 
-    double error_label = static_cast<double>(effective_status);
+    const double error_label = static_cast<double>(effective_status);
     // 零偏在电机侧。速度与力矩的比例互为倒数，保持两侧功率一致。
     const double signed_ratio = direction_ * gear_ratio_;
     state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)] =
         (motor_position - zero_offset_rad_) / signed_ratio;
-    state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)] = motor_velocity / signed_ratio;
-    state_interfaces_[static_cast<std::size_t>(StateIndex::TORQUE)] = motor_effort * signed_ratio;
+    state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)] =
+        motor_velocity / signed_ratio;
+    state_interfaces_[static_cast<std::size_t>(StateIndex::TORQUE)] =
+        motor_effort * signed_ratio;
     state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_MOS)] = tem_mos;
     state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_ROTOR)] = tem_rotor;
     state_interfaces_[static_cast<std::size_t>(StateIndex::ERROR)] = error_label;
@@ -240,7 +260,7 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
                 *get_logger(), *get_clock(), 2000,
                 "DM 电机 %s 发生错误，错误码：0x%X (%s)",
                 get_name().c_str(), static_cast<int>(effective_status),
-                status_name(effective_status).c_str());
+                status_name(effective_status));
         } else {
             error_occurred_ = false;
         }
@@ -249,27 +269,26 @@ CanReadResult DMMotor::read(const struct can_frame& frame){
     return CanReadResult::SUCCESS;
 }
 
-CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& frames)
+CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame> & frames)
 {
-    if(command_interfaces_.size() < expected_command_interface_count_()){
+    if (command_interfaces_.size() < kCommandInterfaceCount) {
         RCLCPP_ERROR_THROTTLE(
             *get_logger(), *get_clock(), 5000,
-            "DM 电机 %s 命令接口未正确初始化", get_name().c_str()
-        );
+            "DM 电机 %s 命令接口未正确初始化", get_name().c_str());
         return CanWriteResult::ERROR;
     }
 
-    // 检查是否过温
-    if(over_temperature_){
-        // 发送失能帧
+    if (over_temperature_) {
         frames.insert_or_assign(disable_frame_.can_id, disable_frame_);
-        RCLCPP_WARN_STREAM_THROTTLE(*get_logger(), *get_clock(), 5000, "DM 电机 " << get_name() << " 温度过高，正在发送失能帧");
+        RCLCPP_WARN_THROTTLE(
+            *get_logger(), *get_clock(), 5000,
+            "DM 电机 %s 温度过高，正在发送失能帧", get_name().c_str());
         return CanWriteResult::SUCCESS;
     }
 
     const double enable = command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)];
-    // Only exactly 1.0 enables; 0 and invalid values request disable.
-    // 记录使能意图，read() 以此生成 error_label（反馈帧内无状态位）。
+    // 仅在 enable 严格等于 1.0 时使能，0 或其他无效值均按失能处理。
+    // 记录使能意图，供 read() 配合过温保护推导 error_label（待机/失能态码尚未全量标定）。
     const bool prev_enable = commanded_enable_.load();
     commanded_enable_.store(enable == 1.0);
     if (enable != 1.0) {
@@ -347,14 +366,17 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
     const double motor_kp = joint_kp / ratio_squared;
     const double motor_kd = joint_kd / ratio_squared;
 
-    const auto position_int = float_to_uint(motor_position, limits_.MinPosition, limits_.MaxPosition, 16);
-    const auto velocity_int = float_to_uint(motor_velocity, limits_.MinVelocity, limits_.MaxVelocity, 12);
-    const auto torque_int = float_to_uint(motor_effort, limits_.MinTorque, limits_.MaxTorque, 12);
-    const auto kp_int = float_to_uint(motor_kp, 0.0f, limits_.MaxKp, 12);
-    const auto kd_int = float_to_uint(motor_kd, 0.0f, limits_.MaxKd, 12);
+    const auto position_int =
+        float_to_uint(motor_position, limits_.min_position, limits_.max_position, 16);
+    const auto velocity_int =
+        float_to_uint(motor_velocity, limits_.min_velocity, limits_.max_velocity, 12);
+    const auto torque_int =
+        float_to_uint(motor_effort, limits_.min_torque, limits_.max_torque, 12);
+    const auto kp_int = float_to_uint(motor_kp, 0.0f, limits_.max_kp, 12);
+    const auto kd_int = float_to_uint(motor_kd, 0.0f, limits_.max_kd, 12);
 
-    // 打包
-    can_frame frame = {};
+    // 打包 MIT 控制帧。
+    can_frame frame{};
     frame.can_id = slave_id_;
     frame.can_dlc = 8;
 
@@ -372,32 +394,40 @@ CanWriteResult DMMotor::write(std::unordered_map<uint32_t, struct can_frame>& fr
     return CanWriteResult::SUCCESS;
 }
 
-std::vector<can_frame> DMMotor::get_disable_frames(){
+std::vector<can_frame> DMMotor::get_disable_frames()
+{
     return {disable_frame_};
 }
 
-std::vector<std::uint32_t> DMMotor::get_receive_can_ids() const {
+std::vector<std::uint32_t> DMMotor::get_receive_can_ids() const
+{
     return {master_id_};
 }
 
-CallbackReturn DMMotor::on_configure(std::vector<can_frame>& ){
-    return CallbackReturn::SUCCESS;
-}
-CallbackReturn DMMotor::on_activate(std::vector<can_frame>& ){
+CallbackReturn DMMotor::on_configure(std::vector<can_frame> &)
+{
     return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn DMMotor::on_deactivate(std::vector<can_frame>& frames){
+CallbackReturn DMMotor::on_activate(std::vector<can_frame> &)
+{
+    return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn DMMotor::on_deactivate(std::vector<can_frame> & frames)
+{
     frames.push_back(disable_frame_);
     return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn DMMotor::on_cleanup(std::vector<can_frame>& frames){
+CallbackReturn DMMotor::on_cleanup(std::vector<can_frame> & frames)
+{
     frames.push_back(disable_frame_);
     return CallbackReturn::SUCCESS;
 }
 
-CallbackReturn DMMotor::on_shutdown(std::vector<can_frame>& frames){
+CallbackReturn DMMotor::on_shutdown(std::vector<can_frame> & frames)
+{
     frames.push_back(disable_frame_);
     return CallbackReturn::SUCCESS;
 }
@@ -405,40 +435,61 @@ CallbackReturn DMMotor::on_shutdown(std::vector<can_frame>& frames){
 std::vector<hardware_interface::StateInterface> DMMotor::export_state_interfaces()
 {
     std::vector<hardware_interface::StateInterface> state_interfaces;
-    if(state_interfaces_.size() < expected_state_interface_count_()){
-        RCLCPP_ERROR(*get_logger(), "DM 电机 %s 状态接口缓冲区无效：%zu", get_name().c_str(), state_interfaces_.size());
+    if (state_interfaces_.size() < kStateInterfaceCount) {
+        RCLCPP_ERROR(
+            *get_logger(), "DM 电机 %s 状态接口缓冲区无效：%zu",
+            get_name().c_str(), state_interfaces_.size());
         return state_interfaces;
     }
 
-    state_interfaces.reserve(expected_state_interface_count_());
-    state_interfaces.emplace_back(hardware_interface::StateInterface(get_name(), "position", &state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)]));
-    state_interfaces.emplace_back(hardware_interface::StateInterface(get_name(), "velocity", &state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)]));
-    state_interfaces.emplace_back(hardware_interface::StateInterface(get_name(), "effort", &state_interfaces_[static_cast<std::size_t>(StateIndex::TORQUE)]));
-    state_interfaces.emplace_back(hardware_interface::StateInterface(get_name(), "temperature", &state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_MOS)]));
-    state_interfaces.emplace_back(hardware_interface::StateInterface(get_name(), "temperature_rotor", &state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_ROTOR)]));
-    state_interfaces.emplace_back(hardware_interface::StateInterface(get_name(), "error_label", &state_interfaces_[static_cast<std::size_t>(StateIndex::ERROR)]));
+    state_interfaces.reserve(kStateInterfaceCount);
+    state_interfaces.emplace_back(
+        get_name(), "position", &state_interfaces_[static_cast<std::size_t>(StateIndex::POSITION)]);
+    state_interfaces.emplace_back(
+        get_name(), "velocity", &state_interfaces_[static_cast<std::size_t>(StateIndex::VELOCITY)]);
+    state_interfaces.emplace_back(
+        get_name(), "effort", &state_interfaces_[static_cast<std::size_t>(StateIndex::TORQUE)]);
+    state_interfaces.emplace_back(
+        get_name(), "temperature",
+        &state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_MOS)]);
+    state_interfaces.emplace_back(
+        get_name(), "temperature_rotor",
+        &state_interfaces_[static_cast<std::size_t>(StateIndex::TEMPERATURE_ROTOR)]);
+    state_interfaces.emplace_back(
+        get_name(), "error_label", &state_interfaces_[static_cast<std::size_t>(StateIndex::ERROR)]);
 
     return state_interfaces;
-
 }
 
-std::vector<hardware_interface::CommandInterface> DMMotor::export_command_interfaces(){
-
+std::vector<hardware_interface::CommandInterface> DMMotor::export_command_interfaces()
+{
     std::vector<hardware_interface::CommandInterface> command_interfaces;
-    if(command_interfaces_.size() < expected_command_interface_count_()){
-        RCLCPP_ERROR(*get_logger(), "DM 电机 %s 命令接口缓冲区无效：%zu", get_name().c_str(), command_interfaces_.size());
+    if (command_interfaces_.size() < kCommandInterfaceCount) {
+        RCLCPP_ERROR(
+            *get_logger(), "DM 电机 %s 命令接口缓冲区无效：%zu",
+            get_name().c_str(), command_interfaces_.size());
         return command_interfaces;
     }
 
-    command_interfaces.reserve(6);
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(get_name(), "position", &command_interfaces_[static_cast<std::size_t>(CommandIndex::POSITION)]));
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(get_name(), "velocity", &command_interfaces_[static_cast<std::size_t>(CommandIndex::VELOCITY)]));
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(get_name(), "effort", &command_interfaces_[static_cast<std::size_t>(CommandIndex::TORQUE)]));
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(get_name(), "kp", &command_interfaces_[static_cast<std::size_t>(CommandIndex::KP)]));
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(get_name(), "kd", &command_interfaces_[static_cast<std::size_t>(CommandIndex::KD)]));
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(get_name(), "enable", &command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)]));
+    command_interfaces.reserve(kCommandInterfaceCount);
+    command_interfaces.emplace_back(
+        get_name(), "position",
+        &command_interfaces_[static_cast<std::size_t>(CommandIndex::POSITION)]);
+    command_interfaces.emplace_back(
+        get_name(), "velocity",
+        &command_interfaces_[static_cast<std::size_t>(CommandIndex::VELOCITY)]);
+    command_interfaces.emplace_back(
+        get_name(), "effort",
+        &command_interfaces_[static_cast<std::size_t>(CommandIndex::TORQUE)]);
+    command_interfaces.emplace_back(
+        get_name(), "kp", &command_interfaces_[static_cast<std::size_t>(CommandIndex::KP)]);
+    command_interfaces.emplace_back(
+        get_name(), "kd", &command_interfaces_[static_cast<std::size_t>(CommandIndex::KD)]);
+    command_interfaces.emplace_back(
+        get_name(), "enable",
+        &command_interfaces_[static_cast<std::size_t>(CommandIndex::ENABLE)]);
 
     return command_interfaces;
 }
 
-} // namespace engibot_hardware
+}  // namespace engibot_hardware
