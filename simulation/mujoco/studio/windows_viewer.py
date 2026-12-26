@@ -45,6 +45,15 @@ def state_indices(model, label):
     return indices + 1  # data[0] is simulation time.
 
 
+def interpolate_state(a, b, weight):
+    state = a + weight * (b - a)
+    # Normalized shortest-arc interpolation handles q and -q at the same pose.
+    if np.dot(a[3:7], b[3:7]) < 0:
+        state[3:7] = (1 - weight) * a[3:7] - weight * b[3:7]
+    state[3:7] /= np.linalg.norm(state[3:7])
+    return state
+
+
 class Stream:
     def __init__(self, model):
         self.model = model
@@ -99,12 +108,7 @@ class Stream:
                 return s0, a
             t1, s1, b = self.frames[1]
         weight = (target - t0) / (t1 - t0)
-        state = a + weight * (b - a)
-        # Normalized shortest-arc interpolation handles q and -q at the same pose.
-        if np.dot(a[3:7], b[3:7]) < 0:
-            state[3:7] = (1 - weight) * a[3:7] - weight * b[3:7]
-        state[3:7] /= np.linalg.norm(state[3:7])
-        return s0 + weight * (s1 - s0), state
+        return s0 + weight * (s1 - s0), interpolate_state(a, b, weight)
 
 
 def main(keyboard=False):

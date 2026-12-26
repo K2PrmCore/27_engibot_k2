@@ -48,6 +48,43 @@ bash simulation/mujoco/studio/live.sh
 
 窗口失焦、打开菜单、编辑文字、按住 Ctrl / Alt / Win 或输入超时 150 ms 会撤销键盘控制。恢复后松开方向键，重新按 `E`。Manager 回报超过 200 ms 未更新时，状态条显示 `UNKNOWN`。
 
+### 驾驶记录、分析和回放
+
+沿用 `bash simulation/mujoco/studio/live.sh keyboard:=true`。所有 Studio 实时场次默认从第一张整车快照开始录制。关闭窗口或在 WSL 按 Ctrl+C，等终端显示「驾驶记录已保存」。每次运行一份，仿真时间回退另起一份。只想驾驶时在原命令末尾加 `record:=false`，同时关闭记录和额外物理遥测。
+
+从仓库根目录运行，默认读取最近一次已完成的记录。
+
+```bash
+bash simulation/mujoco/studio/drive.sh analyze
+bash simulation/mujoco/studio/drive.sh analyze --csv
+bash simulation/mujoco/studio/drive.sh replay
+bash simulation/mujoco/studio/drive.sh list
+
+# 可选，指定 list 中的文件名，从第 10 秒开始半速回放
+bash simulation/mujoco/studio/drive.sh replay 文件名.sqlite3 --start 10 --speed 0.5
+```
+
+- `analyze` 用 WSL Python 标准库读取 SQLite，输出里程、起终点、速度峰值、加速度、实时率、使能时长、跟踪误差和记录质量。加 `--csv` 在同一个记录目录生成逐帧明细。也可把文件名放在 `analyze` 后、`--csv` 前。
+- `replay` 使用 Windows Studio 读取录制的位姿和速度，显示按键和进度，不启动控制器或发布 ROS 指令。空格暂停或继续，Home 从头播放，左右键跳转 5 秒，上下键调节到 0.25 至 4 倍速。也可拖动底部进度条。可自由切换相机。回放复用当前工作树的 K2 和赛场视觉资源，按关节名校验布局，场次不保存视频或整套 STL。
+- 文件在 `simulation/mujoco/recordings/`，由 Git 忽略。正常结束后扩展名为 `.sqlite3`，录制中为 `.partial`。异常中断时可指定遗留的 `.partial` 文件尝试读取已提交的部分。不要同时分析正在写入的文件。历史记录保留在本机，不自动删除。
+
+#### 数据和时间基准
+
+| SQLite 表 | 记录内容 |
+| --- | --- |
+| `frames` | 原有约 100 Hz 快照，含底盘自由关节与 15 轴的 `time,qpos,qvel` |
+| `keyboard` | Studio 驾驶按键变化、失焦、超时等离线原因，仅键盘模式有数据 |
+| `manager` | Manager 状态变化，含使能、场景和模式 |
+| `commands` | 收到的约 50 Hz `/robot/control` 指令，含底盘目标速度、机械臂与云台指令、来源、代次和序号 |
+| `physics` | 扩展后端提供的控制周期、轮胎载荷和滑移、接触、各关节施加力矩、转向目标 |
+| `metadata` | JSON 编码的版本、开始时间、快照布局、可选物理列名和丢弃数 |
+
+快照和物理帧的 `t` 是仿真秒，二进制列按小端 float64 保存。其余事件的 `t` 为最近收到的仿真时间。`wall` 是从桥接记录器启动起的单调时钟秒数。按键、Manager 和控制指令按接收先后与快照对齐，物理数据按相同仿真时间匹配。速度跟踪误差在车体系计算，只用收到后 200 ms 内的有效速度指令，排除已知失能时段。平面加速度由世界系速度差分估计。相邻快照超过 100 ms 时不跨段累积里程，回放在间隙中停留于上一帧。
+
+扩展遥测需更新一次 `engibot_mujoco`，旧版仍可录制、分析和回放基础数据。CSV 中角度用 rad，角速度用 rad/s，力矩用 N·m。转向目标为限幅后的 MIT 位置指令，失能时记当前角度。接触量取快照前最后一个物理子步的解，位姿为步进后状态。地面对轮胎的法线与竖直向上夹角不超过 45° 时记作支撑。各轮滑移为接触点切向速度大小按法向力的加权平均，离地记 0，需结合载荷判断。其余有载接触含自碰和轮胎撞墙。`collision_steps` 为采样区间内存在非支撑接触力的物理步数，一次接触可持续多步。`collision_peak_n` 是区间内最大单点法向力。`period_avg_ms` 和 `period_max_ms` 统计区间内控制器传入的周期。
+
+控制线程不写盘。WSL 桥接节点使用 2048 条有界队列，写线程约每秒提交一次，队列满时丢弃新记录并计数。摘要中的「队列丢弃」仅指写入队列，快照间隔还会受 ROS 收包和调度影响。Windows 加载场景或暂时跟不上时只跳过发送给窗口的显示帧，录制继续。退出时终端单独报告跳过的显示帧数。
+
 ### 整车初始姿态
 
 整车启动时按 `urdf/control/mujoco_control.xacro` 中的 `arm_stow` 收起六轴机械臂，顺序为 `joint_1` 至 `joint_6`，单位为 rad。首次使能握手期间由 MuJoCo 关节约束保持，接管后由控制器负责。之后失能时机械臂会受重力作用，不自动收回。单臂仿真和零位静态预览保持原样。
