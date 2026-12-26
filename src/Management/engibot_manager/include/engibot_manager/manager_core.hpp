@@ -47,6 +47,7 @@ public:
         uint8_t sb{0};
         uint8_t destination{0};
         bool fric_armed{false};
+        bool shooter_gravity{false};
         bool handover_blocked{false};
         bool zero_motion{false};
         uint64_t generation{0};

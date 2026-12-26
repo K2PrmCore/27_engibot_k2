@@ -159,6 +159,7 @@ ManagerCore::StatusSnapshot ManagerCore::status(TimePoint now) const
         snap.sa = active.gamepad_layout.sa;
         snap.sb = active.gamepad_layout.sb;
         snap.fric_armed = active.gamepad_layout.shooter_fric_armed;
+        snap.shooter_gravity = active.gamepad_layout.shooter_gravity_armed;
     } else {
         snap.scene = active.raw.sc;
         snap.sa = active.raw.sa;
@@ -386,6 +387,7 @@ void ManagerCore::update_gamepad(
     if (slot.armed && !gap && !disable_event && !b_pressed) {
         // 虚拟 SC/SA/SB 只在 online 且 armed 的合法会话内按按钮上升沿锁存；
         // 未武装/撤权/断线时在下面恢复默认 SC=1/SA=1/SB=1。
+        const bool prev_shooter_gravity = slot.gamepad_layout.shooter_gravity_armed;
         if (slot.prev_valid) {
             slot.gamepad_layout = apply_gamepad_virtual_switch_edges(
                 slot.gamepad_layout, slot.prev_buttons, raw.buttons);
@@ -394,6 +396,10 @@ void ManagerCore::update_gamepad(
             slot.gamepad_layout.sc, slot.gamepad_layout.sa);
         // 交接门控只看四轴是否回中（与 ET08 sticks_neutral 一致），虚拟按钮/扳机/按键不参与该门控。
         update_handover_gate(slot, destination, gap, sticks_centered);
+        if (prev_shooter_gravity && !slot.gamepad_layout.shooter_gravity_armed &&
+            !sticks_centered) {
+            slot.handover_pending = true;
+        }
     } else {
         reset_gamepad_state(slot);
     }

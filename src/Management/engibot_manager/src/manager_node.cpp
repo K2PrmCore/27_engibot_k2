@@ -224,6 +224,7 @@ private:
             ",\"sb\":" + std::to_string(status.sb) +
             ",\"destination\":" + std::to_string(status.destination) +
             ",\"fric_armed\":" + (status.fric_armed ? "true" : "false") +
+            ",\"shooter_gravity\":" + (status.shooter_gravity ? "true" : "false") +
             ",\"handover_blocked\":" + (status.handover_blocked ? "true" : "false") +
             ",\"zero_motion\":" + (status.zero_motion ? "true" : "false") +
             ",\"generation\":" + std::to_string(status.generation) +

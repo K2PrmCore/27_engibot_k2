@@ -240,7 +240,7 @@ struct GamepadSaToggleRow
     uint8_t to;
 };
 
-// X 面键上升沿在 SA=1（给底盘）与 SA=2（不给底盘）之间切换。
+// X 面键上升沿在 SA=1（给底盘）与 SA=2（不给底盘）之间切换（SC=4 重力柔顺中改为撤销）。
 constexpr std::array<GamepadSaToggleRow, 2> kGamepadSaToggles{{
     {gamepad_buttons::kX, kVirtualSaChassis, kVirtualSaNoChassis},
     {gamepad_buttons::kX, kVirtualSaNoChassis, kVirtualSaChassis},
@@ -253,7 +253,7 @@ struct GamepadSbCycleRow
     uint8_t to;
 };
 
-// Y 面键上升沿循环 Arm 模式：Hold(1) -> Gravity(3) -> JointFollow(2) -> Hold(1)。
+// Y 面键上升沿在 SC=2 下循环 Arm 模式：Hold(1) -> Gravity(3) -> JointFollow(2) -> Hold(1)。
 constexpr std::array<GamepadSbCycleRow, 3> kGamepadSbCycles{{
     {gamepad_buttons::kY, kVirtualSbHold, kVirtualSbGravity},
     {gamepad_buttons::kY, kVirtualSbGravity, kVirtualSbJointFollow},
@@ -381,21 +381,46 @@ GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
             next.sc = row.sc;
         }
     }
-    for (const auto & row : kGamepadSaToggles) {
-        if (rising_edge(previous_buttons, current_buttons, row.button) &&
-            current.sa == row.from) {
-            next.sa = row.to;
-            break;
+
+    if (current.sc == kVirtualScShoot) {
+        // SC=4 下 Y 幂等进入发射头对接重力补偿，X 优先撤销该模式；
+        // 未处在该模式时 X 仍按原有逻辑切换 SA=1/SA=2。
+        if (rising_edge(previous_buttons, current_buttons, gamepad_buttons::kY)) {
+            next.shooter_gravity_armed = true;
+            next.shooter_fric_armed = false;
+        } else if (current.shooter_gravity_armed &&
+            rising_edge(previous_buttons, current_buttons, gamepad_buttons::kX)) {
+            next.shooter_gravity_armed = false;
+        } else {
+            for (const auto & row : kGamepadSaToggles) {
+                if (rising_edge(previous_buttons, current_buttons, row.button) &&
+                    current.sa == row.from) {
+                    next.sa = row.to;
+                    break;
+                }
+            }
+        }
+    } else {
+        // SC=1/3 推底盘或龙门时 X 仍可切换 SA，且不破坏跨场景保持的 shooter_gravity_armed。
+        for (const auto & row : kGamepadSaToggles) {
+            if (rising_edge(previous_buttons, current_buttons, row.button) &&
+                current.sa == row.from) {
+                next.sa = row.to;
+                break;
+            }
+        }
+        if (current.sc == kVirtualScArm) {
+            for (const auto & row : kGamepadSbCycles) {
+                if (rising_edge(previous_buttons, current_buttons, row.button) &&
+                    current.sb == row.from) {
+                    next.sb = row.to;
+                    break;
+                }
+            }
         }
     }
-    for (const auto & row : kGamepadSbCycles) {
-        if (rising_edge(previous_buttons, current_buttons, row.button) &&
-            current.sb == row.from) {
-            next.sb = row.to;
-            break;
-        }
-    }
-    if (next.sc != kVirtualScShoot) {
+
+    if (next.sc != kVirtualScShoot || next.shooter_gravity_armed) {
         next.shooter_fric_armed = false;
     } else if (current.sc == kVirtualScShoot &&
         rising_edge(previous_buttons, current_buttons, gamepad_buttons::kLeftShoulder)) {
@@ -503,7 +528,13 @@ OperatorOutput map_gamepad(
     out = map_input_scene(
         kSourceGamepad, switches.sc, switches.sa, switches.sb,
         sticks, config.gamepad, zero_motion, handover_blocked);
-    if (switches.sc == kVirtualScShoot) {
+    if (switches.shooter_gravity_armed) {
+        // 跨场景保持发射头重力补偿柔顺对接，强制停火且清零瞄准角速度。
+        out.shooter_mode = kModeGravity;
+        out.shooter_fire_mode = kFireStop;
+        out.shooter_pitch_rate = 0.0;
+        out.shooter_yaw_rate = 0.0;
+    } else if (switches.sc == kVirtualScShoot) {
         // 摩擦轮预热状态在空闲(zero_motion)期间仍保持 FIRE_PRIME，避免瞄准停手超过 0.5s 自动掉速。
         if (!switches.shooter_fric_armed) {
             out.shooter_fire_mode = kFireStop;

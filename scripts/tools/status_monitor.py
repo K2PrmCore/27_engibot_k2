@@ -127,20 +127,24 @@ def jv(mon, name, fmt="{:+.2f}"):
 def scene_hint(st):
     scene = int(st.get("scene", 0))
     sa = int(st.get("sa", 0))
+    shooter_grav = bool(st.get("shooter_gravity"))
+    grav_tag = "  [发射头:对接重力柔顺保持中]" if shooter_grav else ""
     if scene == 1:
-        return "左杆Y 前后 | 左杆X 左右平移 | 右杆X 原地旋转"
+        return "左杆Y 前后 | 左杆X 左右平移 | 右杆X 原地旋转" + grav_tag
     if scene == 2:
-        return "Arm 未上电；Y 切 Arm 模式，摇杆给不给底盘看 SA"
+        return "Arm 未上电；Y 切 Arm 模式，摇杆给不给底盘看 SA" + grav_tag
     if scene == 3:
         if sa == 1:
-            return "摇杆当前还给底盘；按 X 切到 SA=2，再用右杆：Y=龙门vx  X=龙门vy"
-        return "右杆Y=龙门vx | 右杆X=龙门vy（左杆空闲）；按 X 切回给底盘"
+            return "摇杆当前还给底盘；按 X 切到 SA=2，再用右杆：Y=龙门vx  X=龙门vy" + grav_tag
+        return "右杆Y=龙门vx | 右杆X=龙门vy（左杆空闲）；按 X 切回给底盘" + grav_tag
     if scene == 4:
+        if shooter_grav:
+            return "[对接重力柔顺中] pitch/yaw 顺从导向槽（可切十字右/左推龙门或底盘）；回本场景按 X 撤销"
         if sa == 1:
             s = "左杆=底盘平移 | 右杆Y=pitch 右杆X=yaw"
         else:
             s = "仅右杆瞄准（底盘不动）：Y=pitch X=yaw；按 X 切回带底盘平移"
-        return s + " | LB 摩擦轮预热 | RB 单发 | RT 连发"
+        return s + " | Y 进对接重力 | LB 摩擦轮预热 | RB 单发 | RT 连发"
     return "-"
 
 

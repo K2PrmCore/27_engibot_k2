@@ -53,6 +53,7 @@ struct GamepadVirtualSwitches
     uint8_t sa{kVirtualSaChassis};
     uint8_t sb{kVirtualSbHold};
     bool shooter_fric_armed{false};
+    bool shooter_gravity_armed{false};
 };
 
 // 摇杆去向（SC 场景 + SA 档位查表结果），ET08 与 Gamepad 共用。
