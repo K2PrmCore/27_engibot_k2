@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from keyboard import KeyboardInput, gamepad_state, pad
+from keyboard import KeyboardInput, gamepad_state, hud_labels, input_blocker, pad
 
 
 class KeyboardTest(unittest.TestCase):
@@ -74,9 +74,36 @@ class KeyboardTest(unittest.TestCase):
             self.assertFalse(self.packets[-1].is_online)
             self.keys.poll(pipe, 2)
             self.assertFalse(self.packets[-1].is_online)
+            self.assertEqual(self.keys.status()[0], "DELAY")
             self.keys.poll(pipe, 2)
             self.assertFalse(self.packets[-1].is_online)
             self.assertEqual(self.packets[-1].disconnect_seq, 2)
+
+    def test_driving_does_not_depend_on_camera_or_navigation_focus(self):
+        io = SimpleNamespace(KeyAlt=False, KeyCtrl=False, KeySuper=False, WantCaptureKeyboard=True)
+        self.assertEqual(input_blocker(True, io, False, 0), "")
+        self.assertEqual(input_blocker(False, io, False, 0), "FOCUS")
+        self.assertEqual(input_blocker(True, io, True, 0), "UI")
+        self.assertEqual(input_blocker(True, io, False, 0.16), "STREAM")
+        io.KeyAlt = True
+        self.assertEqual(input_blocker(True, io, False, 0), "MODIFIER")
+
+    def test_hud_waits_for_manager_and_expires(self):
+        with patch("keyboard.time.monotonic", return_value=1.0) as clock:
+            self.keys.update(set())
+            self.keys.report_manager(False)
+            self.keys.update({"E"})
+            self.assertEqual(hud_labels(*self.keys.status())[:2], ("ONLINE", "DISARMED"))
+            self.keys.report_manager(True)
+            self.assertEqual(hud_labels(*self.keys.status())[:2], ("ONLINE", "ARMED"))
+            clock.return_value += 0.16
+            self.assertEqual(self.keys.status(), ("TIMEOUT", True))
+            clock.return_value += 0.05
+            self.keys.update(set())
+            self.assertEqual(hud_labels(*self.keys.status())[:2], ("ONLINE", "UNKNOWN"))
+            with patch("keyboard.os.read", return_value=b"K2_KEYS 1.0 off FOCUS\n"):
+                self.keys.poll(Mock(), 1)
+            self.assertEqual(hud_labels(*self.keys.status()), ("OFFLINE", "UNKNOWN", "Focus Studio"))
 
 
 if __name__ == "__main__":

@@ -24,7 +24,15 @@ bash simulation/mujoco/studio/live.sh
 
 ### 键盘驾驶
 
-点一下 Studio 画面，松开所有按键，单按一次 `E`。等 WSL 终端显示「Manager 键盘状态：底盘」再按方向键。出生点正前方不远有堡垒，第一次试车建议短按。
+点一下 Studio 画面，等底部状态条显示 `Keyboard ONLINE`，松开所有按键，单按一次 `E`。看到绿色的 `Manager ARMED` 即可驾驶。出生点正前方不远有堡垒，第一次试车建议短按。
+
+键盘控制适用于所有视角。`Esc`、`[` 和 `]` 切换相机时保持驾驶状态。自由视角下用鼠标调整镜头，WASD 留给底盘。驾驶期间只在 Studio 窗口暂停输入法组词，进入文本编辑或切走时恢复。
+
+| 底部状态条 | 含义 |
+| --- | --- |
+| `Keyboard ONLINE` / `OFFLINE` | WSL 是否收到有效键盘输入。离线时右侧提示失焦、菜单或编辑框占用、修饰键、延迟或断流等原因 |
+| `Manager ARMED` / `DISARMED` | Manager 回报的键盘接管状态。按下 E 后需等 Manager 确认 |
+| `Manager UNKNOWN` | 暂无有效的 Manager 回报或仿真快照已中断 |
 
 | 按键 | 操作 |
 | --- | --- |
@@ -38,7 +46,7 @@ bash simulation/mujoco/studio/live.sh
 
 键盘默认关闭。`keyboard:=true` 自动启动 Manager，关闭手柄与 ET08 接收端。桥接节点把按键转换为现有手柄协议的 `InputState`，沿用 `/input/gamepad/raw`、Manager 仲裁及控制器限幅。表中速度是当前 Manager 默认配置下的指令值。此模式仅使用本机 ROS 域 87，可在启动前指定 `K2_SIM_DOMAIN_ID`。
 
-窗口失焦、进入自由观察、在界面中编辑文字或输入超时 150 ms 会撤销键盘控制。恢复后用 `[` 或 `]` 选回固定相机，松开方向键后重新按 `E`。
+窗口失焦、打开菜单、编辑文字、按住 Ctrl / Alt / Win 或输入超时 150 ms 会撤销键盘控制。恢复后松开方向键，重新按 `E`。Manager 回报超过 200 ms 未更新时，状态条显示 `UNKNOWN`。
 
 ### 整车初始姿态
 

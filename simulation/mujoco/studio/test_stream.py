@@ -53,6 +53,13 @@ class StreamTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.stream.push(1, self.indices, values)
 
+    def test_keyboard_status_is_not_interpolated(self):
+        for t, armed in ((0, False), (0.01, True)):
+            self.raw[0] = t
+            self.stream.push(t, self.indices, {"state": self.raw, "keyboard": ["", armed]})
+        self.assertEqual(self.stream.sample(0.01)[0], 0)
+        self.assertEqual(self.stream.keyboard_status, ("", True))
+
 
 if __name__ == "__main__":
     unittest.main()

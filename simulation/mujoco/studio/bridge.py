@@ -39,6 +39,7 @@ def main(topic, keyboard=False):
             nonlocal last_mode
             status = json.loads(message.data)
             armed = status["source"] == "gamepad" and status["armed"]
+            keys.report_manager(armed)
             arm = {1: "Hold", 2: "JointFollow", 3: "Gravity"}.get(status["sb"])
             mode = "底盘" if status["scene"] == 1 else f"机械臂 {arm}"
             mode = mode if armed else "未使能，松开方向键后按 E"
@@ -67,7 +68,10 @@ def main(topic, keyboard=False):
             node.get_logger().info(f"已收到 {topic} 的状态快照")
         elif layout != snapshot.layout:
             raise ValueError("运行中快照布局发生变化")
-        frame = json.dumps(snapshot.data.tolist(), allow_nan=False)
+        payload = snapshot.data.tolist()
+        if keyboard:
+            payload = {"state": payload, "keyboard": keys.status()}
+        frame = json.dumps(payload, allow_nan=False)
         sim_time = snapshot.data[0]
         process.stdin.write((frame + "\n").encode("ascii"))
         process.stdin.flush()

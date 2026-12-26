@@ -49,6 +49,7 @@ class Stream:
     def __init__(self, model):
         self.model = model
         self.frames = deque(maxlen=8)
+        self.keyboard_status = ("WAITING", None)
         self.lock = threading.Lock()
         self.done = threading.Event()
         self.error = None
@@ -66,6 +67,11 @@ class Stream:
             self.done.set()
 
     def push(self, now, indices, values):
+        # Use the newest input acknowledgement without the pose interpolation delay.
+        if isinstance(values, dict):
+            reason, armed = values["keyboard"]
+            self.keyboard_status = reason, armed
+            values = values["state"]
         raw = np.asarray(values, dtype=float)
         if raw.shape != (len(indices) + 1,) or not np.isfinite(raw).all():
             raise ValueError("快照长度或数值无效")
@@ -114,7 +120,7 @@ def main(keyboard=False):
     panels = app.Config(show_options=False, show_inspector=False)
     if keyboard:
         from keyboard import keyboard_app
-        studio = keyboard_app(panels)
+        studio = keyboard_app(panels, stream)
     else:
         studio = app.App(panels)
     next_report = 0
