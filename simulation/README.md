@@ -1,0 +1,70 @@
+# MuJoCo 仿真命令速查
+
+本机用 WSL 跑仿真，Windows Studio 显示赛场。以下命令都在 **WSL 的仓库根目录**执行。当前工作树用这条命令进入。
+
+```bash
+cd /mnt/c/Users/20858/.codex/worktrees/8678/27_engibot_k2
+```
+
+## 开车并自动录制
+
+同一 ROS 域只开一套整车仿真。日常驾驶直接运行下面这条命令。
+
+```bash
+bash simulation/mujoco/studio/live.sh keyboard:=true
+```
+
+1. 点一下 Studio 画面，等底部出现 `Keyboard ONLINE`，松开所有键，单按 `E`。看到 `Manager ARMED` 后开车。
+2. `W/S` 前后，`A/D` 左右平移，`J/L` 左右转，按住 `Shift` 加速。切换相机不影响驾驶。
+3. 松开方向键停车并保持机械臂。按 `X` 或空格让整车失能。
+4. 关闭窗口或在 WSL 按 `Ctrl+C`，等终端显示「驾驶记录已保存」。
+
+只想试车时，可以用下面这条命令关闭录制和额外物理遥测。
+
+```bash
+bash simulation/mujoco/studio/live.sh keyboard:=true record:=false
+```
+
+## 分析和回放
+
+不指定文件时，默认读取最近一次正常保存的记录。按需选一条执行。
+
+```bash
+# 看里程、速度、跟踪误差、实时率、丢帧情况和物理遥测
+bash simulation/mujoco/studio/drive.sh analyze
+
+# 同时导出逐帧 CSV
+bash simulation/mujoco/studio/drive.sh analyze --csv
+
+# 在 Windows Studio 离线回放
+bash simulation/mujoco/studio/drive.sh replay
+
+# 列出已保存的场次
+bash simulation/mujoco/studio/drive.sh list
+```
+
+要复查某一段，把 `文件名.sqlite3` 换成 `list` 列出的文件名。下面的例子从首帧后第 17 秒开始半速回放。
+
+```bash
+run='文件名.sqlite3'
+bash simulation/mujoco/studio/drive.sh replay "$run" --start 17 --speed 0.5
+bash simulation/mujoco/studio/drive.sh analyze "$run" --csv
+```
+
+回放只读取记录，不发送控制指令。空格暂停或继续，`Home` 从头播放，左右键跳转 5 秒，上下键调速，进度条可拖动。
+
+记录和默认导出的 CSV 都在 `simulation/mujoco/recordings/`，Git 已忽略。录制中为 `.partial`，正常保存后为 `.sqlite3`。
+
+## 更新仿真后端后再编译
+
+当前工作树已装好依赖。更新 `engibot_mujoco` 后，在 WSL 增量编译一次，再用上面的驾驶命令启动。
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/local_setup.bash
+colcon build --packages-select engibot_mujoco
+```
+
+分析摘要显示「物理遥测」及帧数时，就能检查轮胎载荷、滑移和关节力矩。旧记录若显示「无物理遥测」，更新后端后需重新驾驶采集。
+
+手柄、机械臂、键盘状态排查和数据字段见 [Studio 使用说明](mujoco/studio/README.md)。
