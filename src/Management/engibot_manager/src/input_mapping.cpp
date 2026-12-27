@@ -176,7 +176,7 @@ struct InputStickBinding
     double StickCalibration::* limit;
 };
 
-constexpr std::array<InputStickBinding, 11> kInputStickBindings{{
+constexpr std::array<InputStickBinding, 15> kInputStickBindings{{
     // Chassis: 左杆 Y -> chassis_vx、左杆 X -> chassis_vy、右杆 X -> chassis_wz；右杆 Y 空闲。
     {InputStickDestination::Chassis, &NormalizedSticks::left_y,
      &OperatorOutput::chassis_vx, &StickCalibration::chassis_vx_sign,
@@ -194,6 +194,19 @@ constexpr std::array<InputStickBinding, 11> kInputStickBindings{{
     {InputStickDestination::GantryVelocity, &NormalizedSticks::right_x,
      &OperatorOutput::gantry_vy, &StickCalibration::gantry_vy_sign,
      &StickCalibration::gantry_max_vy},
+    // GantryAndAim (ET08 SC=3 龙门+发射四轴): 左杆 Y/X -> 龙门 x/y，右杆 Y/X -> pitch/yaw。
+    {InputStickDestination::GantryAndAim, &NormalizedSticks::left_y,
+     &OperatorOutput::gantry_vx, &StickCalibration::gantry_vx_sign,
+     &StickCalibration::gantry_max_vx},
+    {InputStickDestination::GantryAndAim, &NormalizedSticks::left_x,
+     &OperatorOutput::gantry_vy, &StickCalibration::gantry_vy_sign,
+     &StickCalibration::gantry_max_vy},
+    {InputStickDestination::GantryAndAim, &NormalizedSticks::right_y,
+     &OperatorOutput::shooter_pitch_rate, &StickCalibration::shooter_pitch_sign,
+     &StickCalibration::shooter_max_pitch_rate},
+    {InputStickDestination::GantryAndAim, &NormalizedSticks::right_x,
+     &OperatorOutput::shooter_yaw_rate, &StickCalibration::shooter_yaw_sign,
+     &StickCalibration::shooter_max_yaw_rate},
     // ShooterMoveAndAim: 左杆底盘平移 + 右杆发射头 pitch/yaw。
     {InputStickDestination::ShooterMoveAndAim, &NormalizedSticks::left_y,
      &OperatorOutput::chassis_vx, &StickCalibration::chassis_vx_sign,
@@ -361,6 +374,23 @@ OperatorOutput map_input_scene(
 
 }  // namespace
 
+InputStickDestination et08_stick_destination(uint8_t sc, uint8_t sa, uint8_t sb)
+{
+    if (sc == kSwitchHigh) {
+        // ET08 Arm：SA=2(DOWN) 摇杆给底盘，SA=1(UP) 摇杆空闲（与手柄虚拟 SA 相反）。
+        return sa == kSwitchHigh ? InputStickDestination::Chassis :
+               InputStickDestination::Idle;
+    }
+    if (sc == kVirtualScGantry) {
+        if (sa == kSwitchLow && sb == kSwitchHigh) {
+            // SC=3 SA=1(UP) SB=2(DOWN)：底盘（左杆 XY、右杆 X 自转）
+            return InputStickDestination::Chassis;
+        }
+        return InputStickDestination::GantryAndAim;  // 龙门+发射四轴
+    }
+    return input_stick_destination(sc, sa);
+}
+
 InputStickDestination input_stick_destination(uint8_t sc, uint8_t sa)
 {
     InputScene scene{};
@@ -502,6 +532,34 @@ OperatorOutput map_et08(
         normalize_stick(raw.left_stick_y, config.deadband, config.rocker_range),
         normalize_stick(raw.right_stick_x, config.deadband, config.rocker_range),
         normalize_stick(raw.right_stick_y, config.deadband, config.rocker_range)};
+    if (raw.sc == kVirtualScGantry) {
+        // ET08 SC=3 龙门/发射场景（手柄仍走 kInput* 共用表）：
+        //   SA=1(UP)：SB=1(UP) 四轴（左杆龙门 x/y、右杆 pitch/yaw）；SB=3(CENTER) 重力柔顺；
+        //             SB=2(DOWN) 底盘（左杆 XY 平移、右杆 X 自转，gantry/shooter Hold）。
+        //   SA=2(DOWN)：发射区 SB=1 连发 / SB=3 预热 / SB=2 自瞄，摇杆仍为四轴。
+        // 发射/重力状态由 ManagerCore::update 按去抖后的 SA/SB 写入。
+        const InputStickDestination destination =
+            et08_stick_destination(raw.sc, raw.sa, raw.sb);
+        const bool chassis_sticks = destination == InputStickDestination::Chassis;
+        OperatorOutput out = neutral_output(kSourceEt08);
+        out.swerve_mode = kModeVelocity;
+        out.gimbal_mode = kModeHold;
+        out.arm_mode = kModeHold;
+        out.gantry_mode = chassis_sticks ? kModeHold : kModeVelocity;
+        out.shooter_mode = chassis_sticks ? kModeHold : kModeVelocity;
+        if (!handover_blocked) {
+            apply_stick_bindings(destination, sticks, config.et08, out);
+        }
+        return out;
+    }
+    if (raw.sc == kSwitchHigh) {
+        // ET08 Arm：SA=2(DOWN) 摇杆给底盘、SA=1(UP) 空闲；SB 仍选机械臂模式。
+        // 共用表 Arm 行是 SA=1 给底盘/SA=2 空闲（手柄习惯），ET08 这里把 SA 取反再查表。
+        const uint8_t route_sa = (raw.sa == kSwitchHigh) ? kSwitchLow : kSwitchHigh;
+        return map_input_scene(
+            kSourceEt08, raw.sc, route_sa, raw.sb, sticks, config.et08,
+            false, handover_blocked);
+    }
     return map_input_scene(
         kSourceEt08, raw.sc, raw.sa, raw.sb, sticks, config.et08,
         false, handover_blocked);

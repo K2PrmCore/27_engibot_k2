@@ -16,6 +16,7 @@
 
 #include <rcl_interfaces/msg/set_parameters_result.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <std_msgs/msg/bool.hpp>
 #include <std_msgs/msg/string.hpp>
 
 namespace engibot_manager
@@ -74,6 +75,11 @@ public:
             "/robot/control", command_qos);
         status_publisher_ = create_publisher<std_msgs::msg::String>(
             "/robot/manager_status", command_qos);
+        // ET08 发射自瞄档驱动 vision_node：/vision/enable、/vision/fire（Bool，锁存）。
+        vision_enable_publisher_ = create_publisher<std_msgs::msg::Bool>(
+            "/vision/enable", command_qos);
+        vision_fire_publisher_ = create_publisher<std_msgs::msg::Bool>(
+            "/vision/fire", command_qos);
         timer_ = create_wall_timer(std::chrono::milliseconds(20), [this]() {
             publish_command();
         });
@@ -199,6 +205,7 @@ private:
     void publish_command()
     {
         const auto output = core_.update(std::chrono::steady_clock::now());
+        const auto status = core_.status(std::chrono::steady_clock::now());
         engibot_interfaces::msg::ControlCommand msg;
         msg.header.stamp = now();
         msg.header.frame_id = "engibot_manager";
@@ -234,7 +241,7 @@ private:
         msg.shooter_yaw_rate = output.shooter_yaw_rate;
         // 视觉自瞄叠加：仅当 Manager 已授权（generation > 0）且 /vision/aim 新鲜有效时，
         // 覆盖 shooter 的速度指令与火控模式（对应旧系统 aim_node 接管 /shoot/cmd 与云台目标）。
-        if (output.authorization_generation > 0) {
+        if (output.authorization_generation > 0 && !status.shooter_gravity) {
             const auto aim = active_vision_aim(std::chrono::steady_clock::now());
             if (aim.active) {
                 msg.shooter_mode = command_constants::kModeVelocity;
@@ -245,7 +252,22 @@ private:
         }
         command_publisher_->publish(msg);
 
-        const auto status = core_.status(std::chrono::steady_clock::now());
+        // ET08 自瞄：SC=3、SA 去抖为 2(DOWN)、SB 去抖为 2(DOWN)、SA 已 1->2 锁存，且已先在
+        // SA=2 拨到 SB=3(预热) 稳定（preheated）后再拨到自瞄；直接拨到自瞄不生效。
+        const bool et08_auto_aim = status.online && status.armed &&
+            status.source == kSourceEt08 &&
+            status.scene == kVirtualScGantry &&
+            status.et08_mode_sa == kSwitchHigh &&
+            status.et08_mode_sb == kSwitchHigh &&
+            status.et08_fire_latched &&
+            status.et08_preheated;
+        std_msgs::msg::Bool vision_enable;
+        vision_enable.data = et08_auto_aim;
+        vision_enable_publisher_->publish(vision_enable);
+        std_msgs::msg::Bool vision_fire;
+        vision_fire.data = et08_auto_aim;
+        vision_fire_publisher_->publish(vision_fire);
+
         std_msgs::msg::String status_msg;
         status_msg.data =
             "{\"source\":\"" + status.source +
@@ -254,6 +276,10 @@ private:
             ",\"scene\":" + std::to_string(status.scene) +
             ",\"sa\":" + std::to_string(status.sa) +
             ",\"sb\":" + std::to_string(status.sb) +
+            ",\"shoot_sa\":" + std::to_string(status.et08_mode_sa) +
+            ",\"shoot_sb\":" + std::to_string(status.et08_mode_sb) +
+            ",\"fire_latched\":" + (status.et08_fire_latched ? "true" : "false") +
+            ",\"preheated\":" + (status.et08_preheated ? "true" : "false") +
             ",\"destination\":" + std::to_string(status.destination) +
             ",\"fric_armed\":" + (status.fric_armed ? "true" : "false") +
             ",\"shooter_gravity\":" + (status.shooter_gravity ? "true" : "false") +
@@ -290,6 +316,8 @@ private:
     rclcpp::Subscription<engibot_interfaces::msg::InputState>::SharedPtr gamepad_subscription_;
     rclcpp::Publisher<engibot_interfaces::msg::ControlCommand>::SharedPtr command_publisher_;
     rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_publisher_;
+    rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr vision_enable_publisher_;
+    rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr vision_fire_publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr parameter_callback_;
 };

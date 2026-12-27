@@ -48,6 +48,10 @@ public:
         uint8_t destination{0};
         bool fric_armed{false};
         bool shooter_gravity{false};
+        uint8_t et08_mode_sa{0};    // ET08 去抖后的 SA/SB（SC=1/3 发射状态用）
+        uint8_t et08_mode_sb{0};
+        bool et08_fire_latched{false};
+        bool et08_preheated{false}; // SC=3 SA=2 预热档稳定后才放行连发/自瞄
         bool handover_blocked{false};
         bool zero_motion{false};
         uint64_t generation{0};
@@ -67,6 +71,17 @@ private:
         uint8_t prev_sb{0};
         uint8_t prev_sc{0};
         uint8_t prev_sd{0};
+        // ET08 发射状态（SC=1 底盘 / SC=3 龙门+发射四轴 的 SA/SB 组合，code=sa<<4|sb）去抖：
+        // 连续稳定 150ms 才生效，防止拨档经过相邻档误触发。
+        uint8_t et08_mode_candidate{0};
+        uint8_t et08_mode_stable{0};
+        TimePoint et08_mode_since{};
+        // 发射使能锁存：SC=3 内 SA 由 1(安全) 拨到 2(发射) 才放行连发/自瞄，
+        // 防止带着 SA=2 切进 SC=3 直接开火；SA 回 1、离开 SC=3、失能/失权即解除。
+        bool et08_fire_latched{false};
+        // 预热闸门：SC=3 SA=2 内 SB=3(预热) 稳定后才放行之后拨到 连发/自瞄，直接进连发/自瞄无效；
+        // SA 回 1、离开 SC=3、失能/失权即清除（摩擦轮停转后必须重新预热）。
+        bool et08_preheated{false};
         InputStickDestination prev_destination{InputStickDestination::Idle};
         bool prev_destination_valid{false};
         bool handover_pending{false};

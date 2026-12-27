@@ -10,6 +10,12 @@ namespace engibot_manager
 
 namespace command_constants = engibot_interfaces::command_constants;
 
+namespace
+{
+// ET08 发射状态 SA/SB 组合去抖时长（拨档经过相邻档时不超过该时长不生效）。
+constexpr auto kEt08ModeDebounce = std::chrono::milliseconds(150);
+}  // namespace
+
 using command_constants::kSourceEt08;
 using command_constants::kSourceGamepad;
 
@@ -74,6 +80,11 @@ void ManagerCore::reset_authorization(SourceSlot & slot)
     // 游戏手柄虚拟布局在每个授权边界立即恢复默认 SC=1/SA=1/SB=1。
     slot.handover_pending = false;
     slot.gamepad_layout = GamepadVirtualSwitches{};
+    slot.et08_mode_candidate = 0;
+    slot.et08_mode_stable = 0;
+    slot.et08_mode_since = TimePoint{};
+    slot.et08_fire_latched = false;
+    slot.et08_preheated = false;
 }
 
 void ManagerCore::reset_gamepad_state(SourceSlot & slot)
@@ -164,9 +175,19 @@ ManagerCore::StatusSnapshot ManagerCore::status(TimePoint now) const
         snap.scene = active.raw.sc;
         snap.sa = active.raw.sa;
         snap.sb = active.raw.sb;
+        snap.et08_mode_sa = static_cast<uint8_t>(active.et08_mode_stable >> 4);
+        snap.et08_mode_sb = static_cast<uint8_t>(active.et08_mode_stable & 0x0F);
+        snap.et08_fire_latched = active.et08_fire_latched;
+        snap.et08_preheated = active.et08_preheated;
+        snap.shooter_gravity = active.armed &&
+            snap.scene == kVirtualScGantry &&
+            active.raw.sa == kSwitchLow &&
+            snap.et08_mode_sa == kSwitchLow && snap.et08_mode_sb == kSwitchCenter;
     }
     snap.destination = static_cast<uint8_t>(
-        input_stick_destination(snap.scene, snap.sa));
+        selected_source_ == kSourceEt08 ?
+            et08_stick_destination(snap.scene, snap.sa, snap.sb) :
+            input_stick_destination(snap.scene, snap.sa));
     return snap;
 }
 
@@ -294,7 +315,7 @@ void ManagerCore::update_et08(
         // 摇杆去向由 SC 场景 + SA 档位查表得到；去向变化时若非 neutral 则先阻断，
         // 直到全部摇杆回中再进入目标布局，避免切换后机构突然获得非零摇杆命令。
         const InputStickDestination destination =
-            input_stick_destination(raw.sc, raw.sa);
+            et08_stick_destination(raw.sc, raw.sa, raw.sb);
         update_handover_gate(slot, destination, gap, neutral);
     } else {
         slot.handover_pending = false;
@@ -325,6 +346,51 @@ void ManagerCore::update_et08(
         if (!neutral) {
             slot.enable_requested = false;
             slot.fresh_enable = false;
+        }
+    }
+
+    // ET08 发射状态去抖（SC=1 底盘 / SC=3 龙门+发射四轴 的 SA/SB 组合，code=sa<<4|sb）：
+    // 仅 armed 且连续稳定 kEt08ModeDebounce 才生效，拨档经过相邻档不误触发。
+    {
+        const bool mode_scene = raw.sc == kSwitchLow || raw.sc == kVirtualScGantry;
+        if (!enabled || invalid_switch || disable_event || !slot.armed || !mode_scene) {
+            slot.et08_mode_candidate = 0;
+            slot.et08_mode_stable = 0;
+            slot.et08_mode_since = TimePoint{};
+        } else {
+            const uint8_t code = static_cast<uint8_t>((raw.sa << 4) | (raw.sb & 0x0F));
+            if (code != slot.et08_mode_candidate) {
+                slot.et08_mode_candidate = code;
+                slot.et08_mode_stable = 0;
+                slot.et08_mode_since = received_at;
+            } else if (slot.et08_mode_stable != code &&
+                received_at >= slot.et08_mode_since &&
+                received_at - slot.et08_mode_since >= kEt08ModeDebounce) {
+                slot.et08_mode_stable = code;
+            }
+        }
+    }
+
+    // ET08 发射使能锁存：SC=3 内只有把 SA 从 1(UP/MIN 安全) 拨到 2(DOWN/MAX 发射) 才放行
+    // 连发/自瞄，防止带着 SA=2 切进 SC=3 直接开火；SA 回 1、离开 SC=3、失能/失权即解除。
+    if (!enabled || invalid_switch || disable_event || !slot.armed ||
+        raw.sc != kVirtualScGantry || raw.sc != slot.prev_sc ||
+        raw.sa == kSwitchLow) {
+        slot.et08_fire_latched = false;
+    } else if (raw.sa == kSwitchHigh && slot.prev_sa == kSwitchLow) {
+        slot.et08_fire_latched = true;
+    }
+
+    // ET08 预热闸门：SC=3 SA=2 发射区内 SB=3(CENTER 预热) 去抖稳定后才置位；
+    // SA 回 1、离开 SC=3、失能/失权即清除（摩擦轮停转后必须重新预热）。
+    {
+        const uint8_t stable_sa = static_cast<uint8_t>(slot.et08_mode_stable >> 4);
+        const uint8_t stable_sb = static_cast<uint8_t>(slot.et08_mode_stable & 0x0F);
+        if (!enabled || invalid_switch || disable_event || !slot.armed ||
+            raw.sc != kVirtualScGantry || raw.sa == kSwitchLow) {
+            slot.et08_preheated = false;
+        } else if (stable_sa == kSwitchHigh && stable_sb == kSwitchCenter) {
+            slot.et08_preheated = true;
         }
     }
 
@@ -564,6 +630,36 @@ OperatorOutput ManagerCore::update(TimePoint now)
     } else {
         output = map_et08(
             active.raw, config_, active.handover_pending, globally_enabled);
+        // ET08 SC=3 发射/重力状态（按去抖后的 SA/SB 决定；SA=1 用 raw 立即生效保证停火/停轮）：
+        //   SA=1(UP/MIN) 安全/机动区：SB=1 四轴手动（停火）、SB=2 底盘（停火）、
+        //     SB=3(CENTER) 重力柔顺（停火、停瞄；左杆龙门仍可控）；任何 SB 都停火且摩擦轮不转。
+        //   SA=2(DOWN/MAX) 发射区：SB=1 手动连发 BURST、SB=3 预热 PRIME、SB=2 自瞄（视觉覆盖）；
+        //     连发/自瞄还需 fire_latched（SC=3 内 SA 由 1 拨到 2 锁存）且 preheated
+        //     （必须先在 SA=2 拨到 SB=3 预热稳定，再拨到 连发/自瞄；直接进无效）。
+        const uint8_t stable_sa = static_cast<uint8_t>(active.et08_mode_stable >> 4);
+        const uint8_t stable_sb = static_cast<uint8_t>(active.et08_mode_stable & 0x0F);
+        const bool gantry_scene = active.raw.sc == kVirtualScGantry;
+        if (gantry_scene && active.raw.sa == kSwitchLow) {
+            if (stable_sa == kSwitchLow && stable_sb == kSwitchCenter) {
+                output.shooter_mode = command_constants::kModeGravity;
+                output.shooter_fire_mode = command_constants::kFireStop;
+                output.shooter_pitch_rate = 0.0;
+                output.shooter_yaw_rate = 0.0;
+            } else {
+                output.shooter_fire_mode = command_constants::kFireStop;
+            }
+        } else if (gantry_scene && !active.handover_pending) {
+            if (stable_sa == kSwitchLow) {
+                output.shooter_fire_mode = command_constants::kFireStop;
+            } else if (stable_sb == kSwitchCenter) {
+                output.shooter_fire_mode = command_constants::kFirePrime;
+            } else if (active.et08_fire_latched && active.et08_preheated &&
+                stable_sb == kSwitchLow) {
+                output.shooter_fire_mode = command_constants::kFireBurst;
+            } else {
+                output.shooter_fire_mode = command_constants::kFireStop;
+            }
+        }
     }
     if (!globally_enabled) {
         revoke_if_authorized();

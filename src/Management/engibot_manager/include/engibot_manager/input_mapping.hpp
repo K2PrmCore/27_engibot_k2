@@ -62,6 +62,7 @@ enum class InputStickDestination : std::uint8_t
     Idle,               // 两摇杆空闲（不产生机构物理量）
     Chassis,            // 两摇杆给底盘（Swerve，车体系速度）
     GantryVelocity,     // 右摇杆给龙门两轴速度
+    GantryAndAim,       // ET08 SC=3 四轴：左杆 XY -> 龙门 x/y + 右杆 XY -> 发射头 pitch/yaw
     ShooterMoveAndAim,  // 左杆底盘平移 + 右杆发射头 pitch/yaw
     ShooterAim,         // 右杆发射头 pitch/yaw，底盘保持零速度
 };
@@ -95,9 +96,10 @@ struct MappingConfig
     StickCalibration et08{};
     StickCalibration gamepad{};
 
-    // SD 保持不变：1=使能、2=失能撤销（授权/撤销路径由 ManagerCore 处理）。
-    uint8_t sd_enable{1};
-    uint8_t sd_disable{2};
+    // SD（ET08 两档，1=MIN/UP、2=MAX/DOWN）：按用户 2026-12-27 档位表 1=失能撤销、2=使能
+    // （授权/撤销路径由 ManagerCore 处理）。
+    uint8_t sd_enable{2};
+    uint8_t sd_disable{1};
 
     MappingConfig()
     {
@@ -166,6 +168,12 @@ bool gamepad_control_active(const InputStateRaw & raw, const MappingConfig & con
 
 // 由通用 SC/SA 档位表查摇杆去向（ET08 使用 raw.sc/raw.sa，Gamepad 使用虚拟 SC/SA）。
 InputStickDestination input_stick_destination(uint8_t sc, uint8_t sa);
+// ET08 专用摇杆去向：
+//   SC=2 Arm：SA=2(DOWN) -> Chassis（摇杆给底盘），SA=1(UP) -> Idle（与手柄虚拟 SA 相反）；
+//   SC=3 且 SA=1(UP) + SB=2(DOWN) -> Chassis（底盘：左杆 XY 平移、右杆 X 自转）；
+//   SC=3 其余 -> GantryAndAim（左杆 XY 控龙门 x/y、右杆 XY 控发射头 pitch/yaw）；
+//   其他场景沿用通用 SC/SA 表。
+InputStickDestination et08_stick_destination(uint8_t sc, uint8_t sa, uint8_t sb);
 // 纯函数：按集中按钮表处理虚拟 SC/SA/SB 的按钮上升沿；调用方负责 online/armed/禁用门控与重置。
 GamepadVirtualSwitches apply_gamepad_virtual_switch_edges(
     const GamepadVirtualSwitches & current,
