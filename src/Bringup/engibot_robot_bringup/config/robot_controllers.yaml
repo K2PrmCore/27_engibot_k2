@@ -15,3 +15,10 @@ controller_manager:
 
     shooter_controller:
       type: shooter_controller/ShooterController
+
+    # 类型注册常驻；是否 spawner 激活由 launch 的 include_arm/include_gimbal 决定。
+    arm_controller:
+      type: arm_controller/ArmController
+
+    gimbal_controller:
+      type: gimbal_controller/GimbalController
