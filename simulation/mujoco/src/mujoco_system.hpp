@@ -14,6 +14,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <realtime_tools/realtime_publisher.hpp>
 #include <sensor_msgs/msg/imu.hpp>
+#include <std_msgs/msg/string.hpp>
 
 #include "mit.hpp"
 #include "robot_model.hpp"
@@ -70,7 +71,7 @@ private:
 
     struct DriveTelemetry
     {
-        DriveTelemetry(const rclcpp::Publisher<Snapshot>::SharedPtr & publisher,
+        DriveTelemetry(rclcpp::Node & node, const std::string & topic,
             const mjModel & model, const std::vector<Joint> & joints);
         void record_step(const mjModel & model, const mjData & data);
         void publish(const mjModel & model, const mjData & data, const std::vector<Joint> & joints);
@@ -84,10 +85,16 @@ private:
             int collision_count = 0;
             double collision_force_n = 0.0;
             double collision_peak_n = 0.0;
+            double collision_peak_time = 0.0;
+            int geom_a = -1;
+            int geom_b = -1;
+            std::array<double, 3> normal{};
+            std::int64_t downward_wheel_contacts = 0;
             std::int64_t collision_steps = 0;
         } interval;
 
         realtime_tools::RealtimePublisher<Snapshot> publisher;
+        rclcpp::Publisher<std_msgs::msg::String>::SharedPtr geom_names;
         std::vector<int> wheel_by_body;
         std::array<std::size_t, wheel_bodies.size()> steering{};
     };

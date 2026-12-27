@@ -16,9 +16,12 @@ constexpr double snapshot_period = 0.01;  // 100 Hz, simulation time.
 constexpr std::int64_t publish_period_ns = 5'000'000;  // Reference chassis IMU, 200 Hz.
 }  // namespace
 
-MujocoSystem::DriveTelemetry::DriveTelemetry(const rclcpp::Publisher<Snapshot>::SharedPtr & pub,
+MujocoSystem::DriveTelemetry::DriveTelemetry(rclcpp::Node & node, const std::string & topic,
     const mjModel & model, const std::vector<Joint> & joints)
-: publisher(pub), wheel_by_body(model.nbody, -1)
+: publisher(node.create_publisher<Snapshot>(topic, rclcpp::SensorDataQoS().keep_last(1))),
+  geom_names(node.create_publisher<std_msgs::msg::String>(
+      topic + "/geoms", rclcpp::QoS(1).transient_local())),
+  wheel_by_body(model.nbody, -1)
 {
     auto & message = publisher.msg_;
     auto & dim = message.layout.dim.emplace_back();
@@ -44,9 +47,23 @@ MujocoSystem::DriveTelemetry::DriveTelemetry(const rclcpp::Publisher<Snapshot>::
     for (const auto index : steering) {
         dim.label += "," + joints[index].name + "_target_rad";
     }
+    dim.label += ",ccd_tolerance,collision_peak_time,collision_geom_a,collision_geom_b,"
+        "collision_normal_x,collision_normal_y,collision_normal_z,downward_wheel_contacts";
     dim.size = 1 + std::count(dim.label.begin(), dim.label.end(), ',');
     dim.stride = dim.size;
     message.data.resize(dim.size);
+
+    // Keep the name table off the control thread and out of the 100 Hz payload.
+    std_msgs::msg::String names;
+    for (int id = 0; id < model.ngeom; ++id) {
+        const char * name = mj_id2name(&model, mjOBJ_GEOM, id);
+        const char * body = mj_id2name(&model, mjOBJ_BODY, model.geom_bodyid[id]);
+        if (id) {
+            names.data += '\n';
+        }
+        names.data += name ? name : std::string(body ? body : "geom") + "#" + std::to_string(id);
+    }
+    geom_names->publish(names);
 }
 
 int MujocoSystem::DriveTelemetry::supporting_wheel(
@@ -84,7 +101,26 @@ void MujocoSystem::DriveTelemetry::record_step(const mjModel & model, const mjDa
         if (force[0] > 0.0) {
             ++interval.collision_count;
             interval.collision_force_n += force[0];
-            interval.collision_peak_n = std::max(interval.collision_peak_n, force[0]);
+            // Orient scene contacts from the scene towards the robot. For self
+            // contacts retain MuJoCo's geom[0] -> geom[1] convention.
+            const int a = contact.geom[0], b = contact.geom[1];
+            const bool swap = b >= 0 && model.geom_bodyid[b] == 0;
+            const int first = swap ? b : a;
+            const int second = swap ? a : b;
+            const double sign = swap ? -1.0 : 1.0;
+            if (first >= 0 && second >= 0 && model.geom_bodyid[first] == 0 &&
+                wheel_by_body[model.geom_bodyid[second]] >= 0 && sign * contact.frame[2] < 0.0) {
+                ++interval.downward_wheel_contacts;
+            }
+            if (force[0] > interval.collision_peak_n) {
+                interval.collision_peak_n = force[0];
+                interval.collision_peak_time = data.time;
+                interval.geom_a = first;
+                interval.geom_b = second;
+                for (int axis = 0; axis < 3; ++axis) {
+                    interval.normal[axis] = sign * contact.frame[axis];
+                }
+            }
         }
     }
     if (interval.collision_count) {
@@ -148,6 +184,12 @@ void MujocoSystem::DriveTelemetry::publish(
             std::clamp(joint.command.position, joint.limits.lower, joint.limits.upper) :
             data.qpos[joint.qpos];
     }
+    *out++ = model.opt.ccd_tolerance;
+    *out++ = interval.collision_peak_time;
+    *out++ = interval.geom_a;
+    *out++ = interval.geom_b;
+    out = std::copy(interval.normal.begin(), interval.normal.end(), out);
+    *out++ = interval.downward_wheel_contacts;
     publisher.unlockAndPublish();
     interval = {};
 }
@@ -160,9 +202,9 @@ MujocoSystem::CallbackReturn MujocoSystem::on_init(const hardware_interface::Har
     try {
         load_model();
         RCLCPP_INFO(rclcpp::get_logger("engibot_mujoco"),
-            "MuJoCo %s：%zu 个受控关节，nq=%lld，nv=%lld，timestep=%.6f s",
+            "MuJoCo %s：%zu 个受控关节，nq=%lld，nv=%lld，timestep=%.6f s，ccd_tolerance=%g",
             mj_versionString(), joints_.size(), static_cast<long long>(model_->nq),
-            static_cast<long long>(model_->nv), model_->opt.timestep);
+            static_cast<long long>(model_->nv), model_->opt.timestep, model_->opt.ccd_tolerance);
     } catch (const std::exception & error) {
         RCLCPP_ERROR(rclcpp::get_logger("engibot_mujoco"), "模型错误：%s", error.what());
         return CallbackReturn::ERROR;
@@ -231,8 +273,7 @@ MujocoSystem::CallbackReturn MujocoSystem::on_configure(const rclcpp_lifecycle::
     const auto telemetry = params.find("telemetry_topic");
     if (snapshot_ && chassis_dof_ >= 0 && telemetry != params.end() && !telemetry->second.empty()) {
         try {
-            telemetry_ = std::make_unique<DriveTelemetry>(
-                node_->create_publisher<Snapshot>(telemetry->second, qos), *model_, joints_);
+            telemetry_ = std::make_unique<DriveTelemetry>(*node_, telemetry->second, *model_, joints_);
         } catch (const std::exception & error) {
             RCLCPP_WARN(rclcpp::get_logger("engibot_mujoco"),
                 "驾驶遥测已禁用：%s", error.what());

@@ -76,6 +76,10 @@ def start_simulation(context):
     robot = xacro.process_file(str(urdf_dir / source))
     if mobile:
         set_hardware_param(robot, "world", world)
+        tolerance = LaunchConfiguration("ccd_tolerance").perform(context)
+        if tolerance:
+            robot.getElementsByTagName("mujoco")[0].getElementsByTagName("option")[0].setAttribute(
+                "ccd_tolerance", tolerance)
     actions = []
     if viewer:
         reason = viewer_unavailable("mujoco_viewer")
@@ -195,6 +199,7 @@ def generate_launch_description():
         DeclareLaunchArgument("telemetry_topic", default_value=""),
         DeclareLaunchArgument("cameras", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("world", default_value="flat"),
+        DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("operator", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("mhe", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("gamepad", default_value="true", choices=["true", "false"]),

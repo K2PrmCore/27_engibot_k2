@@ -7,7 +7,13 @@
         <!-- No package:// mesh lookup in the headless physics model. -->
         <mujoco>
             <compiler discardvisual="true" inertiafromgeom="false" fusestatic="true"/>
-            <option timestep="0.001"/>
+            <!-- Near separation the narrow tread can get a reversed floor normal at 1e-6. -->
+            <xacro:if value="${mobile}">
+                <option timestep="0.001" ccd_tolerance="1e-8"/>
+            </xacro:if>
+            <xacro:unless value="${mobile}">
+                <option timestep="0.001"/>
+            </xacro:unless>
         </mujoco>
         <ros2_control name="EngibotMuJoCo" type="system">
             <hardware>
