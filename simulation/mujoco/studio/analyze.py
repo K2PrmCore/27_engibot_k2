@@ -13,6 +13,7 @@ import struct
 MAX_GAP = 0.1  # Same discontinuity cutoff as windows_viewer.Stream.
 COMMAND_TIMEOUT = 0.2  # engibot_interfaces/timeouts.hpp
 SUSPENSION_SUFFIX = "_suspension_joint"
+WHEELS = ("front_left", "rear_left", "rear_right", "front_right")
 
 
 def physics_columns(fields):
@@ -128,6 +129,29 @@ def crossed(y_start, y_end, flat):
     return y_start * direction < -0.4 and y_end * direction > 0.4
 
 
+def lateral_summary(states, q, v, axes, begin):
+    # Compare the same part of each D segment, excluding acceleration and release.
+    samples = [s for s in states if begin + 1.0 <= s[0] < begin + 2.8]
+    if not samples:
+        return ""
+    velocities = [chassis(s, q, v) for s in samples]
+    vx = sum(row[1] for row in velocities) / len(samples)
+    vy = sum(row[2] for row in velocities) / len(samples)
+    line = f"\nD 后 1.0–2.8 s 均值（{len(samples)} 帧，正偏向车头），车体系 vx {vx:+.4f} m/s"
+    if math.hypot(vx, vy) > 1e-6:
+        line += f"，相对正右方向偏差 {math.degrees(math.atan2(vx, -vy)):+.2f}°"
+    errors = []
+    for wheel in WHEELS:
+        axis = axes.get(wheel + "_steer2dummy_joint")
+        if axis:
+            # Reversing wheel speed makes steering angles separated by pi equivalent.
+            error = sum(math.remainder(s[axis[0]] + math.pi / 2, math.pi) for s in samples)
+            errors.append(f"{wheel} {math.degrees(error / len(samples)):+.2f}°")
+    if errors:
+        line += "，实际舵角相对 −90° 偏差（模 π）" + "，".join(errors)
+    return line
+
+
 def ridge_summary(db, unpacker, q, v, axes, fields, flat):
     # Exclude the diagonal approach and any arm contacts after X.
     keys = list(db.execute("SELECT t,keys FROM keyboard ORDER BY id"))
@@ -160,7 +184,7 @@ def ridge_summary(db, unpacker, q, v, axes, fields, flat):
                 if key in fields:
                     index = fields.index(key)
                     line += f"，{label} {sum(int(row[index]) for row in samples)}"
-    return line
+    return line + lateral_summary(states, q, v, axes, begin)
 
 
 def summarize(path, csv_path=None, ridge=False):
@@ -199,6 +223,11 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
     stats = dict(frames=0, distance_m=0., peak_speed_mps=0., peak_accel_mps2=0.,
                  peak_wz_rad_s=0., max_gap_s=0., gaps=0, breaks=0, dropped=meta.get("dropped"),
                  tracking_frames=0, physics_frames=0, collision_steps=0)
+    for key in ("control_rate_hz", "mhe", "steer_load_nm"):
+        if key in meta:
+            stats[key] = meta[key]
+    # Snapshots are sent after a complete control cycle, every ~16 ms at 125 Hz.
+    stats["gap_threshold_ms"] = 24 if stats.get("control_rate_hz") == 125 else 15
     physics = physics_samples(db, fields, stats, meta.get("geom_names", ())) if fields else iter(())
     columns = physics_columns(fields)
     sample = next(physics, None)
@@ -229,7 +258,7 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
         else:
             dt = t - last[0]
             stats["max_gap_s"] = max(stats["max_gap_s"], dt)
-            stats["gaps"] += dt > 0.015  # Nominal simulation interval is 10–11 ms.
+            stats["gaps"] += dt > stats["gap_threshold_ms"] / 1000 + 1e-9
             if 0 < dt <= MAX_GAP:
                 stats["distance_m"] += math.hypot(x - last[1], y - last[2])
                 accel = math.hypot(ux - last[3], uy - last[4]) / dt
@@ -307,9 +336,19 @@ def format_summary(s):
         f'终点 ({end[0]:.2f}, {end[1]:.2f}) m',
         f'峰值速度 {s["peak_speed_mps"]:.3f} m/s，加速度 {s["peak_accel_mps2"]:.2f} m/s²，'
         f'偏航角速度 {s["peak_wz_rad_s"]:.3f} rad/s',
-        f'记录队列丢弃 {dropped} 条，超过 15 ms 的帧间隔 {s["gaps"]} 处，'
+        f'记录队列丢弃 {dropped} 条，超过 {s["gap_threshold_ms"]} ms 的帧间隔 {s["gaps"]} 处，'
         f'最长间隔 {s["max_gap_s"]*1000:.1f} ms，分段 {s["breaks"]} 处',
     ]
+    settings = []
+    if "control_rate_hz" in s:
+        settings.append(f'控制频率 {s["control_rate_hz"]} Hz')
+    if "mhe" in s:
+        settings.append("MHE 开启" if s["mhe"] else "MHE 关闭")
+    if "steer_load_nm" in s:
+        loads = "、".join(f"{value:+g}" for value in s["steer_load_nm"])
+        settings.append(f"转向恒定负载（左前、左后、右后、右前）{loads} N·m")
+    if settings:
+        lines.append("，".join(settings))
     if s["transitions"]:
         lines.append(f'Manager 初始状态及切换共 {len(s["transitions"])} 条，累计使能 {s["armed_s"]:.2f} s')
     if s["tracking_frames"]:

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from queue import Empty, Full, Queue
 import sqlite3
+import struct
 import sys
 from threading import Event, Thread
 import time
@@ -43,9 +44,12 @@ def doubles(values):
 class Recorder:
     """One producer (the bridge executor), one bounded queue and one disk writer."""
 
-    def __init__(self, root=ROOT, capacity=2048, world="rmuc_2027"):
+    def __init__(self, root=ROOT, capacity=2048, world="rmuc_2027", *,
+                 control_rate_hz=None, mhe=None):
         self.root = root
         self.world = world
+        self.control_rate_hz = control_rate_hz
+        self.mhe = mhe
         self.pending = Queue(capacity)
         self.done = Event()
         self.error = None
@@ -145,6 +149,8 @@ class Recorder:
             db.execute(f"CREATE TABLE {table}(id INTEGER PRIMARY KEY, t REAL, wall REAL, {columns})")
         metadata(db, version=1, layout=item[2], world=self.world, started=started.isoformat(),
                  closed=False, dropped=0)
+        if self.control_rate_hz is not None:
+            metadata(db, control_rate_hz=self.control_rate_hz, mhe=self.mhe)
         print(f"驾驶记录 {self.path}", flush=True)
         last = None
         count = 0
@@ -166,6 +172,13 @@ class Recorder:
                 if physics is None:
                     physics = fields
                     metadata(db, physics_layout=fields)
+                    # Use actual backend loads, even if a different launch file started it.
+                    columns = fields.split(",")
+                    loads = [name + "_steer_load_nm" for name in
+                             ("front_left", "rear_left", "rear_right", "front_right")]
+                    if all(name in columns for name in loads):
+                        values = struct.unpack(f"<{len(columns)}d", row[2])
+                        metadata(db, steer_load_nm=[values[columns.index(name)] for name in loads])
                 elif fields != physics:
                     raise ValueError("物理遥测列发生变化")
                 if names and geoms is None:

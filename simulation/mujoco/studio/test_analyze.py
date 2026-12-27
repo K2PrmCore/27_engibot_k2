@@ -123,6 +123,40 @@ class AnalyzeTest(unittest.TestCase):
         self.assertEqual(stats["collision_steps"], 12)
         self.assertIn("已完成平地对照", stats["ridge"])
         self.assertIn("非支撑接触步数 3", stats["ridge"])
+        self.assertNotIn("方向偏差", stats["ridge"])
+        self.assertNotIn("控制频率", format_summary(stats))
+
+    def test_ridge_direction_uses_body_velocity_and_measured_steering_modulo_pi(self):
+        metadata(self.db, layout=LABEL + "|rear_right_steer2dummy_joint:3:10:9"
+                 "|front_left_steer2dummy_joint:3:9:8")
+        self.db.execute("INSERT INTO keyboard(t,wall,keys) VALUES (5.,10.,'D'),(8.1,16.2,'')")
+        # Yaw pi. In the analysis window body (vx, vy) averages (+0.1, -1.0).
+        for t, vx, fl, rr in [(5., -1., 0, 0), (6., 0., -86, 88),
+                              (7., .2, 96, -94), (7.8, -1., 0, 0)]:
+            blob = struct.pack("<22d", t, 0., 0., 0., 0., 0., 0., 1., 11., 12.,
+                               math.radians(fl), math.radians(rr), -vx, 1., 0., 0., 0., 0., 0., 0., 0., 0.)
+            self.db.execute("INSERT INTO frames VALUES(NULL,?,?,?)", (t, 2*t, blob))
+        stats, _ = self.read(ridge=True)
+        line = stats["ridge"]
+        self.assertIn("车体系 vx +0.1000 m/s", line)
+        self.assertIn("方向偏差 +5.71°", line)
+        self.assertIn("front_left +5.00°，rear_right -3.00°", line)
+        self.assertNotIn("rear_left", line)
+
+    def test_control_settings_and_125_hz_snapshot_spacing(self):
+        metadata(self.db, control_rate_hz=125, mhe=False, steer_load_nm=[.017, -.017, 0., .003],
+                 physics_layout="time,collision_steps,collision_peak_n,period_max_ms,front_left_steer_load_nm")
+        for t in [0., .016, .040, .072, .184]:
+            self.frame(t, 0.)
+            blob = struct.pack("<5d", t, 0., 0., 8., .017)
+            self.db.execute("INSERT INTO physics VALUES(NULL,?,?,?)", (t, 2*t, blob))
+        stats, rows = self.read()
+        text = format_summary(stats)
+        self.assertIn("控制频率 125 Hz，MHE 关闭", text)
+        self.assertIn("+0.017、-0.017、+0、+0.003 N·m", text)
+        self.assertIn("超过 24 ms 的帧间隔 2 处", text)
+        self.assertEqual(stats["breaks"], 1)
+        self.assertEqual(rows[0]["front_left_steer_load_nm"], "0.017")
 
     def test_peak_object_and_normal_belong_to_the_same_substep(self):
         metadata(self.db, geom_names=["ground_south", "front_left_wheel_collision"],

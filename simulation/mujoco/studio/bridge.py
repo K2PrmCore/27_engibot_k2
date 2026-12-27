@@ -1,5 +1,6 @@
 """Forward one ROS snapshot stream to Windows over the child's stdin."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,8 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Float64MultiArray, String
 
 
-def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False):
+def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False,
+         control_rate_hz=1000, mhe=False, require_loads=False):
     if ridge:
         command = [sys.executable, "-B", "-u", str(Path(__file__).with_name("ridge_trial.py"))]
         if flat:
@@ -41,9 +43,19 @@ def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False
     if record:
         from engibot_interfaces.msg import ControlCommand
         from recording import ROOT, Recorder
-        recorder = Recorder(ROOT / "ridge" if ridge else ROOT, world="flat" if flat else "rmuc_2027")
+        recorder = Recorder(ROOT / "ridge" if ridge else ROOT, world="flat" if flat else "rmuc_2027",
+                            control_rate_hz=control_rate_hz, mhe=mhe)
         node.create_subscription(ControlCommand, "/robot/control", recorder.command, qos)
-        node.create_subscription(Float64MultiArray, topic + "/physics", recorder.physics, qos)
+
+        def physics(message):
+            nonlocal require_loads
+            if require_loads:
+                if "_steer_load_nm" not in message.layout.dim[0].label:
+                    raise RuntimeError("当前仿真后端不支持转向负载，请先重新编译 engibot_mujoco")
+                require_loads = False
+            recorder.physics(message)
+
+        node.create_subscription(Float64MultiArray, topic + "/physics", physics, qos)
         names_qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                                reliability=ReliabilityPolicy.RELIABLE)
         node.create_subscription(String, topic + "/physics/geoms", recorder.geometry_names, names_qos)
@@ -140,5 +152,9 @@ def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], "--keyboard" in sys.argv, "--record" in sys.argv,
-                  "--ridge" in sys.argv, "--flat" in sys.argv, "--gas" in sys.argv))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("topic")
+    parser.add_argument("--control-rate-hz", type=int, default=1000)
+    for flag in ("keyboard", "record", "ridge", "flat", "gas", "mhe", "require-loads"):
+        parser.add_argument("--" + flag, action="store_true")
+    sys.exit(main(**vars(parser.parse_args())))

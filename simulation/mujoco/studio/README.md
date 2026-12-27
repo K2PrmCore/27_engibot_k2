@@ -72,7 +72,7 @@ bash simulation/mujoco/studio/drive.sh replay 文件名.sqlite3 --start 10 --spe
 
 | SQLite 表 | 记录内容 |
 | --- | --- |
-| `frames` | 约 100 Hz 快照，含底盘自由关节、15 个电机关节和可选四个被动悬挂关节的 `time,qpos,qvel` |
+| `frames` | 底盘自由关节、15 个电机关节和可选四个被动悬挂关节的 `time,qpos,qvel` 快照 |
 | `keyboard` | Studio 驾驶按键变化、失焦、超时等离线原因，仅键盘模式有数据 |
 | `manager` | Manager 状态变化，含使能、场景和模式 |
 | `commands` | 收到的约 50 Hz `/robot/control` 指令，含底盘目标速度、机械臂与云台指令、来源、代次和序号 |
@@ -93,6 +93,24 @@ bash simulation/mujoco/studio/drive.sh replay 文件名.sqlite3 --start 10 --spe
 
 `drive.sh --ridge analyze` 按记录中的 D 按下和松开时刻单独统计，接触按采样区间结束时间归属，失能后接触不计入 D 段。旧后端缺少碰撞体名称和法线时仍能比较非支撑接触步数。平地回放使用同一套整车模型和水平地面。
 
+### 转向负载与控制频率
+
+整车启动和 Studio 实时入口均接受下列参数。操作示例见[仿真命令速查](../../README.md#对照转向负载与控制频率)。
+
+| 参数 | 默认值 | 用法 |
+| --- | --- | --- |
+| `control_rate_hz` | `1000` | 可选 `125`，调整整车 controller_manager 的更新率，包含机械臂和云台。MuJoCo 仍以 1 ms 步进，每个物理步重新算 MIT 力矩 |
+| `mhe` | `false` | `true` 加载实机共用的 `swerve_controller/config/mhe.yaml`。是否实际应用估计看使能期间日志的 `applied=1` |
+| `steer_load_nm` | `0` | 一个数作用于四轮，或按左前、左后、右后、右前传四个数，例如 `steer_load_nm:=0.017,0,-0.010,0.020` |
+
+转向负载是沿各舵轴的恒定外力矩。仿真在电机限幅后计算 `外加合力矩 = 电机力矩 − steer_load_nm`，再由 MuJoCo 处理关节摩擦和轮地接触。负载不随转速换向，电机失能时仍存在。`0.017` 用于检验 MPC 的同号固定补偿，尚无逐轮实测依据。控制器反馈、MHE 和录制的 `*_effort` 都保留电机力矩，不含外部负载。
+
+启动频率和 MHE 开关进入新录制的 metadata。新后端从物理遥测发送各轮 `*_steer_load_nm`，记录器将首帧的四个负载值写入 metadata，CSV 也保留四列。老记录缺少的参数不作推断。若指定非零负载并开启录制，收到旧格式遥测时桥接程序会提示重新编译。
+
+自动复测摘要取按 D 后 [1.0, 2.8) s 的样本。方向偏差按 `atan2(平均 vx, −平均 vy)` 计算，正值偏向车头。实际舵角相对 −90° 的误差按 π 取余，允许轮速反向。遥测的 `*_target_rad` 是 MIT 电机短时位置参考，不能直接当作运动学目标。
+
+快照在完整控制周期后发布。1000 Hz 控制时通常间隔 10～11 ms，125 Hz 时约 16 ms，相应长帧判据为超过 15 或 24 ms。125 Hz 时仿真 IMU 的发布频率也受控制周期限制。实机的 CAN 时延和传感器特性尚未复现。
+
 ### 气弹簧悬挂
 
 整车默认 `suspension:=rigid`。键盘、手柄及自动复测均可加 `suspension:=gas`，命令见[仿真命令速查](../../README.md#切换气弹簧悬挂)。首次使用和更新后端时先编译。回放根据记录布局选择 `rmuc_2027_live.xml` 或 `rmuc_2027_live_gas.xml`。车轮跟随悬挂运动，转向节仍用 R2 的合并网格，内部连杆和气弹簧没有单独动画。
@@ -103,7 +121,7 @@ bash simulation/mujoco/studio/drive.sh replay 文件名.sqlite3 --start 10 --spe
 
 [参数文件](../urdf/config/suspension.yaml)中的单支预载按四轮均载减去轮子和随动件自重估算。随动件质量按 0920 分件体积估算，从转向节扣除相应质量和惯量。竖直行程 −6.5 至 +10 mm、单支刚度 15 N/mm 和阻尼 750 N·s/m 均为试验初值，尚无实车标定。这个近似适合比较工作点附近的轮载变化，不覆盖全行程气压曲线、连杆干涉及压缩与回弹阻尼差异。
 
-分析摘要显示全程及复测 D 段的 `q` 范围，单位 mm。CSV 的 `*_suspension_joint_m` 和 `*_suspension_joint_m_s` 分别为沿轴位移和速度。检查离地时同时看对应轮的 `*_normal_n`。约 100 Hz 的快照可能漏掉短于一帧的峰值。
+分析摘要显示全程及复测 D 段的 `q` 范围，单位 mm。CSV 的 `*_suspension_joint_m` 和 `*_suspension_joint_m_s` 分别为沿轴位移和速度。检查离地时同时看对应轮的 `*_normal_n`。快照可能漏掉短于一帧的峰值。
 
 ### 整车初始姿态
 
@@ -113,7 +131,7 @@ bash simulation/mujoco/studio/drive.sh replay 文件名.sqlite3 --start 10 --spe
 
 - 默认跟随底盘。`[` 和 `]` 切换相机，`Esc` 回到自由观察，`Tab` 和 `Shift+Tab` 显示侧栏。相机控制不会给车发指令。
 - 终端每五秒打印 Windows 收到的仿真时间和底盘位置。超过 0.5 秒没有新仿真时间时停在最后一帧并提示等待。关闭实时窗口或在启动终端按 Ctrl+C 会结束本次联动仿真。
-- Windows 负责正向计算、显示和可选的键盘采集。WSL 以仿真时间约 100 Hz 发送原有的 `time,qpos,qvel` 快照，桥接节点按专属话题订阅，通过子进程标准输入传递。Windows 按关节名和坐标地址重排，缓冲 15 ms 做插值，目标每秒提交 60 次状态。窗口实际帧率取决于显卡和场景。
+- Windows 负责正向计算、显示和可选的键盘采集。WSL 发送 `time,qpos,qvel` 快照，桥接节点按专属话题订阅，通过子进程标准输入传递。Windows 按关节名和坐标地址重排，缓冲 15 ms 做插值，目标每秒提交 60 次状态。窗口实际帧率取决于显卡和场景。
 - 保留原有赛场灯光。出生点聚光灯固定在地面坐标系，车辆驶离后会进入不同光区。
 
 本机已将官方预编译包放在 `build/studio/win-packages`，不修改系统 Python。清理 `build/` 或更换工作树后，可用下面的命令恢复并运行无窗口测试。

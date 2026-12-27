@@ -20,6 +20,8 @@ def start_live(context):
     args = {"model": "robot", "world": "rmuc_2027", "snapshot_topic": topic}
     args["ccd_tolerance"] = LaunchConfiguration("ccd_tolerance").perform(context)
     args["suspension"] = LaunchConfiguration("suspension").perform(context)
+    for name in ("control_rate_hz", "mhe", "steer_load_nm"):
+        args[name] = LaunchConfiguration(name).perform(context)
     command = [sys.executable, "-B", str(here / "bridge.py"), topic]
     ridge = LaunchConfiguration("ridge").perform(context) == "true"
     if ridge:
@@ -37,6 +39,11 @@ def start_live(context):
     if ridge or LaunchConfiguration("record").perform(context) == "true":
         args["telemetry_topic"] = topic + "/physics"
         command.append("--record")
+        command.extend(["--control-rate-hz", args["control_rate_hz"]])
+        if args["mhe"] == "true":
+            command.append("--mhe")
+        if any(float(value) for value in args["steer_load_nm"].split(",")):
+            command.append("--require-loads")
     environment = []
     if ridge or LaunchConfiguration("keyboard").perform(context) == "true":
         args.update(operator="true", gamepad="false", et08="false")
@@ -65,6 +72,9 @@ def generate_launch_description():
         DeclareLaunchArgument("ridge", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("world", default_value="rmuc_2027", choices=["rmuc_2027", "flat"]),
         DeclareLaunchArgument("suspension", default_value="rigid", choices=["rigid", "gas"]),
+        DeclareLaunchArgument("control_rate_hz", default_value="1000", choices=["1000", "125"]),
+        DeclareLaunchArgument("mhe", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("steer_load_nm", default_value="0"),
         DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),
         OpaqueFunction(function=start_live),

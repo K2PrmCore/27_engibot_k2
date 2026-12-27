@@ -92,6 +92,29 @@ bash simulation/mujoco/studio/drive.sh --ridge analyze
 
 优先看摘要最后的 D 段，核对是否完成横移、最大航向偏差、偏航角速度峰值和非支撑接触步数。复测数据单独放在 `simulation/mujoco/recordings/ridge/`，不会覆盖日常驾驶的最新场次。给 `drive.sh` 加 `--ridge` 后同样支持 `list`、`replay`、`analyze --csv`。
 
+## 对照转向负载与控制频率
+
+首次使用转向负载前按下节编译。下面的命令使用平地、气弹簧悬挂和同一段自动键盘输入。依次运行，每场结束后分析最新记录。
+
+```bash
+# 固定 1000 Hz 并关闭 MHE，只改变转向负载
+for load in 0 0.017; do
+    bash simulation/mujoco/studio/live.sh ridge:=true world:=flat suspension:=gas steer_load_nm:="$load" || break
+    bash simulation/mujoco/studio/drive.sh --ridge analyze
+done
+
+# 固定 125 Hz 和零负载，对照 MHE。实机启动配置为 125 Hz、MHE 开启
+for mhe in false true; do
+    bash simulation/mujoco/studio/live.sh ridge:=true world:=flat suspension:=gas control_rate_hz:=125 mhe:="$mhe" || break
+    bash simulation/mujoco/studio/drive.sh --ridge analyze
+done
+
+# 手动驾驶，使用实机的控制频率和 MHE 配置
+bash simulation/mujoco/studio/live.sh keyboard:=true suspension:=gas control_rate_hz:=125 mhe:=true
+```
+
+对比摘要最后一行的车体系前向速度、横移方向偏差和四轮实际舵角偏差。正偏表示向车头偏。参数和信号含义见 [Studio 说明](mujoco/studio/README.md#转向负载与控制频率)。
+
 ## 更新仿真后端后再编译
 
 当前工作树已装好依赖。更新 `engibot_mujoco` 后，在 WSL 增量编译一次，再用上面的驾驶命令启动。
