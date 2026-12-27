@@ -173,6 +173,21 @@ void MujocoSystem::load_model()
             }
         }
     }
+
+    const auto loads = info_.hardware_parameters.find("steer_load_nm");
+    if (loads != info_.hardware_parameters.end()) {
+        const auto values = parse_numbers(loads->second.c_str(), wheel_bodies.size(), "steer_load_nm");
+        for (std::size_t i = 0; i < wheel_bodies.size(); ++i) {
+            const std::string wheel = wheel_bodies[i];
+            const auto name = wheel.substr(0, wheel.rfind("_wheel")) + "_steer2dummy_joint";
+            const auto axis = std::find_if(joints_.begin(), joints_.end(),
+                [&](const Joint & joint) { return joint.name == name; });
+            if (axis == joints_.end()) {
+                throw std::runtime_error("找不到转向负载关节：" + name);
+            }
+            axis->steer_load_nm = values[i];
+        }
+    }
 }
 
 }  // namespace engibot_mujoco

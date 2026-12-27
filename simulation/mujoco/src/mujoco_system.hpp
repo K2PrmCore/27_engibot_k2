@@ -65,6 +65,8 @@ private:
         MitLimits limits;
         MitCommand command{};
         Feedback feedback{};
+        double motor_effort = 0.0;
+        double steer_load_nm = 0.0;
         bool enabled = false;
         int startup_lock = -1;
     };

@@ -49,6 +49,10 @@ MujocoSystem::DriveTelemetry::DriveTelemetry(rclcpp::Node & node, const std::str
     }
     dim.label += ",ccd_tolerance,collision_peak_time,collision_geom_a,collision_geom_b,"
         "collision_normal_x,collision_normal_y,collision_normal_z,downward_wheel_contacts";
+    for (const char * name : wheel_bodies) {
+        const std::string wheel = name;
+        dim.label += "," + wheel.substr(0, wheel.rfind("_wheel")) + "_steer_load_nm";
+    }
     dim.size = 1 + std::count(dim.label.begin(), dim.label.end(), ',');
     dim.stride = dim.size;
     message.data.resize(dim.size);
@@ -176,7 +180,7 @@ void MujocoSystem::DriveTelemetry::publish(
         *out++ = normal[i] > 0.0 ? weighted_slip[i] / normal[i] : 0.0;
     }
     for (const auto & joint : joints) {
-        *out++ = data.qfrc_applied[joint.dof];
+        *out++ = joint.motor_effort;
     }
     for (const auto index : steering) {
         const auto & joint = joints[index];
@@ -190,6 +194,9 @@ void MujocoSystem::DriveTelemetry::publish(
     *out++ = interval.geom_b;
     out = std::copy(interval.normal.begin(), interval.normal.end(), out);
     *out++ = interval.downward_wheel_contacts;
+    for (const auto index : steering) {
+        *out++ = joints[index].steer_load_nm;
+    }
     publisher.unlockAndPublish();
     interval = {};
 }
@@ -339,6 +346,7 @@ void MujocoSystem::clear_commands()
     }
     for (auto & joint : joints_) {
         joint.command = {};
+        joint.motor_effort = 0.0;
         joint.enabled = false;
         joint.feedback.effort = 0.0;
         joint.feedback.error_label = fault_ ? std::numeric_limits<double>::quiet_NaN() : 0.0;
@@ -417,7 +425,7 @@ void MujocoSystem::read_feedback()
     for (auto & joint : joints_) {
         joint.feedback.position = data_->qpos[joint.qpos];
         joint.feedback.velocity = data_->qvel[joint.dof];
-        joint.feedback.effort = data_->qfrc_applied[joint.dof];
+        joint.feedback.effort = joint.motor_effort;
         joint.feedback.feedback_age = age;
         joint.feedback.error_label = joint.enabled ? 1.0 : 0.0;
     }
@@ -499,7 +507,8 @@ MujocoSystem::ReturnType MujocoSystem::write(
         }
         if (joint.command.enable == 0.0) {
             joint.enabled = false;
-            data_->qfrc_applied[joint.dof] = 0.0;
+            joint.motor_effort = 0.0;
+            data_->qfrc_applied[joint.dof] = -joint.steer_load_nm;
         } else if (joint.startup_lock >= 0 && joint.enabled) {
             // The first enable only acknowledges the handshake. Release on the
             // following command and leave the lock open on subsequent disables.
@@ -517,8 +526,11 @@ MujocoSystem::ReturnType MujocoSystem::write(
     remainder_ns_ += period_ns;
     while (remainder_ns_ >= step_ns_) {
         for (auto & joint : joints_) {
-            data_->qfrc_applied[joint.dof] = mit_effort(joint.command, joint.limits,
+            joint.motor_effort = mit_effort(joint.command, joint.limits,
                 data_->qpos[joint.qpos], data_->qvel[joint.dof]);
+            // A signed external load persists with the motor off. Only motor
+            // torque is limited and reported to the observer and drive log.
+            data_->qfrc_applied[joint.dof] = joint.motor_effort - joint.steer_load_nm;
             joint.enabled = joint.command.enable == 1.0;
         }
         mj_step(model_.get(), data_.get());

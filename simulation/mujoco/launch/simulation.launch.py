@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 from pathlib import Path
@@ -52,6 +53,19 @@ def set_hardware_param(robot, name, value):
     hardware.appendChild(param)
 
 
+def steer_loads(text):
+    """Signed joint loads in N·m, ordered FL, RL, RR, FR like wheel_bodies."""
+    try:
+        values = [float(part) for part in text.split(",")]
+    except ValueError as error:
+        raise ValueError("steer_load_nm 需要一个数或四个逗号分隔的数") from error
+    if len(values) == 1:
+        values *= 4
+    if len(values) != 4 or not all(map(math.isfinite, values)):
+        raise ValueError("steer_load_nm 需要一个或四个有限数，顺序为左前、左后、右后、右前")
+    return values
+
+
 def start_simulation(context):
     mobile = LaunchConfiguration("model").perform(context) == "robot"
     suspension = LaunchConfiguration("suspension", default="rigid").perform(context)
@@ -64,6 +78,10 @@ def start_simulation(context):
     telemetry_topic = LaunchConfiguration("telemetry_topic", default="").perform(context)
     operator = LaunchConfiguration("operator").perform(context) == "true"
     mhe = LaunchConfiguration("mhe", default="false").perform(context) == "true"
+    rate = int(LaunchConfiguration("control_rate_hz", default="1000").perform(context))
+    loads = steer_loads(LaunchConfiguration("steer_load_nm", default="0").perform(context))
+    if not mobile and (any(loads) or rate != 1000):
+        raise RuntimeError("转向负载和 125 Hz 控制对照仅用于 model:=robot")
     gamepad = LaunchConfiguration("gamepad").perform(context) == "true"
     gamepad_port_text = LaunchConfiguration("gamepad_port").perform(context)
     gamepad_bind = LaunchConfiguration("gamepad_bind").perform(context)
@@ -84,6 +102,7 @@ def start_simulation(context):
     if mobile:
         apply_suspension(robot, suspension)
         set_hardware_param(robot, "world", world)
+        set_hardware_param(robot, "steer_load_nm", " ".join(map(str, loads)))
         tolerance = LaunchConfiguration("ccd_tolerance").perform(context)
         if tolerance:
             robot.getElementsByTagName("mujoco")[0].getElementsByTagName("option")[0].setAttribute(
@@ -130,7 +149,7 @@ def start_simulation(context):
 
     parameters = {
         "robot_description": description,
-        "update_rate": 1000,
+        "update_rate": rate,
         "use_sim_time": False,
         **{f"{name}.type": plugin for name, plugin in plugins.items()},
     }
@@ -211,6 +230,8 @@ def generate_launch_description():
         DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("operator", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("mhe", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("control_rate_hz", default_value="1000", choices=["1000", "125"]),
+        DeclareLaunchArgument("steer_load_nm", default_value="0"),
         DeclareLaunchArgument("gamepad", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("gamepad_port", default_value="9876"),
         DeclareLaunchArgument("gamepad_bind", default_value="127.0.0.1"),
