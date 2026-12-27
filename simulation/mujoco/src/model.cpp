@@ -128,7 +128,10 @@ void MujocoSystem::load_model()
     if (model_->nmesh != 0) {
         throw std::runtime_error("物理导入器必须丢弃视觉网格");
     }
-    const auto count = static_cast<mjtSize>(info_.joints.size());
+    // parse_model validates one passive slide per wheel before adding the free base.
+    const auto passive = mobile && info_.hardware_parameters.count("suspension_spring")
+        ? wheel_bodies.size() : 0;
+    const auto count = static_cast<mjtSize>(info_.joints.size() + passive);
     if (model_->nq != count + (mobile ? 7 : 0) || model_->nv != count + (mobile ? 6 : 0)) {
         throw std::runtime_error("模型自由度数量与 ros2_control 不一致");
     }

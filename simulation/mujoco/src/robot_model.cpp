@@ -118,13 +118,19 @@ void configure_tyre(mjsBody * wheel, mjsGeom * tread, const std::string & name)
     tread->size[1] = half_strip;
 }
 
-void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const SpawnPose & spawn)
+void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const SpawnPose & spawn,
+    const std::string & spring)
 {
     auto * chassis = mjs_findBody(spec, chassis_link.c_str());
     if (!chassis || !(chassis->mass > 0.0)) {
         throw std::runtime_error("缺少底盘惯性，刚体 " + chassis_link);
     }
 
+    const auto params = spring.empty() ? std::vector<double>{} :
+        parse_numbers(spring.c_str(), 2, "suspension_spring");
+    if (!params.empty() && (params[0] <= 0 || params[1] >= 0)) {
+        throw std::runtime_error("悬挂刚度需为正，预载参考位置需为负");
+    }
     // R2 steer and wheel frames are aligned at q=0. The tyre axis is local Y.
     // Lift dummy_link so the lowest point of every tyre is tangent to z=0.
     double height = 0.0;
@@ -141,6 +147,29 @@ void add_mobile_base(mjSpec * spec, const std::string & chassis_link, const Spaw
             throw std::runtime_error(std::string("车轮碰撞圆柱无效：") + name);
         }
         auto * steer = mjs_getParent(wheel->element);
+        if (!params.empty()) {
+            const std::string wheel_name = name;
+            const auto prefix = wheel_name.substr(0, wheel_name.rfind("_wheel"));
+            auto * carriage = mjs_findBody(spec, (prefix + "_suspension").c_str());
+            auto * joint = carriage ? mjs_firstChild(carriage, mjOBJ_JOINT, 0) : nullptr;
+            if (steer != carriage || !joint || mjs_asJoint(joint)->type != mjJNT_SLIDE ||
+                mjs_getString(mjs_getName(joint)) != prefix + "_suspension_joint") {
+                throw std::runtime_error("缺少被动悬挂关节：" + prefix);
+            }
+            auto * slide = mjs_asJoint(joint);
+            slide->stiffness[0] = params[0];
+            slide->springref = params[1];
+            slide->solref_limit[0] = 0.004;
+            steer = mjs_getParent(carriage->element);
+            // The intermediate body removes MuJoCo's parent-child collision filter.
+            // Restore it only for this tyre and its own steering proxy.
+            auto * exclude = mjs_addExclude(spec);
+            if (!exclude || !steer) {
+                throw std::runtime_error("无法设置轮组自碰撞过滤：" + prefix);
+            }
+            mjs_setString(exclude->bodyname1, mjs_getString(mjs_getName(steer->element)));
+            mjs_setString(exclude->bodyname2, name);
+        }
         if (!steer || mjs_getParent(steer->element) != chassis) {
             throw std::runtime_error(std::string("转向节父刚体无效：") + name);
         }
@@ -256,7 +285,8 @@ SpecPtr parse_model(const std::string & xml, const std::string & chassis_link, c
     configure_contacts(spec.get());
     add_camera(spec.get(), camera);
     if (!chassis_link.empty()) {
-        add_mobile_base(spec.get(), chassis_link, spawn);
+        add_mobile_base(spec.get(), chassis_link, spawn,
+            read_hardware_parameter(xml, "suspension_spring", ""));
     }
     return spec;
 }

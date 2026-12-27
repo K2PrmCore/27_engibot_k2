@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,6 +10,9 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 import xacro
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from suspension import apply_suspension
 
 
 def viewer_unavailable(executable="mujoco_viewer"):
@@ -50,6 +54,9 @@ def set_hardware_param(robot, name, value):
 
 def start_simulation(context):
     mobile = LaunchConfiguration("model").perform(context) == "robot"
+    suspension = LaunchConfiguration("suspension", default="rigid").perform(context)
+    if not mobile and suspension != "rigid":
+        raise RuntimeError("suspension:=gas 仅用于 model:=robot")
     controllers = LaunchConfiguration("controllers").perform(context) == "true"
     viewer = LaunchConfiguration("viewer").perform(context) == "true"
     cameras = LaunchConfiguration("cameras").perform(context) == "true"
@@ -75,6 +82,7 @@ def start_simulation(context):
     source = "engibot_mujoco.urdf.xacro" if mobile else "engibot_arm_mujoco.urdf.xacro"
     robot = xacro.process_file(str(urdf_dir / source))
     if mobile:
+        apply_suspension(robot, suspension)
         set_hardware_param(robot, "world", world)
         tolerance = LaunchConfiguration("ccd_tolerance").perform(context)
         if tolerance:
@@ -193,6 +201,7 @@ def start_simulation(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("model", default_value="robot", choices=["robot", "arm"]),
+        DeclareLaunchArgument("suspension", default_value="rigid", choices=["rigid", "gas"]),
         DeclareLaunchArgument("controllers", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("viewer", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("snapshot_topic", default_value=""),
