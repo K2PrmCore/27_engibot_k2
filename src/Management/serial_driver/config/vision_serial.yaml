@@ -1,0 +1,26 @@
+/serial_driver:
+  ros__parameters:
+
+    serial:
+      device: /dev/gimbal
+      baud_rate: 9600
+      flow_control: none
+      parity: none
+      stop_bits: "1"
+      byte_size: 8
+
+    rx:
+      codec: vision_decoder
+      topic: /vision/target
+      vision_lost_frame_limit: 10
+      vision_timeout_ms: 200
+
+    tx:
+      codec: vision_encoder
+      topic:
+          - /joint_states
+          - /vision/enable
+
+    # k2 关节名（vision_encoder 读取；旧工程默认 gantry_yaw_joint / gantry_pitch_joint）
+    yaw_joint: shooter_yaw_joint
+    pitch_joint: shooter_pitch_joint

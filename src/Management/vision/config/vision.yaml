@@ -1,0 +1,38 @@
+vision_node:
+  ros__parameters:
+    yaw_joint: shooter_yaw_joint
+    pitch_joint: shooter_pitch_joint
+
+    vision_topic: /vision/target
+    enable_topic: /vision/enable
+    fire_topic: /vision/fire
+    # 旧系统由 robot_input 发布 /robot/actuation_enabled；k2 没有该心跳话题，空串 = 不检查心跳
+    heartbeat_topic: ""
+
+    yaw_target_topic: /gantry_yaw/target
+    pitch_target_topic: /gantry_pitch/target
+    shoot_cmd_topic: /shoot/cmd
+    # k2 新框架附加输出（engibot_manager 在已授权会话内叠加）
+    aim_topic: /vision/aim
+
+    publish_rate_hz: 50.0
+    vision_timeout: 0.2
+    heartbeat_timeout: 0.2
+
+    yaw_sign: 1.0
+    yaw_offset: 0.0
+    # k2 shooter_pitch_joint direction=-1，关节坐标与视觉俯仰角反向
+    pitch_sign: -1.0
+    pitch_offset: 0.0
+    pitch_min: -0.3
+    pitch_max: 0.3
+    aim_tolerance: 0.03
+
+    # 仅 VisionAim 使用：角速度 = aim_kp × 角度误差，按 max_*_rate 限幅
+    aim_kp: 2.0
+    max_yaw_rate: 1.0
+    max_pitch_rate: 0.8
+
+    shoot_stop_cmd: 0
+    shoot_ready_cmd: 1
+    shoot_fire_cmd: 3

@@ -75,8 +75,8 @@ struct StickCalibration
     double chassis_vx_sign{1.0};
     double chassis_vy_sign{1.0};
     double chassis_wz_sign{1.0};
-    double gantry_max_vx{0.5};
-    double gantry_max_vy{0.5};
+    double gantry_max_vx{1.0};
+    double gantry_max_vy{1.0};
     double gantry_vx_sign{1.0};
     double gantry_vy_sign{1.0};
     double shooter_max_pitch_rate{1.5};

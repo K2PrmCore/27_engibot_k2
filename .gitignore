@@ -1,34 +1,57 @@
-/build/
-/install/
-/log/
-/.vscode/
-/temp.md
+# colcon 构建、安装和运行日志
+build/
+install/
+log/
+/build_*/
+/install_*/
+/log_*/
 /debug/
-/reference/
-/control_course/
-/build_k2_hw/
-/install_k2_hw/
-/log_k2_hw/
 
+# 在子目录单独构建 CMake、Ninja 和 C/C++ 时产生的文件
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+*.o
+*.a
+*.so
+*.so.[0-9]*
+*.elf
+*.exe
+a.out
+*.gcda
+*.gcno
 
-# Python bytecode cache
+# acados 的 Makefile 在源码旁生成无后缀示例程序，保留同名源文件
+/src/Controller/swerve/swerve_mpc_solver/generated/*/main_ocp_swerve_predictive_allocator_????????
+/src/Controller/swerve/swerve_vehicle_mhe/generated/*/main_swerve_vehicle_mhe
+
+# Python 和测试缓存
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
 
-# 报告中的图片/录波数据仅存本机，不入库（工具脚本 tools/ 已入库，可再生成）
-# /report_2026-12-25_mpc_mhe/figures/
-# /report_2026-12-25_mpc_mhe/data/
+# 板端实验与调试输出。历史报告的基准数据和图表保留在 Git 中
+/src/Analysis/experiments/
+*.log
+*.tmp
+*~
 
-# worklog 附件（图/录波/临时脚本/构建日志）只留本地，不进 git
-/worklog/attachments/
-/worklog/tmp/
-
-# docs 附件（图/录波/临时脚本）只留本地
-/docs/attachments/
-
-# 本地资料不入库：构建默认配置、历史报告、过程日志与答疑文档
+# 本地环境、参考资料和过程记录
+/.vscode/
+/temp.md
+/reference/
+/control_course/
 /colcon_defaults.yaml
-# /report_*/
 /worklog/
 /docs/
 /commands/

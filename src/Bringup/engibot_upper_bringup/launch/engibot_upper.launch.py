@@ -71,6 +71,7 @@ def launch_setup(context, *args, **kwargs):
         Node(
             package="engibot_manager",
             executable="engibot_manager_node",
+            parameters=[{"vision_aim_topic": LaunchConfiguration("vision_aim_topic")}],
             output="screen",
         ),
         Node(
@@ -119,5 +120,8 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "inactive", default_value="false",
             description="true 时 gantry/shooter 控制器仅装载不激活"),
+        DeclareLaunchArgument(
+            "vision_aim_topic", default_value="",
+            description="非空（如 /vision/aim）时 engibot_manager 在已授权会话内接受视觉自瞄叠加"),
         OpaqueFunction(function=launch_setup),
     ])

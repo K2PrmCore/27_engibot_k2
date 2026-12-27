@@ -1,24 +1,37 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="engibot_chassis_upper">
-    <!-- 底盘 + 上装（gantry + shooter）联合台架入口：不含 arm/gimbal，只装三条 CAN：
-         ChassisCan（swerve 8 关节）、UpperDmCan（gantry_y + shooter pitch/yaw，FD）、
-         DjiCan（gantry_x + 3 个发射电机，经典 CAN）。
-         用于同时测试底盘（含 MHE）+ 龙门/发射；全车入口见 engibot_urdf.xacro。 -->
+    <!-- 底盘 + 上装联合台架入口：三条 CAN——
+         ChassisCan（swerve 8 关节，FD）、UpperDmCan（gantry_y + shooter pitch/yaw，FD；
+         include_arm/include_gimbal 为 true 时追加 arm 6 轴 + effector、gimbal_yaw，同样挂
+         upper_dm_can_port，ID 与上装不冲突）、DjiCan（gantry_x + 3 个发射电机，经典 CAN）。
+         arm/gimbal 几何装配沿用全车入口 engibot_urdf.xacro 的链路：
+         dummy_link 经 gimbal_yaw_joint 连 base_link，arm 挂 base_link（mount_joint=false）。
+         默认不含 arm/gimbal（避免轮询未接电机）；接入时传 include_arm:=true include_gimbal:=true。 -->
     <xacro:arg name="chassis_can_port" default="can0"/>
     <xacro:arg name="upper_dm_can_port" default="can1"/>
     <xacro:arg name="dji_can_port" default="can_dji"/>
+    <xacro:arg name="include_arm" default="false"/>
+    <xacro:arg name="include_gimbal" default="false"/>
 
     <xacro:include filename="geometry/swerve.xacro"/>
     <xacro:include filename="geometry/gantry.xacro"/>
     <xacro:include filename="geometry/shooter.xacro"/>
+    <xacro:include filename="geometry/arm.xacro"/>
+    <xacro:include filename="geometry/gimbal.xacro"/>
     <xacro:swerve_chassis parent_link="dummy_link"/>
     <xacro:gantry parent_link="dummy_link"/>
     <xacro:shooter parent_link="gantry_x_link"/>
+    <xacro:if value="$(arg include_gimbal)">
+        <xacro:gimbal parent_link="dummy_link" child_link="base_link"/>
+    </xacro:if>
+    <xacro:if value="$(arg include_arm)">
+        <xacro:arm parent_link="base_link" mount_joint="false" include_effector="true"/>
+    </xacro:if>
 
     <xacro:include filename="control/hardware_control.xacro"/>
     <xacro:hardware_ros2_control name="ChassisCan" can_port="$(arg chassis_can_port)" can_fd="true"/>
     <xacro:hardware_ros2_control name="UpperDmCan" can_port="$(arg upper_dm_can_port)" can_fd="true"
-        include_arm="false" include_gimbal="false"/>
+        include_arm="$(arg include_arm)" include_gimbal="$(arg include_gimbal)"/>
     <xacro:hardware_ros2_control name="DjiCan" can_port="$(arg dji_can_port)" can_fd="false"
         include_arm="false" include_gimbal="false"/>
 </robot>

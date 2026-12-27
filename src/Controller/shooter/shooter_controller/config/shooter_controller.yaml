@@ -9,11 +9,17 @@ shooter_controller:
       - shooter_trigger_joint
 
     # 发射云台（DM-J4340 pitch, DM-J4310-V1.1 yaw）
-    max_pitch_rate: 0.8
-    max_yaw_rate: 1.0
-    # 标定前临时放开：零点未标，pitch 原始角在 0.66~0.81，原 ±0.35 限位把负方向以外全钳死
-    pitch_limits: [-3.14, 3.14]
-    yaw_limits: [-1.57, 1.57]
+    # 合并自 2027_engibot gantry.yaml（2026-12-25 调好的参数）：
+    # 满杆速度沿用旧 robot_input gantry.speeds（yaw/pitch 均为 0.5 rad/s）
+    max_pitch_rate: 0.5
+    max_yaw_rate: 0.5
+    # 旧 gantry_pitch soft [1.1, 4.2]（旧坐标 direction=+1）；k2 pitch direction=-1 → 取负
+    pitch_limits: [-4.2, -1.1]
+    # 旧 gantry_yaw soft [-0.5, 4.0]
+    yaw_limits: [-0.5, 4.0]
+    # 云台增益回退到 k2 实车调过的值（A-19 验证）：pitch 40/1.5、yaw 25/1.0。
+    # 旧 2027_engibot 的 15/0.5（dock）/30/20（lift）是旧机调参，合并成 10/0.8 后 pitch 变软、
+    # 无重力前馈时保持不住、摇杆一动目标积分后头部摆动大，故不用旧值。
     head_kp: [40.0, 25.0]
     head_kd: [1.5, 1.0]
     head_gravity_kd: [0.8, 0.5]
@@ -35,12 +41,12 @@ shooter_controller:
     # 拨弹盘（参考 2026_hero_step shoot_task.c：6 齿格位对齐单发 / 双门控连发 / 堵转反转脱困）
     bullets_per_revolution: 6
     trigger_pos_kp: 18.0
-    trigger_max_speed: 15.0
+    trigger_max_speed: 2.0
     trigger_deadband_rad: 0.01
     trigger_vel_kd: 0.8
     trigger_vel_ki: 1.5
     trigger_max_i_effort: 2.5
-    trigger_stall_speed_threshold: 2.0
+    trigger_stall_speed_threshold: 0.8
     trigger_stall_detect_s: 0.5
     trigger_unjam_speed: 8.0
     trigger_unjam_duration_s: 0.15

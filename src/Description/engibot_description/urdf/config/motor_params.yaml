@@ -1,50 +1,50 @@
 DM_MOTOR:
   DM-J6248P-2EC:
-    p_limit: 3.1416
-    v_limit: 12.0428
-    t_limit: 97.0
+    p_limit: 3.14159
+    v_limit: 20.0
+    t_limit: 120.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM10010:
-    p_limit: 3.1416
+    p_limit: 3.14159
     v_limit: 20.0
     t_limit: 200.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-J8009P-2EC:
-    p_limit: 3.1416
-    v_limit: 35.0811
-    t_limit: 40.0
+    p_limit: 12.5
+    v_limit: 45.0
+    t_limit: 54.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-J4310-2EC-V1.1:
-    p_limit: 3.1416
-    v_limit: 41.8879
-    t_limit: 7.0
+    p_limit: 12.5
+    v_limit: 30.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-J4310-2EC-V1.2:
-    p_limit: 3.1416
-    v_limit: 47.1239
-    t_limit: 12.5
+    p_limit: 12.5
+    v_limit: 30.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-J4340-2EC-V1.1:
-    p_limit: 3.1416
-    v_limit: 11.7286
-    t_limit: 40.0
+    p_limit: 12.5
+    v_limit: 30.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
   DM-G6220:
-    p_limit: 3.1416
-    v_limit: 31.4159
-    t_limit: 2.7
+    p_limit: 3.14159
+    v_limit: 45.0
+    t_limit: 10.0
     max_kp: 500.0
     max_kd: 5.0
 
@@ -63,7 +63,7 @@ DM_MOTOR:
     max_kd: 5.0
 
   DM8009:
-    p_limit: 3.1416
+    p_limit: 3.14159
     v_limit: 45.0
     t_limit: 54.0
     max_kp: 500.0

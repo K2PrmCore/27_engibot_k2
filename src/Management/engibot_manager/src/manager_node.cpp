@@ -1,12 +1,14 @@
 #include "engibot_interfaces/timeouts.hpp"
 #include "engibot_manager/manager_core.hpp"
 #include "engibot_interfaces/msg/control_command.hpp"
+#include "engibot_interfaces/msg/vision_aim.hpp"
 #include "engibot_interfaces/msg/input_state.hpp"
 
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -79,6 +81,25 @@ public:
             [this](const std::vector<rclcpp::Parameter> & parameters) {
                 return on_set_parameters(parameters);
             });
+
+        // 可选：视觉自瞄叠加输入（默认不接，行为与既有 bringup 完全一致）。
+        // vision_aim_topic 非空时订阅 engibot_vision 输出的 VisionAim，在已授权会话内
+        // 覆盖 /robot/control 的 shooter 速度指令与火控模式。
+        vision_aim_topic_ = declare_parameter<std::string>("vision_aim_topic", "");
+        vision_aim_timeout_s_ = declare_parameter<double>("vision_aim_timeout_s", 0.2);
+        if (!std::isfinite(vision_aim_timeout_s_) || vision_aim_timeout_s_ <= 0.0) {
+            throw std::invalid_argument("vision_aim_timeout_s 必须为有限正数");
+        }
+        if (!vision_aim_topic_.empty()) {
+            vision_subscription_ = create_subscription<engibot_interfaces::msg::VisionAim>(
+                vision_aim_topic_, command_qos,
+                [this](const engibot_interfaces::msg::VisionAim & message) {
+                    std::lock_guard<std::mutex> lock(vision_mutex_);
+                    vision_aim_ = message;
+                    vision_aim_stamp_ = std::chrono::steady_clock::now();
+                    vision_aim_received_ = true;
+                });
+        }
     }
 
 private:
@@ -211,6 +232,17 @@ private:
         msg.shooter_fire_mode = output.shooter_fire_mode;
         msg.shooter_pitch_rate = output.shooter_pitch_rate;
         msg.shooter_yaw_rate = output.shooter_yaw_rate;
+        // 视觉自瞄叠加：仅当 Manager 已授权（generation > 0）且 /vision/aim 新鲜有效时，
+        // 覆盖 shooter 的速度指令与火控模式（对应旧系统 aim_node 接管 /shoot/cmd 与云台目标）。
+        if (output.authorization_generation > 0) {
+            const auto aim = active_vision_aim(std::chrono::steady_clock::now());
+            if (aim.active) {
+                msg.shooter_mode = command_constants::kModeVelocity;
+                msg.shooter_fire_mode = aim.fire_mode;
+                msg.shooter_pitch_rate = aim.pitch_rate;
+                msg.shooter_yaw_rate = aim.yaw_rate;
+            }
+        }
         command_publisher_->publish(msg);
 
         const auto status = core_.status(std::chrono::steady_clock::now());
@@ -232,8 +264,28 @@ private:
         status_publisher_->publish(status_msg);
     }
 
+    engibot_interfaces::msg::VisionAim active_vision_aim(TimePoint now)
+    {
+        std::lock_guard<std::mutex> lock(vision_mutex_);
+        if (!vision_aim_received_) {
+            return engibot_interfaces::msg::VisionAim();
+        }
+        const double age = std::chrono::duration<double>(now - vision_aim_stamp_).count();
+        if (age > vision_aim_timeout_s_) {
+            return engibot_interfaces::msg::VisionAim();
+        }
+        return vision_aim_;
+    }
+
     ManagerCore core_;
     uint64_t session_{0};
+    std::string vision_aim_topic_;
+    double vision_aim_timeout_s_{0.2};
+    rclcpp::Subscription<engibot_interfaces::msg::VisionAim>::SharedPtr vision_subscription_;
+    std::mutex vision_mutex_;
+    engibot_interfaces::msg::VisionAim vision_aim_{};
+    TimePoint vision_aim_stamp_{};
+    bool vision_aim_received_{false};
     rclcpp::Subscription<engibot_interfaces::msg::InputState>::SharedPtr et08_subscription_;
     rclcpp::Subscription<engibot_interfaces::msg::InputState>::SharedPtr gamepad_subscription_;
     rclcpp::Publisher<engibot_interfaces::msg::ControlCommand>::SharedPtr command_publisher_;
