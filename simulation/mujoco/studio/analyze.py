@@ -12,6 +12,7 @@ import struct
 
 MAX_GAP = 0.1  # Same discontinuity cutoff as windows_viewer.Stream.
 COMMAND_TIMEOUT = 0.2  # engibot_interfaces/timeouts.hpp
+SUSPENSION_SUFFIX = "_suspension_joint"
 
 
 def physics_columns(fields):
@@ -31,7 +32,7 @@ def layout(label):
         name, kind, q, v = entry.split(":")
         if name == "chassis_free_joint" and kind == "0":
             base = int(q), int(v)
-        elif kind == "3":
+        elif kind == ("2" if name.endswith(SUSPENSION_SUFFIX) else "3"):
             axes[name] = int(q), int(v)
         else:
             raise ValueError(f"不支持的关节 {name}")
@@ -44,6 +45,23 @@ def layout(label):
         raise ValueError("快照关节索引不连续或重复")
     indices = {name: (q + 1, v + nq + 1) for name, (q, v) in axes.items()}
     return struct.Struct(f"<{1 + nq + nv}d"), q0 + 1, v0 + nq + 1, indices
+
+
+def suspension_axes(axes):
+    return {name.removesuffix(SUSPENSION_SUFFIX): q for name, (q, _) in axes.items()
+            if name.endswith(SUSPENSION_SUFFIX)}
+
+
+def update_travel(travel, slides, state):
+    for wheel, i in slides.items():
+        lo, hi = travel.get(wheel, (state[i], state[i]))
+        travel[wheel] = min(lo, state[i]), max(hi, state[i])
+
+
+def travel_text(ranges):
+    # Slide displacement is measured along the wheel's path, not at the gas spring.
+    return "悬挂沿轴位移（mm，正值为压缩）" + "，".join(
+        f"{wheel} [{lo*1000:.2f}, {hi*1000:.2f}]" for wheel, (lo, hi) in ranges.items())
 
 
 def chassis(state, q, v):
@@ -110,7 +128,7 @@ def crossed(y_start, y_end, flat):
     return y_start * direction < -0.4 and y_end * direction > 0.4
 
 
-def ridge_summary(db, unpacker, q, v, fields, flat):
+def ridge_summary(db, unpacker, q, v, axes, fields, flat):
     # Exclude the diagonal approach and any arm contacts after X.
     keys = list(db.execute("SELECT t,keys FROM keyboard ORDER BY id"))
     segment = next(((t, end) for (t, key), (end, _) in zip(keys, keys[1:]) if key == "D"), None)
@@ -128,6 +146,12 @@ def ridge_summary(db, unpacker, q, v, fields, flat):
     result = ("已完成" if crossed(y0, y1, flat) else "未完成") + ("平地对照" if flat else "跨坡")
     line = (f"D 段 {begin:.3f}–{end:.3f} s，{result}，y 从 {y0:.3f} 到 {y1:.3f} m，"
             f"偏航角速度峰值 {wz:.3f} rad/s，最大航向偏差 {math.degrees(angle):.2f}°")
+    slides = suspension_axes(axes)
+    if slides:
+        travel = {}
+        for state in states:
+            update_travel(travel, slides, state)
+        line += "，" + travel_text(travel)
     if fields:
         unpack = struct.Struct(f"<{len(fields)}d").unpack
         samples = [unpack(b) for b, in db.execute("SELECT state FROM physics WHERE t>? AND t<=?", segment)]
@@ -157,7 +181,8 @@ def summarize(path, csv_path=None, ridge=False):
         if csv_path:
             out = stack.enter_context(Path(csv_path).open("x", encoding="utf-8", newline=""))
             writer = csv.writer(out)
-            axis_names = [name + suffix for name in axes for suffix in ("_rad", "_rad_s")]
+            axis_names = [name + suffix for name in axes for suffix in
+                          (("_m", "_m_s") if name.endswith(SUSPENSION_SUFFIX) else ("_rad", "_rad_s"))]
             writer.writerow(["t", "wall", "x", "y", "z", "qw", "qx", "qy", "qz", "yaw_rad", "vx", "vy", "wz",
                              "speed_mps", "accel_mps2", "target_vx", "target_vy", "target_wz",
                              "command_age_s", "source", "mode", "arm_mode", "gimbal_mode",
@@ -166,7 +191,7 @@ def summarize(path, csv_path=None, ridge=False):
                              *axis_names, *physics_columns(fields)])
         stats = measure(db, meta, unpacker, q, v, axes, fields, writer)
         if ridge:
-            stats["ridge"] = ridge_summary(db, unpacker, q, v, fields, meta.get("world") == "flat")
+            stats["ridge"] = ridge_summary(db, unpacker, q, v, axes, fields, meta.get("world") == "flat")
         return stats
 
 
@@ -181,6 +206,8 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
     last = last_manager = None
     status = {}
     linear_sq = angular_sq = 0.
+    slides = suspension_axes(axes)
+    travel = {}
     for t, wall, blob in db.execute("SELECT t,wall,state FROM frames ORDER BY id"):
         state = unpacker.unpack(blob)
         if (not all(map(math.isfinite, state)) or abs(state[0] - t) > 1e-6
@@ -193,6 +220,8 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
         stats["frames"] += 1
         stats["peak_speed_mps"] = max(stats["peak_speed_mps"], speed)
         stats["peak_wz_rad_s"] = max(stats["peak_wz_rad_s"], abs(wz))
+        if slides:
+            update_travel(travel, slides, state)
         accel = None
         if last is None:
             t0, wall0 = t, wall
@@ -236,6 +265,8 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
                              *(data.get(name) for name in columns)])
     if last is None:
         raise ValueError("本次录制没有快照")
+    if travel:
+        stats["suspension_m"] = travel
     # Include physics-only intervals even if the corresponding viewer frame was lost.
     for _ in physics:
         pass
@@ -304,6 +335,8 @@ def format_summary(s):
             lines.append(f'接触力峰值所在采样区间结束于仿真时间 {s["collision_peak_n_t"]:.3f} s')
     else:
         lines.append("无物理遥测，无法判断接触力和轮胎滑移")
+    if "suspension_m" in s:
+        lines.append("全程" + travel_text(s["suspension_m"]))
     if "ridge" in s:
         lines.append(s["ridge"])
     return "\n".join(lines)

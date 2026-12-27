@@ -5,14 +5,18 @@ import math
 import os
 from pathlib import Path
 import struct
+import sys
 import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
+from preview_model import OUTPUT, live_xml
 import xacro
 
 
 HERE = Path(__file__).resolve().parent
-OUTPUT = HERE.parents[2] / "build/studio"
+sys.path.insert(0, str(HERE.parent / "launch"))
+from suspension import apply_suspension
+
 MAX_FACES = 200_000  # Same binary STL limit as ViewerMeshes in viewer_model.cpp.
 
 
@@ -72,8 +76,9 @@ def add_motion(body, link, joint):
                   fullinertia=" ".join(matrix[k] for k in ("ixx", "iyy", "izz", "ixy", "ixz", "iyz")))
     if joint is None:
         ET.SubElement(body, "freejoint", name="chassis_free_joint")
-    elif joint.attrib["type"] in ("continuous", "revolute"):
-        ET.SubElement(body, "joint", name=joint.attrib["name"], type="hinge",
+    elif joint.attrib["type"] in ("continuous", "revolute", "prismatic"):
+        kind = "slide" if joint.attrib["type"] == "prismatic" else "hinge"
+        ET.SubElement(body, "joint", name=joint.attrib["name"], type=kind,
                       axis=joint.find("axis").attrib["xyz"])
     else:
         raise ValueError(f"不支持的关节：{joint.attrib['name']}")
@@ -92,9 +97,11 @@ def attach_cameras(world, base, spawn, height):
         base.append(node)
 
 
-def add_robot(asset, world, spawn, live):
+def add_robot(asset, world, spawn, live, suspension):
     source = share("engibot_mujoco") / "urdf/engibot_mujoco.urdf.xacro"
-    robot = ET.fromstring(xacro.process_file(str(source)).toxml())
+    doc = xacro.process_file(str(source))
+    apply_suspension(doc, suspension)
+    robot = ET.fromstring(doc.toxml())
     links = {link.attrib["name"]: link for link in robot.findall("link")}
     joints = {j.find("child").attrib["link"]: j for j in robot.findall("joint")}
     chassis = robot.find("ros2_control/hardware/param[@name='chassis_link']").text
@@ -160,7 +167,10 @@ def add_arena(asset, world, scene):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="为 Windows 实时视图保留活动关节")
-    live = parser.parse_args().live
+    parser.add_argument("--suspension", choices=("rigid", "gas"), default="rigid")
+    args = parser.parse_args()
+    if args.suspension == "gas" and not args.live:
+        parser.error("气弹簧预览需要 --live")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     scene = share("engibot_worlds") / "scenes/rmuc_2027"
     pose = ET.parse(scene / "scene.xml").find("spawn")
@@ -178,9 +188,9 @@ def main():
         dx, dy, dz = map(float, light.attrib["dir"].split())
         light.set("pos", f"{x - dx} {y - dy} {z - dz}")
     add_arena(asset, world, scene)
-    add_robot(asset, world, spawn, live)
+    add_robot(asset, world, spawn, args.live, args.suspension)
     ET.indent(preview, space="    ")
-    path = OUTPUT / ("rmuc_2027_live.xml" if live else "rmuc_2027.xml")
+    path = live_xml(args.suspension) if args.live else OUTPUT / "rmuc_2027.xml"
     preview.write(path, encoding="utf-8", xml_declaration=True)
     print(path)
 

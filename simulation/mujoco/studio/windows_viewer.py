@@ -3,12 +3,12 @@
 from collections import deque
 import json
 import os
-from pathlib import Path
 import sys
 import threading
 import time
 
-OUTPUT = Path(__file__).resolve().parents[3] / "build/studio"
+from preview_model import OUTPUT, live_xml
+
 sys.path.insert(0, str(OUTPUT / "win-packages"))
 
 import mujoco
@@ -29,7 +29,7 @@ def state_indices(model, label):
         joint = model.joint(name)
         kind, qpos, dof = int(kind), int(qpos), int(dof)
         if kind != model.jnt_type[joint.id] or kind not in (
-            mujoco.mjtJoint.mjJNT_FREE, mujoco.mjtJoint.mjJNT_HINGE
+            mujoco.mjtJoint.mjJNT_FREE, mujoco.mjtJoint.mjJNT_HINGE, mujoco.mjtJoint.mjJNT_SLIDE
         ):
             raise ValueError(f"关节类型不一致：{name}")
         free = kind == mujoco.mjtJoint.mjJNT_FREE
@@ -111,8 +111,8 @@ class Stream:
         return s0 + weight * (s1 - s0), interpolate_state(a, b, weight)
 
 
-def main(keyboard=False):
-    model = mujoco.MjModel.from_xml_path(str(OUTPUT / "rmuc_2027_live.xml"))
+def main(keyboard=False, suspension="rigid"):
+    model = mujoco.MjModel.from_xml_path(str(live_xml(suspension)))
     model.vis.global_.cameraid = model.camera("k2").id
     data = mujoco.MjData(model)
     stream = Stream(model)
@@ -160,4 +160,4 @@ def main(keyboard=False):
 
 
 if __name__ == "__main__":
-    main("--keyboard" in sys.argv)
+    main("--keyboard" in sys.argv, "gas" if "--gas" in sys.argv else "rigid")

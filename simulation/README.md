@@ -55,6 +55,16 @@ bash simulation/mujoco/studio/drive.sh analyze "$run" --csv
 
 记录和默认导出的 CSV 都在 `simulation/mujoco/recordings/`，Git 已忽略。录制中为 `.partial`，正常保存后为 `.sqlite3`。
 
+## 切换气弹簧悬挂
+
+第一次使用前先按[更新仿真后端](#更新仿真后端后再编译)编译。原命令保持刚性底盘，显式加 `suspension:=gas` 开启四轮独立被动悬挂。
+
+```bash
+bash simulation/mujoco/studio/live.sh keyboard:=true suspension:=gas
+```
+
+回放会根据录制的关节布局选择模型，无需额外参数。气弹簧版的分析摘要增加四轮悬挂位移范围，正值代表压缩。参数依据和局限见 [Studio 说明](mujoco/studio/README.md#气弹簧悬挂)。
+
 ## 自动复测横移偏航
 
 在 WSL 无窗口运行。脚本在本机 ROS 域 92 自动使能、斜向起步、左移、停车、右移，最后失能并保存。一次只跑一场，等上一次退出后再启动。整车更新后按下节编译一次。
@@ -64,8 +74,15 @@ bash simulation/mujoco/studio/drive.sh analyze "$run" --csv
 bash simulation/mujoco/studio/live.sh ridge:=true
 bash simulation/mujoco/studio/drive.sh --ridge analyze
 
+# 同一赛场和输入，换成气弹簧悬挂
+bash simulation/mujoco/studio/live.sh ridge:=true suspension:=gas
+bash simulation/mujoco/studio/drive.sh --ridge analyze
+
 # 平地执行同样动作
 bash simulation/mujoco/studio/live.sh ridge:=true world:=flat
+bash simulation/mujoco/studio/drive.sh --ridge analyze
+
+bash simulation/mujoco/studio/live.sh ridge:=true world:=flat suspension:=gas
 bash simulation/mujoco/studio/drive.sh --ridge analyze
 
 # 临时使用原容差做赛场对照

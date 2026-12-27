@@ -71,6 +71,25 @@ class AnalyzeTest(unittest.TestCase):
         self.assertEqual(rows[1]["front_left_wheel2steer_joint_rad_s"], "21.0")
         self.assertEqual(rows[-1]["accel_mps2"], "")
         self.assertEqual(stats["physics_frames"], 0)
+        self.assertNotIn("suspension_m", stats)
+
+    def test_suspension_travel_and_units_follow_layout(self):
+        metadata(self.db, layout=LABEL + "|front_left_suspension_joint:2:10:9|rear_right_suspension_joint:2:9:8")
+        for t, fl, rr in [(0., -.003, .004), (.01, .001, .002), (.02, .007, -.006)]:
+            blob = struct.pack("<22d", t, 0., 0., 0., 1., 0., 0., 0., 11., 12., rr, fl,
+                               0., 1., 0., 0., 0., 0.5, 21., 22., .2, -.3)
+            self.db.execute("INSERT INTO frames VALUES(NULL,?,?,?)", (t, 2*t, blob))
+        self.db.execute("INSERT INTO keyboard(t,wall,keys) VALUES (0.,0.,'D'),(.02,.04,'')")
+        stats, rows = self.read(ridge=True)
+        self.assertEqual(stats["suspension_m"], {"front_left": (-.003, .007), "rear_right": (-.006, .004)})
+        self.assertIn("rear_right [-6.00, 4.00]", format_summary(stats))
+        self.assertIn("front_left [-3.00, 1.00]", stats["ridge"])
+        self.assertIn("rear_right [2.00, 4.00]", stats["ridge"])
+        self.assertEqual(rows[0]["front_left_suspension_joint_m"], "-0.003")
+        self.assertEqual(rows[0]["front_left_suspension_joint_m_s"], "-0.3")
+        self.assertEqual(rows[0]["rear_right_suspension_joint_m_s"], "0.2")
+        self.assertEqual(rows[0]["joint_1_rad_s"], "22.0")
+        self.assertNotIn("front_left_suspension_joint_rad", rows[0])
 
     def test_physics_is_exact_and_counts_between_frame_contacts(self):
         self.frame(0., 0., 0.)
@@ -127,6 +146,10 @@ class AnalyzeTest(unittest.TestCase):
     def test_bad_layout_or_empty_recording(self):
         with self.assertRaises(ValueError):
             layout(LABEL.replace("8:7", "7:7"))
+        with self.assertRaisesRegex(ValueError, "不支持"):
+            layout(LABEL.replace("joint_1:3", "joint_1:2"))
+        with self.assertRaisesRegex(ValueError, "不支持"):
+            layout(LABEL + "|front_left_suspension_joint:3:9:8")
         with self.assertRaisesRegex(ValueError, "没有快照"):
             self.read()
 

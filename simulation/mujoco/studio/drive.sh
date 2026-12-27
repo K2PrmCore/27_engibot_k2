@@ -44,9 +44,10 @@ if [[ "$action" == analyze ]]; then
     fi
     exec python3 -B "$here/analyze.py" "$file" "${analysis_args[@]}" "$@"
 fi
-if [[ ! -f "$here/../../../build/studio/rmuc_2027_live.xml" ]]; then
+suspension="$(python3 -B "$here/preview_model.py" "$file")"
+if [[ -n "$suspension" ]]; then
     source /opt/ros/humble/setup.bash
     source "$here/../../../install/local_setup.bash"
-    python3 -B "$here/export_preview.py" --live
+    python3 -B "$here/export_preview.py" --live --suspension "$suspension"
 fi
 exec python.exe -X utf8 -B "$(wslpath -w "$here/replay.py")" "$(wslpath -w "$(realpath "$file")")" "$@"

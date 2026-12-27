@@ -6,9 +6,11 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from preview_model import live_xml, recorded_suspension
 from recording import Recorder
-from replay import Playback, Recording, mujoco, np, open_recording
+from replay import Playback, Recording, mujoco, np, open_recording, replay_model
 
 
 class ReplayTest(unittest.TestCase):
@@ -34,12 +36,33 @@ class ReplayTest(unittest.TestCase):
         self.recording = Recording(self.db, self.model)
 
     def test_recording_read_only(self):
+        self.assertEqual(recorded_suspension(self.db), "rigid")
+        self.assertEqual(live_xml("rigid").name, "rmuc_2027_live.xml")
         with self.assertRaises(sqlite3.OperationalError):
             self.db.execute("DELETE FROM frames")
         missing = self.root / "missing.sqlite3"
         with self.assertRaises(sqlite3.OperationalError), closing(open_recording(missing)):
             self.fail("不应创建缺失的记录")
         self.assertFalse(missing.exists())
+
+    def test_suspension_recording(self):
+        writer = Recorder(root=self.root / "gas")
+        label = "time,qpos,qvel|chassis_free_joint:0:0:0|a:3:7:6|front_left_suspension_joint:2:8:7"
+        for t, q in ((0., -0.001), (0.02, 0.005)):
+            writer.frame(t, label, array("d", [t, 0, 0, 0, 1, 0, 0, 0, 10, q, *range(6), 4, 0.3]))
+        writer.close()
+        self.assertIsNone(writer.error)
+        with closing(open_recording(writer.path)) as db, patch("preview_model.OUTPUT", self.root):
+            self.assertEqual(recorded_suspension(db), "gas")
+            (self.root / "rmuc_2027_live_gas.xml").write_text("""
+                <mujoco><worldbody><body><freejoint name="chassis_free_joint"/><geom size=".1"/>
+                    <body><joint name="front_left_suspension_joint" type="slide"/><geom size=".1"/></body>
+                    <body><joint name="a"/><geom size=".1"/></body>
+                </body></worldbody></mujoco>""", encoding="utf-8")
+            rec = Recording(db, replay_model(db))
+            _, state = rec.sample(0.01)
+            np.testing.assert_allclose(state[7:9], [0.002, 10])
+            np.testing.assert_allclose(state[-2:], [0.3, 4])
 
     def test_interpolation_gap_and_seek(self):
         self.assertAlmostEqual(self.recording.duration, 1.)

@@ -10,17 +10,14 @@ import sqlite3
 import time
 import xml.etree.ElementTree as ET
 
-from windows_viewer import (OUTPUT, app, interpolate_state, launch_native, mujoco, np,
+from preview_model import live_xml, open_recording, recorded_suspension, recording_layout
+from windows_viewer import (app, interpolate_state, launch_native, mujoco, np,
                             state_indices, viewer_protocol)
 from mujoco.studio.dear_imgui import dear_imgui as imgui
 
 
-def open_recording(path):
-    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
-
-
 def replay_model(db):
-    path = OUTPUT / "rmuc_2027_live.xml"
+    path = live_xml(recorded_suspension(db))
     world = db.execute("SELECT value FROM metadata WHERE key='world'").fetchone()
     if not world or json.loads(world[0]) != "flat":
         return mujoco.MjModel.from_xml_path(str(path))
@@ -43,10 +40,7 @@ def replay_model(db):
 class Recording:
     def __init__(self, db, model):
         self.db = db
-        meta = dict(db.execute("SELECT key, value FROM metadata WHERE key IN ('version','layout')"))
-        if json.loads(meta.get("version", "null")) != 1 or "layout" not in meta:
-            raise ValueError("驾驶记录版本不支持或缺少快照布局")
-        self.indices = state_indices(model, json.loads(meta["layout"]))
+        self.indices = state_indices(model, recording_layout(db))
         # Only index times and row ids. Pose storage stays on disk even for long drives.
         rows = db.execute("SELECT id, t FROM frames ORDER BY id")
         index = np.fromiter(rows, dtype=[("id", "i8"), ("t", "f8")])

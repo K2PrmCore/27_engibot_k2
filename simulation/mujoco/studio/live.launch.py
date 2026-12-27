@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import subprocess
 import sys
 from uuid import uuid4
 
@@ -18,6 +19,7 @@ def start_live(context):
     topic = f"/engibot_mujoco/viewer_{uuid4().hex}"
     args = {"model": "robot", "world": "rmuc_2027", "snapshot_topic": topic}
     args["ccd_tolerance"] = LaunchConfiguration("ccd_tolerance").perform(context)
+    args["suspension"] = LaunchConfiguration("suspension").perform(context)
     command = [sys.executable, "-B", str(here / "bridge.py"), topic]
     ridge = LaunchConfiguration("ridge").perform(context) == "true"
     if ridge:
@@ -27,6 +29,11 @@ def start_live(context):
             command.append("--flat")
     elif LaunchConfiguration("world").perform(context) != "rmuc_2027":
         raise RuntimeError("平地对照需要 ridge:=true")
+    else:
+        subprocess.run([sys.executable, "-B", str(here / "export_preview.py"), "--live",
+                        "--suspension", args["suspension"]], check=True)
+        if args["suspension"] == "gas":
+            command.append("--gas")
     if ridge or LaunchConfiguration("record").perform(context) == "true":
         args["telemetry_topic"] = topic + "/physics"
         command.append("--record")
@@ -57,6 +64,7 @@ def generate_launch_description():
         DeclareLaunchArgument("keyboard", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("ridge", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("world", default_value="rmuc_2027", choices=["rmuc_2027", "flat"]),
+        DeclareLaunchArgument("suspension", default_value="rigid", choices=["rigid", "gas"]),
         DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),
         OpaqueFunction(function=start_live),

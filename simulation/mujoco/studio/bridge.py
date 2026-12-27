@@ -14,7 +14,7 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Float64MultiArray, String
 
 
-def main(topic, keyboard=False, record=False, ridge=False, flat=False):
+def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False):
     if ridge:
         command = [sys.executable, "-B", "-u", str(Path(__file__).with_name("ridge_trial.py"))]
         if flat:
@@ -23,6 +23,8 @@ def main(topic, keyboard=False, record=False, ridge=False, flat=False):
         viewer = Path(__file__).with_name("windows_viewer.py")
         win_path = subprocess.check_output(["wslpath", "-w", str(viewer)], text=True).strip()
         command = ["python.exe", "-B", "-u", win_path]
+        if gas:
+            command.append("--gas")
     # Both the terminal and ros2 launch can signal the bridge on Ctrl+C.
     stopping = False
 
@@ -139,4 +141,4 @@ def main(topic, keyboard=False, record=False, ridge=False, flat=False):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1], "--keyboard" in sys.argv, "--record" in sys.argv,
-                  "--ridge" in sys.argv, "--flat" in sys.argv))
+                  "--ridge" in sys.argv, "--flat" in sys.argv, "--gas" in sys.argv))

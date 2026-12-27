@@ -13,5 +13,4 @@ if ! command -v python.exe >/dev/null || [[ ! -d build/studio/win-packages/mujoc
     echo "需要 Windows Python 和 MuJoCo Studio 4.1.0，见 simulation/mujoco/studio/README.md" >&2
     exit 1
 fi
-python3 -B simulation/mujoco/studio/export_preview.py --live
 exec ros2 launch "$PWD/simulation/mujoco/studio/live.launch.py" "$@"
