@@ -1,4 +1,5 @@
 #include "swerve_vehicle_mhe/swerve_vehicle_mhe.hpp"
+#include "parameter_bounds.hpp"
 #include <pthread.h>
 #include <sys/resource.h>
 #include <sched.h>
@@ -49,7 +50,7 @@ bool valid_sample(const SwerveVehicleMhe::Sample& s) {
 void copy4(State& x, int at, const std::array<double, 4>& a) {
     std::copy(a.begin(), a.end(), x.begin() + at);
 }
-State pack(const SwerveVehicleMhe::Estimate& e) {
+State pack_physical(const SwerveVehicleMhe::Estimate& e) {
     State x{};
     std::copy(e.body_velocity.begin(), e.body_velocity.end(), x.begin());
     copy4(x, 3, e.wheel_omega);
@@ -66,14 +67,15 @@ State pack(const SwerveVehicleMhe::Estimate& e) {
     copy4(x, 38, e.steer_coulomb);
     copy4(x, 42, e.drive_offset);
     copy4(x, 46, e.steer_offset);
+    return x;
+}
+State pack(const SwerveVehicleMhe::Estimate& e) {
+    State x = pack_physical(e);
     for (int i = 0; i < 35; ++i)
         x[15 + i] /= scale[i];
     return x;
 }
-void unpack(const State& x, SwerveVehicleMhe::Estimate& e) {
-    State y = x;
-    for (int i = 0; i < 35; ++i)
-        y[15 + i] *= scale[i];
+void unpack_physical(const State& y, SwerveVehicleMhe::Estimate& e) {
     std::copy_n(y.begin(), 3, e.body_velocity.begin());
     auto get = [&](int at, std::array<double, 4>& a) { std::copy_n(y.begin() + at, 4, a.begin()); };
     get(3, e.wheel_omega);
@@ -174,7 +176,8 @@ struct SwerveVehicleMhe::Impl {
             running = false;
             return;
         }
-        if (!valid_prior(initial) || !std::isfinite(cfg.min_mass) || !std::isfinite(cfg.max_mass) ||
+        if (!valid_prior(pack_physical(initial)) ||
+            !std::isfinite(cfg.min_mass) || !std::isfinite(cfg.max_mass) ||
             !std::isfinite(cfg.min_yaw_inertia) || !std::isfinite(cfg.max_yaw_inertia) ||
             !std::isfinite(cfg.min_wheel_radius) || !std::isfinite(cfg.max_wheel_radius) ||
             cfg.min_mass <= 0 || cfg.min_yaw_inertia <= 0 || cfg.min_wheel_radius <= 0) {
@@ -211,32 +214,13 @@ struct SwerveVehicleMhe::Impl {
         }
         loop();
     }
-    bool valid_prior(const Estimate& e) const {
-        const auto within = [](double v, double lo, double hi) {
-            return std::isfinite(v) && v >= lo && v <= hi;
-        };
-        bool ok = finite(pack(e)) && within(e.mass, cfg.min_mass, cfg.max_mass) &&
-            within(e.yaw_inertia, cfg.min_yaw_inertia, cfg.max_yaw_inertia) &&
-            within(e.wheel_radius, cfg.min_wheel_radius, cfg.max_wheel_radius);
-        for (int i = 0; i < 4; ++i)
-            ok = ok && within(e.drive_inertia[i], 1e-5, 1) && within(e.steer_inertia[i], 1e-5, 1) &&
-                within(e.drive_viscous[i], 0, 2) && within(e.steer_viscous[i], 0, 2) &&
-                within(e.drive_coulomb[i], 0, 5) && within(e.steer_coulomb[i], 0, 5) &&
-                within(e.drive_offset[i], -5, 5) && within(e.steer_offset[i], -5, 5);
-        if (!ok) {
-            static int dbg_n = 0;
-            if (dbg_n++ < 3) {
-                std::fprintf(stderr, "[MV] ok=0 finite=%d mass=%.17g yaw=%.17g r=%.17g bounds m[%g,%g] y[%g,%g] r[%g,%g]\n",
-                    int(finite(pack(e))), e.mass, e.yaw_inertia, e.wheel_radius,
-                    cfg.min_mass, cfg.max_mass, cfg.min_yaw_inertia, cfg.max_yaw_inertia,
-                    cfg.min_wheel_radius, cfg.max_wheel_radius);
-                for (int i = 0; i < 4; ++i)
-                    std::fprintf(stderr, "[MV] i=%d dJ=%.17g sJ=%.17g dB=%.17g sB=%.17g dC=%.17g sC=%.17g dO=%.17g sO=%.17g\n",
-                        i, e.drive_inertia[i], e.steer_inertia[i], e.drive_viscous[i], e.steer_viscous[i],
-                        e.drive_coulomb[i], e.steer_coulomb[i], e.drive_offset[i], e.steer_offset[i]);
-            }
-        }
-        return ok;
+    bool valid_prior(const State& x) const {
+        if (!finite(x))
+            return false;
+        for (int i = 0; i < 35; ++i)
+            if (!parameter_bounds(cfg, i).contains(x[15 + i]))
+                return false;
+        return true;
     }
     ~Impl() {
         stop();
@@ -354,28 +338,12 @@ struct SwerveVehicleMhe::Impl {
     }
     void set_bounds(int stage, const std::array<bool, 35>& mask) {
         if (stage > 0)
-            return;  // 转向角恒定时，根节点边界可精确传播
+            return;  // 物理参数在窗口内恒定，仅约束根节点。
         std::array<double, 35> lo{}, hi{};
         for (int i = 0; i < 35; ++i) {
-            double lower = 0, upper = 5;
-            if (i == 0) {
-                lower = cfg.min_mass;
-                upper = cfg.max_mass;
-            } else if (i == 1) {
-                lower = cfg.min_yaw_inertia;
-                upper = cfg.max_yaw_inertia;
-            } else if (i == 2) {
-                lower = cfg.min_wheel_radius;
-                upper = cfg.max_wheel_radius;
-            } else if ((i >= 3 && i < 7) || (i >= 15 && i < 19)) {
-                lower = 1e-5;
-                upper = 1;
-            } else if ((i >= 7 && i < 11) || (i >= 19 && i < 23))
-                upper = 2;
-            else if (i >= 27)
-                lower = -5;
-            lo[i] = (mask[i] || stage > 0) ? lower / scale[i] : prior[15 + i];
-            hi[i] = (mask[i] || stage > 0) ? upper / scale[i] : prior[15 + i];
+            const auto bounds = parameter_bounds(cfg, i);
+            lo[i] = mask[i] ? bounds.lower / scale[i] : prior[15 + i];
+            hi[i] = mask[i] ? bounds.upper / scale[i] : prior[15 + i];
         }
         ocp_nlp_constraints_model_set(config, dims, in, out, stage, "lbx", lo.data());
         ocp_nlp_constraints_model_set(config, dims, in, out, stage, "ubx", hi.data());
@@ -494,16 +462,15 @@ struct SwerveVehicleMhe::Impl {
         ocp_nlp_get(solver, "res_comp", &result.residual_complementarity);
         State terminal{};
         ocp_nlp_out_get(config, dims, out, n, "x", terminal.data());
-        if (status == 0 && finite(terminal)) {
-            // 发布物理参数前恢复精确的冻结先验，并投影掉浮点边界容差
-            // （例如 -1e-11 N·m 摩擦）。
-            for (int j = 0; j < 35; ++j) {
-                if (!mask[j])
-                    terminal[15 + j] = prior[15 + j];
-                else if (j < 27)
-                    terminal[15 + j] = std::max(0., terminal[15 + j]);
+        const bool terminal_finite = finite(terminal);
+        if (status == 0 && terminal_finite) {
+            // 冻结项沿用先验，发布值与下一窗先验使用同一份修正后的参数。
+            State physical = terminal;
+            for (int i = 0; i < 35; ++i) {
+                const double value = (mask[i] ? terminal[15 + i] : prior[15 + i]) * scale[i];
+                physical[15 + i] = parameter_bounds(cfg, i).project(value, scale[i]);
             }
-            unpack(terminal, result);
+            unpack_physical(physical, result);
             double squared = 0;
             for (int i = 0; i < 4; ++i) {
                 squared += std::pow(result.wheel_omega[i] - sample.feedback.drive_omega[i], 2);
@@ -511,35 +478,30 @@ struct SwerveVehicleMhe::Impl {
                 squared += std::pow(result.steer_omega[i] - sample.feedback.steer_omega[i], 2);
             }
             result.measurement_rms = std::sqrt(squared / 12);
-            result.valid = result.quality_ok() && valid_prior(result);
-            {
-                static int vn = 0;
-                const int k = vn++;
-                int nmask = 0;
-                for (bool b : mask) nmask += int(b);
-                if (k % 100 == 0 || (!result.valid && k < 600)) {
-                    std::fprintf(stderr,
-                        "[MV3] k=%d qok=%d vp=%d valid=%d hist=%zu ep=%llu warm=%d nmask=%d status=%d it=%d rms=%.4f res=[%.2e %.2e %.2e %.2e] mass=%.3f\n",
-                        k, int(result.quality_ok()), int(valid_prior(result)), int(result.valid),
-                        history.size(), (unsigned long long)epoch.load(), int(warm), nmask,
-                        result.solver_status, result.iterations, result.measurement_rms,
-                        result.residual_stationarity, result.residual_dynamics,
-                        result.residual_inequality, result.residual_complementarity, result.mass);
-                }
-            }
+            result.valid = result.quality_ok() && valid_prior(physical);
             if (result.valid) {
                 for (int k = 0; k <= n; ++k)
                     ocp_nlp_out_get(config, dims, out, k, "x", trajectory[k].data());
                 if (history.size() == cfg.horizon + 1)
-                    prior = trajectory[missing + 1];
-                // 估计出的常值参数作为下一次到达先验；到达状态只推进到
-                // 下一条保留的最旧测量。
-                for (int j = 15; j < NX; ++j)
-                    prior[j] = terminal[j];
+                    std::copy_n(trajectory[missing + 1].begin(), 15, prior.begin());
+                for (int i = 0; i < 35; ++i)
+                    if (mask[i])
+                        prior[15 + i] = physical[15 + i] / scale[i];
                 warm = true;
             }
         }
         if (!result.valid) {
+            if (warm || sequence == 1) {
+                const char* reason = status != 0 ? "solver" : !terminal_finite ? "nonfinite" :
+                                     !result.quality_ok() ? "quality" : "bounds";
+                std::fprintf(stderr,
+                    "[MHE] 重建窗口 reason=%s session=%llu stamp_ns=%lld status=%d iter=%d "
+                    "rms=%.4f res=[%.2e %.2e %.2e %.2e]\n",
+                    reason, static_cast<unsigned long long>(sample.generation),
+                    static_cast<long long>(sample.stamp_ns), status, result.iterations,
+                    result.measurement_rms, result.residual_stationarity, result.residual_dynamics,
+                    result.residual_inequality, result.residual_complementarity);
+            }
             // 从本次测量重新起窗，绝不沿用失败的迭代结果。
             warm = false;
             history.clear();
@@ -706,7 +668,7 @@ void SwerveVehicleMhe::reset() {
     impl_->reset(impl_->default_initial);
 }
 void SwerveVehicleMhe::reset(const Estimate& e) {
-    if (impl_->valid_prior(e))
+    if (impl_->valid_prior(pack_physical(e)))
         impl_->reset(e);
     else
         impl_->reset(impl_->default_initial);

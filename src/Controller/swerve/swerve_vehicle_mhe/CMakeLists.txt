@@ -52,4 +52,10 @@ install(DIRECTORY include/ DESTINATION include)
 install(FILES "${generated}/model.hpp" DESTINATION include/${PROJECT_NAME})
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    ament_add_gtest(test_parameter_bounds test/test_parameter_bounds.cpp)
+    target_link_libraries(test_parameter_bounds ${PROJECT_NAME})
+endif()
+
 ament_package()

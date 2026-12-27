@@ -208,8 +208,9 @@ bool VehicleObserver::current(
     std::uint64_t mhe_session, std::int64_t stamp_ns, TimePoint now) const
 {
     const auto age = nanoseconds(now) - stamp_ns;
-    return mhe_session == mhe_session_ && stamp_ns > 0 && age >= 0 &&
-        age * 1e-9 <= timeout_s_ && mhe_ && mhe_->has_valid_solution();
+    // 只校验这份 MPC 解采用的估计。后续求解失败由 stage() 让下一拍退回标称模型。
+    return mhe_ && mhe_session == mhe_session_ && stamp_ns > 0 && age >= 0 &&
+        age * 1e-9 <= timeout_s_;
 }
 
 std::int64_t VehicleObserver::stage(

@@ -8,6 +8,7 @@
     <license>TODO: License declaration</license>
 
     <buildtool_depend>ament_cmake</buildtool_depend>
+    <test_depend>ament_cmake_gtest</test_depend>
     <build_depend>eigen</build_depend>
     <export>
         <build_type>ament_cmake</build_type>

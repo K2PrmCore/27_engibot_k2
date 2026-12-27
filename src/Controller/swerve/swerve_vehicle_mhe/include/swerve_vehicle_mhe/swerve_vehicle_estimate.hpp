@@ -8,6 +8,8 @@
 namespace swerve_mhe {
 
 struct SwerveVehicleEstimate {
+    static constexpr double inequality_tolerance = 1e-5;
+
     std::uint64_t sequence{0};
     std::int64_t stamp_ns{0};
     std::array<double, 3> body_velocity{};
@@ -48,7 +50,8 @@ struct SwerveVehicleEstimate {
         return solver_status == 0 && samples >= 2 &&
             measurement_rms >= 0.0 && measurement_rms < 2.0 &&
             within(residual_stationarity, 1e-3) && within(residual_dynamics, 1e-5) &&
-            within(residual_inequality, 1e-5) && within(residual_complementarity, 1e-5);
+            within(residual_inequality, inequality_tolerance) &&
+            within(residual_complementarity, 1e-5);
     }
 };
 

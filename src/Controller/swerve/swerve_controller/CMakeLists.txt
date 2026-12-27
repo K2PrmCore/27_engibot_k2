@@ -71,4 +71,10 @@ ament_export_dependencies(
     swerve_mpc_solver
     swerve_vehicle_mhe)
 
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    ament_add_gtest(test_vehicle_observer test/test_vehicle_observer.cpp)
+    target_link_libraries(test_vehicle_observer ${PROJECT_NAME})
+endif()
+
 ament_package()

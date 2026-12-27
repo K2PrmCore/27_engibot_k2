@@ -378,13 +378,14 @@ bool SwerveController::update_mpc(
             "等待底盘 MPC 有效解");
         return false;
     }
-    const bool est_ok = !(active.estimate_stamp_ns && (!observer_ ||
-        !observer_->current(active.mhe_session, active.estimate_stamp_ns, now)));
-    if (!est_ok) {
+    if (active.estimate_stamp_ns && (!observer_ ||
+        !observer_->current(active.mhe_session, active.estimate_stamp_ns, now))) {
+        const auto estimate_at = TimePoint{std::chrono::nanoseconds(active.estimate_stamp_ns)};
         RCLCPP_WARN_THROTTLE(
             get_node()->get_logger(), *get_node()->get_clock(), 1000,
-            "底盘控制暂停：MHE 估计过期 (age=%.4f)",
-            age);
+            "底盘控制暂停：MHE 估计失效 (session=%llu current=%llu mhe_age_s=%.4f mpc_age_s=%.4f)",
+            static_cast<unsigned long long>(active.mhe_session),
+            static_cast<unsigned long long>(mhe_session), elapsed_s(now, estimate_at), age);
         return false;
     }
 
