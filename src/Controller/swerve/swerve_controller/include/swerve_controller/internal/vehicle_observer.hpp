@@ -74,6 +74,7 @@ private:
         std::atomic<int> parameters{0};
         std::atomic<bool> valid{false};
         std::atomic<bool> applied{false};
+        std::atomic<std::uint64_t> applied_count{0};
         std::atomic<std::int64_t> stamp_ns{0};
     };
 

@@ -115,6 +115,32 @@ bash simulation/mujoco/studio/live.sh keyboard:=true suspension:=gas control_rat
 
 对比摘要最后一行的车体系前向速度、横移方向偏差和四轮实际舵角偏差。正偏表示向车头偏。参数和信号含义见 [Studio 说明](mujoco/studio/README.md#转向负载与控制频率)。
 
+## 对照 MHE 修正项
+
+在同一工况下依次运行 A 标称、B 完整、C 不修正转向角速度、D 不修正转向角、E 仅参数。默认用 1000 Hz 跨坡，改成 `world=flat` 可测平地。每次只运行一个实例。
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/local_setup.bash
+export ACADOS_SOURCE_DIR=${ACADOS_SOURCE_DIR:-$HOME/myk/deps/acados-v0.6.0}
+export LD_LIBRARY_PATH="$ACADOS_SOURCE_DIR/lib:$LD_LIBRARY_PATH"
+colcon build --packages-select swerve_mpc_solver swerve_controller engibot_mujoco \
+    --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+source install/local_setup.bash
+colcon test --packages-select swerve_controller --return-code-on-test-failure
+
+world=rmuc_2027
+for mode in off full no_steer_omega no_steer_angle parameters_only; do
+    args=(mhe:=true mhe_correction:="$mode")
+    if [[ $mode == off ]]; then args=(mhe:=false); fi
+    bash simulation/mujoco/studio/live.sh ridge:=true world:="$world" suspension:=gas \
+        ccd_tolerance:=1e-8 control_rate_hz:=1000 steer_load_nm:=0 "${args[@]}" || break
+    bash simulation/mujoco/studio/drive.sh --ridge analyze
+done
+```
+
+录制保存启动请求。B–E 还需核对控制器启动日志中的 `correction` 和运行时的 `applied_count`。旧版控制器缺少这些字段，无法验证分组。仅参数组没有可用参数时会自动采用标称模型。
+
 ## 更新仿真后端后再编译
 
 当前工作树已装好依赖。更新 `engibot_mujoco` 后，在 WSL 增量编译一次，再用上面的驾驶命令启动。

@@ -60,4 +60,48 @@ TEST(VehicleObserver, NominalFallbackKeepsFreshPlan)
     rclcpp::shutdown();
 }
 
+TEST(VehicleObserver, SelectCorrections)
+{
+    using Correction = Solver::Correction;
+    swerve_mhe::SwerveVehicleEstimate e;
+    e.generation = 1;
+    e.stamp_ns = 1;
+    e.valid = true;
+    e.samples = 8;
+    e.solver_status = 0;
+    e.body_velocity[0] = 0.02;
+    e.wheel_omega[0] = 0.1;
+    e.steer_angle[0] = 0.01;
+    e.steer_omega[0] = 0.02;
+    e.parameter_identifiable[2] = true;
+    e.wheel_radius = 0.07;
+    const BodyVelocity target{0.0, -0.9, 0.0};
+    for (auto mode : {Correction::Full, Correction::NoSteerOmega,
+                      Correction::NoSteerAngle, Correction::ParametersOnly}) {
+        SCOPED_TRACE(static_cast<int>(mode));
+        Solver solver(default_power_limit_w, mode);
+        Solution solution;
+        ASSERT_TRUE(solver.stage_estimate(e, 1, 1, 1, 0.2));
+        ASSERT_TRUE(solver.compute({}, target, 0.001, solution));
+        const auto & use = solver.estimate_use();
+        ASSERT_TRUE(use.applied);
+        EXPECT_EQ(use.parameters, 1u);
+        EXPECT_DOUBLE_EQ(use.wheel_radius, e.wheel_radius);
+        const bool states = mode != Correction::ParametersOnly;
+        EXPECT_DOUBLE_EQ(use.body_velocity[0], states ? 0.02 : 0.0);
+        EXPECT_DOUBLE_EQ(solution.omega[0], states ? 0.1 : 0.0);
+        EXPECT_DOUBLE_EQ(solution.steer_theta[0],
+            states && mode != Correction::NoSteerAngle ? 0.01 : 0.0);
+        EXPECT_DOUBLE_EQ(solution.omega[module_count],
+            states && mode != Correction::NoSteerOmega ? 0.02 : 0.0);
+        if (!states) {
+            e.parameter_identifiable[2] = false;
+            ASSERT_TRUE(solver.stage_estimate(e, 1, 1, 1, 0.2));
+            ASSERT_TRUE(solver.compute({}, target, 0.001, solution));
+            EXPECT_FALSE(solver.estimate_use().applied);
+            EXPECT_DOUBLE_EQ(solver.estimate_use().wheel_radius, swerve_mhe::model::wheel_radius);
+        }
+    }
+}
+
 }  // namespace engibot_controller::swerve_mpc

@@ -45,11 +45,12 @@ class Recorder:
     """One producer (the bridge executor), one bounded queue and one disk writer."""
 
     def __init__(self, root=ROOT, capacity=2048, world="rmuc_2027", *,
-                 control_rate_hz=None, mhe=None):
+                 control_rate_hz=None, mhe=None, mhe_correction="full"):
         self.root = root
         self.world = world
         self.control_rate_hz = control_rate_hz
         self.mhe = mhe
+        self.mhe_correction = mhe_correction
         self.pending = Queue(capacity)
         self.done = Event()
         self.error = None
@@ -151,6 +152,8 @@ class Recorder:
                  closed=False, dropped=0)
         if self.control_rate_hz is not None:
             metadata(db, control_rate_hz=self.control_rate_hz, mhe=self.mhe)
+            if self.mhe:
+                metadata(db, mhe_correction=self.mhe_correction)
         print(f"驾驶记录 {self.path}", flush=True)
         last = None
         count = 0

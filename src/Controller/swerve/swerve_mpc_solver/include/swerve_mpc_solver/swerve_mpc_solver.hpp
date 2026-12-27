@@ -40,7 +40,10 @@ struct SolverDiagnostics
 class Solver final
 {
 public:
+    enum class Correction { Full, NoSteerOmega, NoSteerAngle, ParametersOnly };
+
     explicit Solver(double power_limit_w = default_power_limit_w);
+    Solver(double power_limit_w, Correction correction);
     ~Solver();
 
     struct EstimateUse

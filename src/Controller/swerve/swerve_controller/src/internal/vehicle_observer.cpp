@@ -70,10 +70,11 @@ VehicleObserver::VehicleObserver(const rclcpp_lifecycle::LifecycleNode::SharedPt
             const bool recent = stamp > 0 && age >= 0 && age <= timeout;
             RCLCPP_INFO(logger,
                 "车辆 MHE enabled=1 corrections=%d status=%d valid=%d age_s=%.4f "
-                "identified=%d applied=%d parameters=%d",
+                "identified=%d applied=%d parameters=%d applied_count=%llu",
                 int(apply), d->status.load(), int(recent && d->valid.load()),
                 stamp ? age : -1.0, d->identifiable.load(),
-                int(recent && d->applied.load()), recent ? d->parameters.load() : 0);
+                int(recent && d->applied.load()), recent ? d->parameters.load() : 0,
+                static_cast<unsigned long long>(d->applied_count.load()));
         });
 }
 
@@ -259,6 +260,9 @@ std::int64_t VehicleObserver::stage(
 void VehicleObserver::record(const Solver::EstimateUse & use, bool solved)
 {
     diagnostics_->applied = solved && use.applied;
+    if (solved && use.applied) {
+        ++diagnostics_->applied_count;
+    }
     diagnostics_->parameters = solved ? static_cast<int>(use.parameters) : 0;
 }
 

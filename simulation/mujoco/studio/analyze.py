@@ -223,7 +223,7 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
     stats = dict(frames=0, distance_m=0., peak_speed_mps=0., peak_accel_mps2=0.,
                  peak_wz_rad_s=0., max_gap_s=0., gaps=0, breaks=0, dropped=meta.get("dropped"),
                  tracking_frames=0, physics_frames=0, collision_steps=0)
-    for key in ("control_rate_hz", "mhe", "steer_load_nm"):
+    for key in ("control_rate_hz", "mhe", "mhe_correction", "steer_load_nm"):
         if key in meta:
             stats[key] = meta[key]
     # Snapshots are sent after a complete control cycle, every ~16 ms at 125 Hz.
@@ -344,6 +344,8 @@ def format_summary(s):
         settings.append(f'控制频率 {s["control_rate_hz"]} Hz')
     if "mhe" in s:
         settings.append("MHE 开启" if s["mhe"] else "MHE 关闭")
+    if "mhe_correction" in s:
+        settings.append(f'修正项 {s["mhe_correction"]}')
     if "steer_load_nm" in s:
         loads = "、".join(f"{value:+g}" for value in s["steer_load_nm"])
         settings.append(f"转向恒定负载（左前、左后、右后、右前）{loads} N·m")

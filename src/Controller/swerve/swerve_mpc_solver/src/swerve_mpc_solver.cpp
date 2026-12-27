@@ -147,6 +147,7 @@ struct Solver::Workspace
     StageParameters p{};
     StageParameters nominal{};
     std::optional<swerve_mhe::SwerveVehicleEstimate> pending;
+    Correction correction{Correction::Full};
     EstimateUse use{};
     JointValues torque_limit{};
     JointValues omega_limit{};
@@ -266,6 +267,7 @@ struct Solver::Workspace
         x = measured;
         x[0] *= p[radius] / nominal[radius];
         x[1] *= p[radius] / nominal[radius];
+        const bool states = correction != Correction::ParametersOnly;
         BodyVelocity old_fk{0.0, 0.0, e.measured_body_velocity[2]};
         for (std::size_t i = 0; i < module_count; ++i) {
             const int j = static_cast<int>(i);
@@ -277,13 +279,19 @@ struct Solver::Workspace
                 !accept(31 + i, tau_0 + 4 + j, e.steer_offset[i], -5, 5)) {
                 return false;
             }
-            const double speed = p[radius] * e.measured_wheel_omega[i];
-            old_fk[0] += speed * std::cos(e.measured_steer_angle[i]) / module_count;
-            old_fk[1] += speed * std::sin(e.measured_steer_angle[i]) / module_count;
-            x[drive_omega + i] += e.wheel_omega[i] - e.measured_wheel_omega[i];
-            x[steer_theta + i] += std::remainder(
-                e.steer_angle[i] - e.measured_steer_angle[i], 2.0 * kPi);
-            x[steer_omega + i] += e.steer_omega[i] - e.measured_steer_omega[i];
+            if (states) {
+                const double speed = p[radius] * e.measured_wheel_omega[i];
+                old_fk[0] += speed * std::cos(e.measured_steer_angle[i]) / module_count;
+                old_fk[1] += speed * std::sin(e.measured_steer_angle[i]) / module_count;
+                x[drive_omega + i] += e.wheel_omega[i] - e.measured_wheel_omega[i];
+                if (correction != Correction::NoSteerAngle) {
+                    x[steer_theta + i] += std::remainder(
+                        e.steer_angle[i] - e.measured_steer_angle[i], 2.0 * kPi);
+                }
+                if (correction != Correction::NoSteerOmega) {
+                    x[steer_omega + i] += e.steer_omega[i] - e.measured_steer_omega[i];
+                }
+            }
             if (std::abs(e.wheel_omega[i]) > omega_limit[i] ||
                 std::abs(x[drive_omega + i]) > omega_limit[i] ||
                 std::abs(e.steer_omega[i]) > omega_limit[module_count + i] ||
@@ -292,13 +300,16 @@ struct Solver::Workspace
             }
         }
         for (std::size_t i = 0; i < old_fk.size(); ++i) {
-            x[i] += e.body_velocity[i] - old_fk[i];
+            if (states) {
+                x[i] += e.body_velocity[i] - old_fk[i];
+            }
             const double limit = 2 * swerve_mhe::model::body_limit[i];
             if (std::abs(x[i]) > limit || std::abs(e.body_velocity[i]) > limit) {
                 return false;
             }
         }
-        return all_finite(x);
+        // 仅参数模式下，没有可用参数就让本拍按标称模型求解。
+        return (states || use.parameters > 0) && all_finite(x);
     }
 
     bool prepare(const BodyVelocity & target_velocity, WheelState & initial)
@@ -382,12 +393,18 @@ struct Solver::Workspace
 };
 
 Solver::Solver(double power_limit_w)
+: Solver(power_limit_w, Correction::Full)
+{
+}
+
+Solver::Solver(double power_limit_w, Correction correction)
 {
     if (!std::isfinite(power_limit_w) || power_limit_w <= 0.0) {
         throw std::invalid_argument("power_limit_w 必须为有限正数");
     }
     workspace_ = std::make_unique<Workspace>();
     auto & w = *workspace_;
+    w.correction = correction;
     auto & capsule = w.capsule;
     if (OCP(_acados_create)(&capsule) != ACADOS_SUCCESS) {
         throw std::runtime_error("创建底盘 acados 求解器失败");

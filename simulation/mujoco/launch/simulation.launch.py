@@ -78,6 +78,7 @@ def start_simulation(context):
     telemetry_topic = LaunchConfiguration("telemetry_topic", default="").perform(context)
     operator = LaunchConfiguration("operator").perform(context) == "true"
     mhe = LaunchConfiguration("mhe", default="false").perform(context) == "true"
+    correction = LaunchConfiguration("mhe_correction", default="full").perform(context)
     rate = int(LaunchConfiguration("control_rate_hz", default="1000").perform(context))
     loads = steer_loads(LaunchConfiguration("steer_load_nm", default="0").perform(context))
     if not mobile and (any(loads) or rate != 1000):
@@ -93,6 +94,8 @@ def start_simulation(context):
         raise RuntimeError("operator:=true 需要 model:=robot 且 controllers:=true")
     if mhe and (not mobile or not controllers):
         raise RuntimeError("mhe:=true 需要 model:=robot 且 controllers:=true")
+    if not mhe and correction != "full":
+        raise RuntimeError("选择 MHE 修正项需要 mhe:=true")
     world_error = world_unavailable(world)
     if world_error:
         raise RuntimeError(world_error)
@@ -157,6 +160,7 @@ def start_simulation(context):
         Node(
             package="controller_manager",
             executable="ros2_control_node",
+            additional_env={"SWERVE_MHE_CORRECTION": correction},
             parameters=[parameters],
             on_exit=[Shutdown(reason="仿真已退出")] if (viewer or cameras or snapshot_topic) else None,
             output="screen",
@@ -230,6 +234,8 @@ def generate_launch_description():
         DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("operator", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("mhe", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("mhe_correction", default_value="full",
+                              choices=["full", "no_steer_omega", "no_steer_angle", "parameters_only"]),
         DeclareLaunchArgument("control_rate_hz", default_value="1000", choices=["1000", "125"]),
         DeclareLaunchArgument("steer_load_nm", default_value="0"),
         DeclareLaunchArgument("gamepad", default_value="true", choices=["true", "false"]),

@@ -20,7 +20,7 @@ def start_live(context):
     args = {"model": "robot", "world": "rmuc_2027", "snapshot_topic": topic}
     args["ccd_tolerance"] = LaunchConfiguration("ccd_tolerance").perform(context)
     args["suspension"] = LaunchConfiguration("suspension").perform(context)
-    for name in ("control_rate_hz", "mhe", "steer_load_nm"):
+    for name in ("control_rate_hz", "mhe", "mhe_correction", "steer_load_nm"):
         args[name] = LaunchConfiguration(name).perform(context)
     command = [sys.executable, "-B", str(here / "bridge.py"), topic]
     ridge = LaunchConfiguration("ridge").perform(context) == "true"
@@ -41,7 +41,7 @@ def start_live(context):
         command.append("--record")
         command.extend(["--control-rate-hz", args["control_rate_hz"]])
         if args["mhe"] == "true":
-            command.append("--mhe")
+            command.extend(["--mhe", "--mhe-correction", args["mhe_correction"]])
         if any(float(value) for value in args["steer_load_nm"].split(",")):
             command.append("--require-loads")
     environment = []
@@ -74,6 +74,8 @@ def generate_launch_description():
         DeclareLaunchArgument("suspension", default_value="rigid", choices=["rigid", "gas"]),
         DeclareLaunchArgument("control_rate_hz", default_value="1000", choices=["1000", "125"]),
         DeclareLaunchArgument("mhe", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("mhe_correction", default_value="full",
+                              choices=["full", "no_steer_omega", "no_steer_angle", "parameters_only"]),
         DeclareLaunchArgument("steer_load_nm", default_value="0"),
         DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),

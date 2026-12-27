@@ -16,7 +16,7 @@ from std_msgs.msg import Float64MultiArray, String
 
 
 def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False,
-         control_rate_hz=1000, mhe=False, require_loads=False):
+         control_rate_hz=1000, mhe=False, require_loads=False, mhe_correction="full"):
     if ridge:
         command = [sys.executable, "-B", "-u", str(Path(__file__).with_name("ridge_trial.py"))]
         if flat:
@@ -44,7 +44,7 @@ def main(topic, keyboard=False, record=False, ridge=False, flat=False, gas=False
         from engibot_interfaces.msg import ControlCommand
         from recording import ROOT, Recorder
         recorder = Recorder(ROOT / "ridge" if ridge else ROOT, world="flat" if flat else "rmuc_2027",
-                            control_rate_hz=control_rate_hz, mhe=mhe)
+                            control_rate_hz=control_rate_hz, mhe=mhe, mhe_correction=mhe_correction)
         node.create_subscription(ControlCommand, "/robot/control", recorder.command, qos)
 
         def physics(message):
@@ -155,6 +155,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("topic")
     parser.add_argument("--control-rate-hz", type=int, default=1000)
+    parser.add_argument("--mhe-correction", default="full")
     for flag in ("keyboard", "record", "ridge", "flat", "gas", "mhe", "require-loads"):
         parser.add_argument("--" + flag, action="store_true")
     sys.exit(main(**vars(parser.parse_args())))

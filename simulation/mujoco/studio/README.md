@@ -101,6 +101,7 @@ bash simulation/mujoco/studio/drive.sh replay 文件名.sqlite3 --start 10 --spe
 | --- | --- | --- |
 | `control_rate_hz` | `1000` | 可选 `125`，调整整车 controller_manager 的更新率，包含机械臂和云台。MuJoCo 仍以 1 ms 步进，每个物理步重新算 MIT 力矩 |
 | `mhe` | `false` | `true` 加载实机共用的 `swerve_controller/config/mhe.yaml`。是否实际应用估计看使能期间日志的 `applied=1` |
+| `mhe_correction` | `full` | `mhe:=true` 时可选 `no_steer_omega` 跳过转向角速度修正、`no_steer_angle` 跳过转向角修正、`parameters_only` 仅使用可辨识参数。修正方式随录制保存，控制器日志的 `applied_count` 累计成功采用修正的有效 MPC 解数 |
 | `steer_load_nm` | `0` | 一个数作用于四轮，或按左前、左后、右后、右前传四个数，例如 `steer_load_nm:=0.017,0,-0.010,0.020` |
 
 转向负载是沿各舵轴的恒定外力矩。仿真在电机限幅后计算 `外加合力矩 = 电机力矩 − steer_load_nm`，再由 MuJoCo 处理关节摩擦和轮地接触。负载不随转速换向，电机失能时仍存在。`0.017` 用于检验 MPC 的同号固定补偿，尚无逐轮实测依据。控制器反馈、MHE 和录制的 `*_effort` 都保留电机力矩，不含外部负载。

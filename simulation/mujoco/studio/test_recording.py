@@ -30,7 +30,7 @@ class RecorderTest(unittest.TestCase):
     def test_drive_settings_use_named_backend_columns(self):
         fields = ("time,front_right_steer_load_nm,front_left_steer_load_nm,control_count,"
                   "rear_right_steer_load_nm,rear_left_steer_load_nm")
-        r = Recorder(self.root, control_rate_hz=125, mhe=True)
+        r = Recorder(self.root, control_rate_hz=125, mhe=True, mhe_correction="parameters_only")
         r.frame(1, LABEL, pose(1))
         r.physics(SimpleNamespace(data=array("d", [1, -.012, .017, 2, .004, 0]),
                                   layout=SimpleNamespace(dim=[SimpleNamespace(label=fields)])))
@@ -40,6 +40,7 @@ class RecorderTest(unittest.TestCase):
             meta = {k: json.loads(v) for k, v in db.execute("SELECT * FROM metadata")}
         self.assertEqual(meta["control_rate_hz"], 125)
         self.assertIs(meta["mhe"], True)
+        self.assertEqual(meta["mhe_correction"], "parameters_only")
         self.assertEqual(meta["steer_load_nm"], [.017, 0., .004, -.012])
 
     def test_capture_and_close(self):

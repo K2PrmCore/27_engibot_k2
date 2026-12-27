@@ -57,15 +57,26 @@ class DriveLaunchTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             backend(model="arm", steer_load_nm=".017")
 
+    def test_mhe_correction(self):
+        with self.assertRaises(RuntimeError):
+            backend(mhe_correction="parameters_only")
+        start = SIM["start_simulation"]
+        for mode in ("full", "no_steer_omega", "no_steer_angle", "parameters_only"):
+            with self.subTest(mode=mode), patch.dict(start.__globals__, Node=lambda **args: args):
+                control, *_ = start(settings(SIM, mhe="true", mhe_correction=mode))
+                self.assertEqual(control["additional_env"]["SWERVE_MHE_CORRECTION"], mode)
+
     def test_ridge_passes_settings_to_backend_and_recorder(self):
         context = settings(LIVE, ridge="true", control_rate_hz="125", mhe="true",
-                           steer_load_nm="0.017")
+                           steer_load_nm="0.017", mhe_correction="no_steer_omega")
         start = LIVE["start_live"]
         with patch.dict(start.__globals__, ExecuteProcess=lambda **args: args["cmd"],
                         IncludeLaunchDescription=lambda source, launch_arguments: dict(launch_arguments)):
             *_, args, command = start(context)
         self.assertEqual(args["control_rate_hz"], "125")
         self.assertEqual(args["mhe"], "true")
+        self.assertEqual(args["mhe_correction"], "no_steer_omega")
+        self.assertEqual(command[command.index("--mhe-correction") + 1], args["mhe_correction"])
         self.assertEqual(args["steer_load_nm"], "0.017")
         self.assertEqual(command[command.index("--control-rate-hz") + 1], "125")
         self.assertIn("--mhe", command)

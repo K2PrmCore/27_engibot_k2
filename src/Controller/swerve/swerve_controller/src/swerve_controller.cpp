@@ -38,6 +38,24 @@ constexpr std::array<const char *, joint_count> kJointNames{
 };
 constexpr auto solver_period = std::chrono::milliseconds(4);
 
+// 对照试验只在启动时选一次修正项，默认沿用完整 MHE。
+Solver::Correction mhe_correction(const std::string & mode)
+{
+    if (mode == "full") {
+        return Solver::Correction::Full;
+    }
+    if (mode == "no_steer_omega") {
+        return Solver::Correction::NoSteerOmega;
+    }
+    if (mode == "no_steer_angle") {
+        return Solver::Correction::NoSteerAngle;
+    }
+    if (mode == "parameters_only") {
+        return Solver::Correction::ParametersOnly;
+    }
+    throw std::invalid_argument("未知 MHE 修正方式 " + mode);
+}
+
 double elapsed_s(
     std::chrono::steady_clock::time_point now,
     std::chrono::steady_clock::time_point then)
@@ -131,11 +149,15 @@ SwerveController::CallbackReturn SwerveController::configure_controller()
     if (!std::isfinite(power_limit_w_) || power_limit_w_ <= 0.0) {
         throw std::invalid_argument("底盘 power_limit_w 必须为有限正数");
     }
-    solver_ = std::make_unique<Solver>(power_limit_w_);
     observer_.reset();
     if (node->get_parameter("mhe.enabled").as_bool()) {
+        const char * mode = std::getenv("SWERVE_MHE_CORRECTION");
+        const std::string correction = mode ? mode : "full";
+        solver_ = std::make_unique<Solver>(power_limit_w_, mhe_correction(correction));
         observer_ = std::make_shared<swerve_mpc::VehicleObserver>(node);
+        RCLCPP_INFO(node->get_logger(), "车辆 MHE correction=%s", correction.c_str());
     } else {
+        solver_ = std::make_unique<Solver>(power_limit_w_);
         RCLCPP_INFO(node->get_logger(), "车辆 MHE enabled=0");
     }
     configure_command_receiver(node);
