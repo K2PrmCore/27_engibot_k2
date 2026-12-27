@@ -73,6 +73,8 @@ private:
     double send_rate_hz_{50.0};
     double yaw_sign_{1.0};
     double pitch_sign_{1.0};
+    double yaw_offset_{0.0};
+    double pitch_offset_{0.0};
 };
 
 }  // namespace serial_driver

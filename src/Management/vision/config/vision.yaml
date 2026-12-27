@@ -20,12 +20,12 @@ vision_node:
     heartbeat_timeout: 0.2
 
     yaw_sign: 1.0
-    yaw_offset: 0.0
+    yaw_offset: -1.227
     # k2 shooter_pitch_joint direction=-1，关节坐标与视觉俯仰角反向
     pitch_sign: -1.0
-    pitch_offset: 0.0
-    pitch_min: -0.3
-    pitch_max: 0.3
+    pitch_offset: -2.944
+    pitch_min: -3.635
+    pitch_max: -2.858
     aim_tolerance: 0.03
 
     # 仅 VisionAim 使用：角速度 = aim_kp × 角度误差，按 max_*_rate 限幅

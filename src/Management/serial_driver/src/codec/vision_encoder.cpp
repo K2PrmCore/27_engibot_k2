@@ -44,6 +44,8 @@ void VisionEncoder::configure(
     send_rate_hz_ = get_or_declare<double>(node, "send_rate_hz", 50.0);
     yaw_sign_ = get_or_declare<double>(node, "yaw_sign", 1.0);
     pitch_sign_ = get_or_declare<double>(node, "pitch_sign", 1.0);
+    yaw_offset_ = get_or_declare<double>(node, "yaw_offset", 0.0);
+    pitch_offset_ = get_or_declare<double>(node, "pitch_offset", 0.0);
 
     joint_sub_ = node.create_subscription<sensor_msgs::msg::JointState>(
         topics[0], 10,
@@ -100,17 +102,16 @@ GimbalToVisionFrame VisionEncoder::make_frame()
         have_joints = have_yaw_ && have_pitch_ &&
             std::isfinite(yaw_pos_) && std::isfinite(pitch_pos_) &&
             std::isfinite(yaw_vel_) && std::isfinite(pitch_vel_);
-        yaw = yaw_sign_ * yaw_pos_;
-        pitch = pitch_sign_ * pitch_pos_;
+        yaw = yaw_sign_ * yaw_pos_ + yaw_offset_;
+        pitch = pitch_sign_ * pitch_pos_ + pitch_offset_;
         yaw_vel = yaw_sign_ * yaw_vel_;
         pitch_vel = pitch_sign_ * pitch_vel_;
-
-        if (!have_joints) {
-            yaw = 0.0;
-            pitch = 0.0;
-            yaw_vel = 0.0;
-            pitch_vel = 0.0;
-        }
+    }
+    if (!have_joints) {
+        yaw = 0.0;
+        pitch = 0.0;
+        yaw_vel = 0.0;
+        pitch_vel = 0.0;
     }
 
     GimbalToVisionFrame frame;

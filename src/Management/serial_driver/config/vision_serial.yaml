@@ -21,6 +21,15 @@
           - /joint_states
           - /vision/enable
 
-    # k2 关节名（vision_encoder 读取；旧工程默认 gantry_yaw_joint / gantry_pitch_joint）
+    #关节名（vision_encoder 读取；旧工程默认 gantry_yaw_joint / gantry_pitch_joint）
     yaw_joint: shooter_yaw_joint
     pitch_joint: shooter_pitch_joint
+
+    enemy_color: 0
+    bullet_speed: 15.0      # 弹丸初速 m/s，标定后改这里
+    send_rate_hz: 50.0
+
+    yaw_sign: 1.0
+    pitch_sign: -1.0
+    yaw_offset: 1.227     #-1.227  逆时针动：-0.776   范围：-1.974  -0.004
+    pitch_offset: -2.944   #-2.944  低头：-3.299     范围：-3.635  -2.858
