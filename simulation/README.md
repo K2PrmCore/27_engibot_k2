@@ -55,6 +55,26 @@ bash simulation/mujoco/studio/drive.sh analyze "$run" --csv
 
 记录和默认导出的 CSV 都在 `simulation/mujoco/recordings/`，Git 已忽略。录制中为 `.partial`，正常保存后为 `.sqlite3`。
 
+## 自动复测横移偏航
+
+在 WSL 无窗口运行。脚本在本机 ROS 域 92 自动使能、斜向起步、左移、停车、右移，最后失能并保存。一次只跑一场，等上一次退出后再启动。整车更新后按下节编译一次。
+
+```bash
+# 赛场跨坡，整车默认碰撞检测容差为 1e-8
+bash simulation/mujoco/studio/live.sh ridge:=true
+bash simulation/mujoco/studio/drive.sh --ridge analyze
+
+# 平地执行同样动作
+bash simulation/mujoco/studio/live.sh ridge:=true world:=flat
+bash simulation/mujoco/studio/drive.sh --ridge analyze
+
+# 临时使用原容差做赛场对照
+bash simulation/mujoco/studio/live.sh ridge:=true ccd_tolerance:=1e-6
+bash simulation/mujoco/studio/drive.sh --ridge analyze
+```
+
+优先看摘要最后的 D 段，核对是否完成横移、最大航向偏差、偏航角速度峰值和非支撑接触步数。复测数据单独放在 `simulation/mujoco/recordings/ridge/`，不会覆盖日常驾驶的最新场次。给 `drive.sh` 加 `--ridge` 后同样支持 `list`、`replay`、`analyze --csv`。
+
 ## 更新仿真后端后再编译
 
 当前工作树已装好依赖。更新 `engibot_mujoco` 后，在 WSL 增量编译一次，再用上面的驾驶命令启动。

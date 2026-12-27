@@ -14,6 +14,13 @@ MAX_GAP = 0.1  # Same discontinuity cutoff as windows_viewer.Stream.
 COMMAND_TIMEOUT = 0.2  # engibot_interfaces/timeouts.hpp
 
 
+def physics_columns(fields):
+    columns = fields[1:]
+    if "collision_geom_a" in fields:
+        columns.extend(("collision_name_a", "collision_name_b"))
+    return columns
+
+
 def layout(label):
     fields, *joints = label.split("|")
     if fields != "time,qpos,qvel":
@@ -64,13 +71,28 @@ class Latest:
         return self.row
 
 
-def physics_samples(db, fields, stats):
+def physics_samples(db, fields, stats, geoms=()):
     unpack = struct.Struct(f"<{len(fields)}d").unpack
     slip = [name for name in fields if name.endswith("_slip_mps")]
     for t, blob in db.execute("SELECT t,state FROM physics ORDER BY id"):
         sample = dict(zip(fields, unpack(blob)))
         stats["physics_frames"] += 1
         stats["collision_steps"] += int(sample.get("collision_steps", 0))
+        if "ccd_tolerance" in sample:
+            stats["ccd_tolerance"] = sample["ccd_tolerance"]
+        if "downward_wheel_contacts" in sample:
+            stats["downward_wheel_contacts"] = (stats.get("downward_wheel_contacts", 0)
+                                                 + int(sample["downward_wheel_contacts"]))
+        if "collision_geom_a" in sample and sample["collision_peak_n"] > 0:
+            for side in ("a", "b"):
+                geom = int(sample["collision_geom_" + side])
+                sample["collision_name_" + side] = geoms[geom] if 0 <= geom < len(geoms) else f"geom#{geom}"
+            if sample["collision_peak_n"] > stats.get("collision_peak_n", 0):
+                stats["peak_contact"] = {
+                    "time": sample["collision_peak_time"],
+                    "a": sample["collision_name_a"], "b": sample["collision_name_b"],
+                    "normal": [sample["collision_normal_" + axis] for axis in "xyz"],
+                }
         for key in ("collision_peak_n", "period_max_ms"):
             if sample.get(key, 0) > stats.get(key, -1):
                 stats[key] = sample.get(key, 0)
@@ -82,7 +104,42 @@ def physics_samples(db, fields, stats):
         yield t, sample
 
 
-def summarize(path, csv_path=None):
+def crossed(y_start, y_end, flat):
+    # Flat spawn faces +X and the red spawn faces -X.
+    direction = -1 if flat else 1
+    return y_start * direction < -0.4 and y_end * direction > 0.4
+
+
+def ridge_summary(db, unpacker, q, v, fields, flat):
+    # Exclude the diagonal approach and any arm contacts after X.
+    keys = list(db.execute("SELECT t,keys FROM keyboard ORDER BY id"))
+    segment = next(((t, end) for (t, key), (end, _) in zip(keys, keys[1:]) if key == "D"), None)
+    if not segment:
+        return "没有完整的 D 段"
+    begin, end = segment
+    frames = db.execute("SELECT state FROM frames WHERE t>=? AND t<? ORDER BY id", segment)
+    states = [unpacker.unpack(blob) for blob, in frames]
+    if not states:
+        return "D 段缺少快照"
+    y0, y1 = states[0][q+1], states[-1][q+1]
+    yaw0 = chassis(states[0], q, v)[0]
+    angle = max(abs(math.remainder(chassis(s, q, v)[0] - yaw0, math.tau)) for s in states)
+    wz = max(abs(s[v+5]) for s in states)
+    result = ("已完成" if crossed(y0, y1, flat) else "未完成") + ("平地对照" if flat else "跨坡")
+    line = (f"D 段 {begin:.3f}–{end:.3f} s，{result}，y 从 {y0:.3f} 到 {y1:.3f} m，"
+            f"偏航角速度峰值 {wz:.3f} rad/s，最大航向偏差 {math.degrees(angle):.2f}°")
+    if fields:
+        unpack = struct.Struct(f"<{len(fields)}d").unpack
+        samples = [unpack(b) for b, in db.execute("SELECT state FROM physics WHERE t>? AND t<=?", segment)]
+        if samples:
+            for key, label in (("collision_steps", "非支撑接触步数"), ("downward_wheel_contacts", "轮胎向下接触点数")):
+                if key in fields:
+                    index = fields.index(key)
+                    line += f"，{label} {sum(int(row[index]) for row in samples)}"
+    return line
+
+
+def summarize(path, csv_path=None, ridge=False):
     """One streaming pass over a consistent, read-only SQLite snapshot."""
     with ExitStack() as stack:
         uri = Path(path).resolve().as_uri() + "?mode=ro"
@@ -106,15 +163,19 @@ def summarize(path, csv_path=None):
                              "command_age_s", "source", "mode", "arm_mode", "gimbal_mode",
                              "keys", "reason", "armed", "scene", "sb", "sequence", "gimbal_yaw_rate",
                              "arm_vx", "arm_vy", "arm_vz", "arm_wx", "arm_wy", "arm_wz",
-                             *axis_names, *fields[1:]])
-        return measure(db, meta, unpacker, q, v, axes, fields, writer)
+                             *axis_names, *physics_columns(fields)])
+        stats = measure(db, meta, unpacker, q, v, axes, fields, writer)
+        if ridge:
+            stats["ridge"] = ridge_summary(db, unpacker, q, v, fields, meta.get("world") == "flat")
+        return stats
 
 
 def measure(db, meta, unpacker, q, v, axes, fields, writer):
     stats = dict(frames=0, distance_m=0., peak_speed_mps=0., peak_accel_mps2=0.,
                  peak_wz_rad_s=0., max_gap_s=0., gaps=0, breaks=0, dropped=meta.get("dropped"),
                  tracking_frames=0, physics_frames=0, collision_steps=0)
-    physics = physics_samples(db, fields, stats) if fields else iter(())
+    physics = physics_samples(db, fields, stats, meta.get("geom_names", ())) if fields else iter(())
+    columns = physics_columns(fields)
     sample = next(physics, None)
     keys, manager, commands = (Latest(db, table) for table in ("keyboard", "manager", "commands"))
     last = last_manager = None
@@ -172,7 +233,7 @@ def measure(db, meta, unpacker, q, v, axes, fields, writer):
                                ("sequence", "gimbal_yaw_rate", "arm_vx", "arm_vy", "arm_vz",
                                 "arm_wx", "arm_wy", "arm_wz")),
                              *(state[i] for pair in axes.values() for i in pair),
-                             *(data.get(name) for name in fields[1:])])
+                             *(data.get(name) for name in columns)])
     if last is None:
         raise ValueError("本次录制没有快照")
     # Include physics-only intervals even if the corresponding viewer frame was lost.
@@ -231,10 +292,20 @@ def format_summary(s):
         if "peak_slip_mps" in s:
             lines.append(f'轮胎接触滑移速率峰值 {s["peak_slip_mps"]:.3f} m/s'
                          f'（{s["peak_slip_wheel"]}，仿真时间 {s["peak_slip_t"]:.3f} s）')
-        if s["collision_peak_n"] > 0:
+        if "downward_wheel_contacts" in s:
+            lines.append(f'ccd_tolerance={s["ccd_tolerance"]:g}，'
+                         f'轮胎受到向下法向力的接触点累计 {s["downward_wheel_contacts"]} 个')
+        if "peak_contact" in s:
+            contact = s["peak_contact"]
+            vec = ", ".join(f"{n:.4f}" for n in contact["normal"])
+            lines.append(f'峰值物理步结束于 {contact["time"]:.3f} s，'
+                         f'{contact["a"]} → {contact["b"]}，世界系法线 ({vec})')
+        elif s["collision_peak_n"] > 0:
             lines.append(f'接触力峰值所在采样区间结束于仿真时间 {s["collision_peak_n_t"]:.3f} s')
     else:
         lines.append("无物理遥测，无法判断接触力和轮胎滑移")
+    if "ridge" in s:
+        lines.append(s["ridge"])
     return "\n".join(lines)
 
 
@@ -242,9 +313,10 @@ def main():
     parser = argparse.ArgumentParser(description="离线分析 K2 驾驶记录")
     parser.add_argument("path", type=Path)
     parser.add_argument("--csv", type=Path, help="新建逐帧 CSV")
+    parser.add_argument("--ridge", action="store_true", help="单独统计自动横移复测的 D 段")
     args = parser.parse_args()
     try:
-        print(format_summary(summarize(args.path, args.csv)))
+        print(format_summary(summarize(args.path, args.csv, args.ridge)))
     except (OSError, sqlite3.Error, struct.error, ValueError) as error:
         parser.error(str(error))
 

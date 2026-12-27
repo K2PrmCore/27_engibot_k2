@@ -9,14 +9,20 @@ import sys
 
 import rclpy
 from rclpy.executors import ExternalShutdownException
-from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Float64MultiArray, String
 
 
-def main(topic, keyboard=False, record=False):
-    viewer = Path(__file__).with_name("windows_viewer.py")
-    win_path = subprocess.check_output(["wslpath", "-w", str(viewer)], text=True).strip()
+def main(topic, keyboard=False, record=False, ridge=False, flat=False):
+    if ridge:
+        command = [sys.executable, "-B", "-u", str(Path(__file__).with_name("ridge_trial.py"))]
+        if flat:
+            command.append("--flat")
+    else:
+        viewer = Path(__file__).with_name("windows_viewer.py")
+        win_path = subprocess.check_output(["wslpath", "-w", str(viewer)], text=True).strip()
+        command = ["python.exe", "-B", "-u", win_path]
     # Both the terminal and ros2 launch can signal the bridge on Ctrl+C.
     stopping = False
 
@@ -28,15 +34,17 @@ def main(topic, keyboard=False, record=False):
     signal.signal(signal.SIGTERM, stop)
     rclpy.init(args=[], signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("studio_bridge")
-    command = ["python.exe", "-B", "-u", win_path]
     qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
     recorder = None
     if record:
         from engibot_interfaces.msg import ControlCommand
-        from recording import Recorder
-        recorder = Recorder()
+        from recording import ROOT, Recorder
+        recorder = Recorder(ROOT / "ridge" if ridge else ROOT, world="flat" if flat else "rmuc_2027")
         node.create_subscription(ControlCommand, "/robot/control", recorder.command, qos)
         node.create_subscription(Float64MultiArray, topic + "/physics", recorder.physics, qos)
+        names_qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                               reliability=ReliabilityPolicy.RELIABLE)
+        node.create_subscription(String, topic + "/physics/geoms", recorder.geometry_names, names_qos)
     if keyboard:
         from keyboard import KeyboardInput
         keys = KeyboardInput(node, recorder)
@@ -130,4 +138,5 @@ def main(topic, keyboard=False, record=False):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], "--keyboard" in sys.argv, "--record" in sys.argv))
+    sys.exit(main(sys.argv[1], "--keyboard" in sys.argv, "--record" in sys.argv,
+                  "--ridge" in sys.argv, "--flat" in sys.argv))

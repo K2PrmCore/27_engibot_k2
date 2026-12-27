@@ -3,11 +3,17 @@
 set -e
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$here/../recordings"
+analysis_args=()
+if [[ "${1:-}" == --ridge ]]; then
+    root="$root/ridge"
+    analysis_args+=(--ridge)
+    shift
+fi
 action="${1:-analyze}"
 if (( $# )); then shift; fi
 case "$action" in
     list|analyze|replay) ;;
-    *) echo "用法：drive.sh list | analyze [文件] [--csv 路径] | replay [文件] [--start 秒] [--speed 倍速]" >&2; exit 2 ;;
+    *) echo "用法：drive.sh [--ridge] list | analyze [文件] [--csv 路径] | replay [文件] [--start 秒] [--speed 倍速]" >&2; exit 2 ;;
 esac
 if [[ "$action" == list && $# -gt 0 ]]; then
     echo "list 不接受额外参数" >&2
@@ -36,7 +42,7 @@ if [[ "$action" == analyze ]]; then
         set -- --csv "$root/${name%.*}-$(date +%H%M%S).csv"
         echo "逐帧数据 $2"
     fi
-    exec python3 -B "$here/analyze.py" "$file" "$@"
+    exec python3 -B "$here/analyze.py" "$file" "${analysis_args[@]}" "$@"
 fi
 if [[ ! -f "$here/../../../build/studio/rmuc_2027_live.xml" ]]; then
     source /opt/ros/humble/setup.bash

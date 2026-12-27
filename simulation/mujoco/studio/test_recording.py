@@ -67,6 +67,24 @@ class RecorderTest(unittest.TestCase):
                 runs.append([t for t, in db.execute("SELECT t FROM frames ORDER BY id")])
         self.assertEqual(runs, [[10., 11.], [0., 1.]])
 
+    def test_late_geometry_table_survives_reset(self):
+        r = Recorder(self.root)
+        msg = SimpleNamespace(layout=SimpleNamespace(dim=[SimpleNamespace(label="time,collision_geom_a")]))
+        for t in (1., 2., 0.):
+            r.frame(t, LABEL, pose(t))
+            if t == 2.:
+                r.geometry_names(SimpleNamespace(data="ground_south\nfront_left_wheel_collision"))
+            msg.data = array("d", [t, 0])
+            r.physics(msg)
+        r.close()
+        self.assertIsNone(r.error)
+        runs = list(self.root.glob("*.sqlite3"))
+        self.assertEqual(len(runs), 2)
+        for path in runs:
+            with closing(sqlite3.connect(path)) as db:
+                meta = dict(db.execute("SELECT * FROM metadata"))
+                self.assertEqual(json.loads(meta["geom_names"]), ["ground_south", "front_left_wheel_collision"])
+
     def test_blocked_disk_drops_instead_of_waiting(self):
         ready = Event()
         writer = Recorder._write

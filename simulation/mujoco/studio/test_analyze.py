@@ -34,12 +34,12 @@ class AnalyzeTest(unittest.TestCase):
                            0., vy, 0., 0., 0., 0.5, 21., 22.)
         self.db.execute("INSERT INTO frames VALUES(NULL,?,?,?)", (t, 2*t, blob))
 
-    def read(self):
+    def read(self, ridge=False):
         self.db.commit()
         output = io.StringIO()
         with (patch("analyze.sqlite3.connect", return_value=self.db) as connect,
               patch.object(Path, "open", return_value=nullcontext(output))):
-            stats = summarize("drive.sqlite3", "drive.csv")
+            stats = summarize("drive.sqlite3", "drive.csv", ridge=ridge)
             self.assertTrue(connect.call_args.args[0].endswith("?mode=ro"))
         json.dumps(stats, allow_nan=False)
         self.assertIn("里程", format_summary(stats))
@@ -92,6 +92,37 @@ class AnalyzeTest(unittest.TestCase):
         stats, _ = self.read()
         self.assertIsNone(stats["realtime_factor"])
         self.assertNotIn("velocity_rmse_mps", stats)
+
+    def test_flat_trial_excludes_contacts_after_disarm(self):
+        metadata(self.db, world="flat", physics_layout="time,collision_steps,collision_peak_n,period_max_ms")
+        for t, y, count in [(0., .8, 2), (.01, -.9, 3), (.02, -1., 0), (.03, -1., 7)]:
+            self.frame(t, y)
+            blob = struct.pack("<4d", t, count, count * 10, 1.)
+            self.db.execute("INSERT INTO physics VALUES(NULL,?,?,?)", (t, 2*t, blob))
+        self.db.execute("INSERT INTO keyboard(t,wall,keys) VALUES (0.,0.,'D'),(.02,.04,''),(.03,.06,'X')")
+        stats, _ = self.read(ridge=True)
+        self.assertEqual(stats["collision_steps"], 12)
+        self.assertIn("已完成平地对照", stats["ridge"])
+        self.assertIn("非支撑接触步数 3", stats["ridge"])
+
+    def test_peak_object_and_normal_belong_to_the_same_substep(self):
+        metadata(self.db, geom_names=["ground_south", "front_left_wheel_collision"],
+                 physics_layout="time,collision_steps,collision_peak_n,period_max_ms,ccd_tolerance,"
+                 "collision_peak_time,collision_geom_a,collision_geom_b,collision_normal_x,"
+                 "collision_normal_y,collision_normal_z,downward_wheel_contacts")
+        for t, peak, substep, a, b, nz, count in [
+                (.01, 0., 0., -1, -1, 0., 0), (.02, 465., .013, 0, 1, -1., 2),
+                (.03, 90., .026, 8, 1, 0., 0)]:
+            self.frame(t, 0.)
+            blob = struct.pack("<12d", t, count, peak, 1.1, 1e-8, substep, a, b,
+                               0., float(peak == 90.), nz, count)
+            self.db.execute("INSERT INTO physics VALUES(NULL,?,?,?)", (t, 2*t, blob))
+        stats, rows = self.read()
+        self.assertEqual(stats["downward_wheel_contacts"], 2)
+        self.assertEqual(stats["peak_contact"]["time"], .013)
+        self.assertEqual(stats["peak_contact"]["normal"], [0., 0., -1.])
+        self.assertIn("ground_south → front_left_wheel_collision", format_summary(stats))
+        self.assertEqual([r["collision_name_a"] for r in rows], ["", "ground_south", "geom#8"])
 
     def test_bad_layout_or_empty_recording(self):
         with self.assertRaises(ValueError):

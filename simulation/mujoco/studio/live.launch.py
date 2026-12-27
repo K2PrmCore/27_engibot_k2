@@ -17,18 +17,27 @@ def start_live(context):
     simulation = here.parent / "launch/simulation.launch.py"
     topic = f"/engibot_mujoco/viewer_{uuid4().hex}"
     args = {"model": "robot", "world": "rmuc_2027", "snapshot_topic": topic}
+    args["ccd_tolerance"] = LaunchConfiguration("ccd_tolerance").perform(context)
     command = [sys.executable, "-B", str(here / "bridge.py"), topic]
-    if LaunchConfiguration("record").perform(context) == "true":
+    ridge = LaunchConfiguration("ridge").perform(context) == "true"
+    if ridge:
+        command.append("--ridge")
+        args["world"] = LaunchConfiguration("world").perform(context)
+        if args["world"] == "flat":
+            command.append("--flat")
+    elif LaunchConfiguration("world").perform(context) != "rmuc_2027":
+        raise RuntimeError("平地对照需要 ridge:=true")
+    if ridge or LaunchConfiguration("record").perform(context) == "true":
         args["telemetry_topic"] = topic + "/physics"
         command.append("--record")
     environment = []
-    if LaunchConfiguration("keyboard").perform(context) == "true":
+    if ridge or LaunchConfiguration("keyboard").perform(context) == "true":
         args.update(operator="true", gamepad="false", et08="false")
         command.append("--keyboard")
         # Manager uses the same absolute topics as hardware. Keep keyboard input local.
         environment = [
             SetEnvironmentVariable("ROS_LOCALHOST_ONLY", "1"),
-            SetEnvironmentVariable("ROS_DOMAIN_ID", os.environ.get("K2_SIM_DOMAIN_ID", "87")),
+            SetEnvironmentVariable("ROS_DOMAIN_ID", "92" if ridge else os.environ.get("K2_SIM_DOMAIN_ID", "87")),
         ]
     return [
         *environment,
@@ -38,7 +47,7 @@ def start_live(context):
         ),
         ExecuteProcess(
             cmd=command,
-            output="screen", on_exit=[Shutdown(reason="Windows 实时视图已退出")],
+            output="screen", on_exit=[Shutdown(reason="横移复测已退出" if ridge else "Windows 实时视图已退出")],
         ),
     ]
 
@@ -46,6 +55,9 @@ def start_live(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("keyboard", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("ridge", default_value="false", choices=["true", "false"]),
+        DeclareLaunchArgument("world", default_value="rmuc_2027", choices=["rmuc_2027", "flat"]),
+        DeclareLaunchArgument("ccd_tolerance", default_value="", choices=["", "1e-6", "1e-8"]),
         DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),
         OpaqueFunction(function=start_live),
     ])

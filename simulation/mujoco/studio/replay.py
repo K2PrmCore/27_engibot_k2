@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import sqlite3
 import time
+import xml.etree.ElementTree as ET
 
 from windows_viewer import (OUTPUT, app, interpolate_state, launch_native, mujoco, np,
                             state_indices, viewer_protocol)
@@ -16,6 +17,27 @@ from mujoco.studio.dear_imgui import dear_imgui as imgui
 
 def open_recording(path):
     return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+
+
+def replay_model(db):
+    path = OUTPUT / "rmuc_2027_live.xml"
+    world = db.execute("SELECT value FROM metadata WHERE key='world'").fetchone()
+    if not world or json.loads(world[0]) != "flat":
+        return mujoco.MjModel.from_xml_path(str(path))
+    # Keep the moving K2 and its cameras. The flat comparison has no arena.
+    root = ET.parse(path).getroot()
+    scene, assets = root.find("worldbody"), root.find("asset")
+    for geom in scene.findall("geom"):
+        scene.remove(geom)
+    used = {g.get("mesh") for g in scene.iter("geom")}
+    for mesh in assets.findall("mesh"):
+        if mesh.get("name") not in used:
+            assets.remove(mesh)
+        else:
+            mesh.set("file", str((path.parent / mesh.get("file")).resolve()))
+    ET.SubElement(scene, "geom", type="plane", size="8 8 0.1", material="floor")
+    root.find("statistic").set("center", "0 0 0.53")
+    return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
 
 
 class Recording:
@@ -194,7 +216,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         with closing(open_recording(args.file)) as db:
-            model = mujoco.MjModel.from_xml_path(str(OUTPUT / "rmuc_2027_live.xml"))
+            model = replay_model(db)
             replay(Recording(db, model), model, args.start, args.speed)
     except (OSError, sqlite3.Error, KeyError, ValueError) as error:
         parser.error(str(error))

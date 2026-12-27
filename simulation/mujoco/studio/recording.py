@@ -43,14 +43,16 @@ def doubles(values):
 class Recorder:
     """One producer (the bridge executor), one bounded queue and one disk writer."""
 
-    def __init__(self, root=ROOT, capacity=2048):
+    def __init__(self, root=ROOT, capacity=2048, world="rmuc_2027"):
         self.root = root
+        self.world = world
         self.pending = Queue(capacity)
         self.done = Event()
         self.error = None
         self.dropped = 0
         self.sim = None
         self.latest = {}
+        self.geoms = None
         self.path = None
         self.start = time.monotonic()
         self.thread = Thread(target=self._write, name="drive-log", daemon=True)
@@ -72,9 +74,14 @@ class Recorder:
         self.sim = sim
         self._offer("frames", sim, (doubles(values),), label)
 
+    def geometry_names(self, msg):
+        # A transient-local ROS message may arrive before or after the first frame.
+        self.geoms = msg.data.split("\n")
+
     def physics(self, msg):
         if self.sim is not None and msg.data and msg.layout.dim:
-            self._offer("physics", msg.data[0], (doubles(msg.data),), msg.layout.dim[0].label)
+            self._offer("physics", msg.data[0], (doubles(msg.data),),
+                        (msg.layout.dim[0].label, self.geoms))
 
     def command(self, msg):
         v, arm, stamp = msg.chassis_twist, msg.arm_twist, msg.header.stamp
@@ -136,12 +143,13 @@ class Recorder:
         db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT)")
         for table, columns in COLUMNS.items():
             db.execute(f"CREATE TABLE {table}(id INTEGER PRIMARY KEY, t REAL, wall REAL, {columns})")
-        metadata(db, version=1, layout=item[2], world="rmuc_2027", started=started.isoformat(),
+        metadata(db, version=1, layout=item[2], world=self.world, started=started.isoformat(),
                  closed=False, dropped=0)
         print(f"驾驶记录 {self.path}", flush=True)
         last = None
         count = 0
         physics = None
+        geoms = None
         deadline = time.monotonic() + 1.0
         while item:
             table, row, label = item
@@ -153,11 +161,16 @@ class Recorder:
                     continue
                 last = row[0]
                 count += 1
-            elif table == "physics" and label != physics:
-                if physics is not None:
+            elif table == "physics":
+                fields, names = label
+                if physics is None:
+                    physics = fields
+                    metadata(db, physics_layout=fields)
+                elif fields != physics:
                     raise ValueError("物理遥测列发生变化")
-                physics = label
-                metadata(db, physics_layout=label)
+                if names and geoms is None:
+                    geoms = names
+                    metadata(db, geom_names=names)
             db.execute(INSERT[table], row)
             if (count == 1 and table == "frames") or time.monotonic() >= deadline:
                 metadata(db, dropped=self.dropped)
