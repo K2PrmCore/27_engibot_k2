@@ -51,8 +51,20 @@ case "${1:-}" in
         pkill -f robot_state_publisher 2>/dev/null || true
         pkill -f 'controller_manager/spawner' 2>/dev/null || true
         pkill -f gamepad_monitor 2>/dev/null || true
+        # 等进程退净，顽固残留强杀（双开会互踩：同名 controller_manager 抢注册）
+        for _ in 1 2 3 4; do
+            pgrep -f 'engibot_robot.launch|ros2_control_node' >/dev/null || break
+            sleep 1
+        done
+        pkill -9 -f 'engibot_robot.launch' 2>/dev/null || true
+        pkill -9 -f ros2_control_node 2>/dev/null || true
         sleep 1
-        echo "[start_robot] 已停止"
+        if pgrep -f 'engibot_robot.launch|ros2_control_node' >/dev/null; then
+            echo "[start_robot] 警告：仍有残留进程：" >&2
+            pgrep -af 'engibot_robot.launch|ros2_control_node' >&2
+        else
+            echo "[start_robot] 已停止（进程已退净）"
+        fi
         ;;
     bg)
         shift
