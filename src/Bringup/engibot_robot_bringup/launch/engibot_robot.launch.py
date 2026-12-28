@@ -155,7 +155,7 @@ def generate_launch_description():
             description="DjiCan 接口（gantry_x + 3 个发射电机，经典 CAN）"),
         DeclareLaunchArgument("include_arm", default_value="false",
             description="true 时 URDF 装配 arm（6 轴 + effector，挂 UpperDmCan）并激活 arm_controller"),
-        DeclareLaunchArgument("include_gimbal", default_value="false",
+        DeclareLaunchArgument("include_gimbal", default_value="true",
             description="true 时 URDF 装配 gimbal_yaw（挂 UpperDmCan）并激活 gimbal_controller，"
                 "chassis_imu 同步启用 gimbal_yaw_joint 角速度扣除"),
         DeclareLaunchArgument("use_imu", default_value="true",
