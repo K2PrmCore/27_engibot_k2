@@ -22,7 +22,7 @@ shooter_controller:
     # 无重力前馈时保持不住、摇杆一动目标积分后头部摆动大，故不用旧值。
     head_kp: [40.0, 25.0]
     head_kd: [1.5, 1.0]
-    head_gravity_kd: [0.15, 0.1]
+    head_gravity_kd: [0.08, 0.1]
     # 对接后挂载完整发射体的余弦重力前馈（3 个 DJI 在线时选用）
     pitch_cos_gravity_torque: 0.0
     # 对接前空载云台座的余弦重力前馈（3 个 DJI 离线时选用）
