@@ -44,9 +44,9 @@ MOTOR_PARAMS = REPO_ROOT / "src/Description/engibot_description/urdf/config/moto
 ARM_CONFIG = REPO_ROOT / "src/Controller/arm/arm_controller/config/arm_controller.yaml"
 GIMBAL_CONFIG = REPO_ROOT / "src/Controller/gimbal/gimbal_controller/config/gimbal_controller.yaml"
 
-CAN_EFF = 0x04  # CAN FD 帧标志位（can_id 第 29 位）
-SOL_CAN_RAW = 1
-CAN_RAW_FD_FRAMES = 5
+CANFD_FLAGS = 0x05  # CANFD_FDF | CANFD_BRS，与 engibot_hardware 驱动发出的帧标志一致
+# 注意：SOL_CAN_RAW/CAN_RAW_FD_FRAMES 必须用 socket 模块常量（SOL_CAN_RAW=101），
+# 不能手写 1/5 —— setsockopt(1,5,1) 是 SOL_SOCKET 层的 SO_DONTROUTE，FD 帧开关并未打开。
 
 VEL_MID = 2047   # 12 位速度中点 = 0
 TAU_MID = 2047   # 12 位力矩中点 = 0
@@ -104,7 +104,7 @@ def load_gains():
 
 def fd_frame(can_id, payload):
     """组装 CAN FD 帧（DLC=8，BRS 置位），MIT 打包与 dm_motor.cpp 逐字节一致。"""
-    return struct.pack("=I4B64s", can_id, 8, CAN_EFF, 0, 0, payload + bytes(64 - len(payload)))
+    return struct.pack("=I4B64s", can_id, 8, CANFD_FLAGS, 0, 0, payload + bytes(64 - len(payload)))
 
 
 def mit_payload(pos_u16, vel_u12, kp_u12, kd_u12, tau_u12):
@@ -167,7 +167,7 @@ class BenchHolder:
         self.motors = {m.slave: m for m in motors}
         self.rate = rate
         sock = socket.socket(socket.PF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
-        sock.setsockopt(SOL_CAN_RAW, CAN_RAW_FD_FRAMES, 1)
+        sock.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FD_FRAMES, 1)
         sock.bind((interface,))
         sock.settimeout(0.005)
         self.sock = sock
@@ -199,16 +199,25 @@ class BenchHolder:
         return motor
 
     def enable_and_latch(self, motor):
-        """零增益清旧命令 → 使能 → 从应答帧锁存当前位置。ERR=13 清错重试一次。"""
+        """零增益清旧命令 → 使能 → 从应答帧锁存当前位置。ERR=13 清错重试一次。
+        使能帧低频重发（0.15s 间隔、至多 4 帧）：电机不应答时高频重发会把
+        CAN 发送队列灌满，拖死整个适配器（2026-12-28 实车踩坑）。"""
         self.send(motor.slave, mit_payload(POS_MID, VEL_MID, 0, 0, TAU_MID))
         time.sleep(0.02)
         cleared = False
-        deadline = time.monotonic() + 0.4
+        deadline = time.monotonic() + 0.6
+        next_en = time.monotonic()
+        en_count = 0
         while time.monotonic() < deadline:
-            self.send(motor.slave, EN)
+            now = time.monotonic()
+            if now >= next_en and en_count < 4:
+                self.send(motor.slave, EN)
+                en_count += 1
+                next_en = now + 0.15
             try:
                 raw = self.sock.recv(72)
             except socket.timeout:
+                time.sleep(0.01)
                 continue
             cid = struct.unpack("=I", raw[:4])[0] & 0x7FF
             if cid != motor.master:
