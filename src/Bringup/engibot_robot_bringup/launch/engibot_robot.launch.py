@@ -3,7 +3,7 @@
 三条 CAN：ChassisCan（底盘 8 电机，CAN-FD）、UpperDmCan（gantry_y + shooter pitch/yaw，CAN-FD；
 include_arm/include_gimbal 为 true 时同总线追加 arm 6 轴 + effector、gimbal_yaw，ID 不冲突）、
 DjiCan（gantry_x + 3 个发射电机，经典 CAN）。URDF 入口 engibot_chassis_upper_urdf.xacro
-（默认不含 arm/gimbal，避免轮询未接电机；接入时传 include_arm:=true include_gimbal:=true）。
+（默认含 gimbal_yaw；arm 仍默认关闭避免轮询未接电机，接入时传 include_arm:=true）。
 
   ros2 launch engibot_robot_bringup engibot_robot.launch.py \
       chassis_can_port:=can1 upper_dm_can_port:=can2 dji_can_port:=can3 use_imu:=true imu_port:=/dev/ttyACM0
