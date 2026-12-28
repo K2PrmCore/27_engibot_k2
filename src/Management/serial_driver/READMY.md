@@ -1,0 +1,1 @@
+ls -l /dev/ttyACW0 /dev/ttyIMU

@@ -2,7 +2,7 @@
   ros__parameters:
 
     serial:
-      device: /dev/gimbal
+      device: /dev/ttyVIMU
       baud_rate: 9600
       flow_control: none
       parity: none
