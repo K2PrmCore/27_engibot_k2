@@ -177,7 +177,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_configure(
     }
 
     can_bus_ = std::move(can_bus);
-    if (!send_frames(initialization_frames, "配置")) {
+    if (!send_frames(initialization_frames, "配置", std::chrono::milliseconds(2))) {
         force_disable_all_devices();
         can_bus_.reset();
         return CallbackReturn::ERROR;
@@ -203,7 +203,7 @@ hardware_interface::CallbackReturn HardwareInterface::on_activate(
             RCLCPP_ERROR(hardware_node_->get_logger(), "使能关节 '%s' 失败。", device.interface->get_name().c_str());
             return CallbackReturn::ERROR;
         }
-        if (!send_frames(activation_frames, "使能")) {
+        if (!send_frames(activation_frames, "使能", std::chrono::milliseconds(2))) {
             return CallbackReturn::ERROR;
         }
     }
