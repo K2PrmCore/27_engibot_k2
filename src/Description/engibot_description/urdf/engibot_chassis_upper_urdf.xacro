@@ -22,6 +22,10 @@
     <xacro:gantry parent_link="dummy_link"/>
     <xacro:shooter parent_link="gantry_x_link"/>
     <xacro:if value="$(arg include_gimbal)">
+        <!-- 不带 arm 时 base_link 没人定义，gimbal frame joint 会断树 -->
+        <xacro:if value="${'$(arg include_arm)' == 'false'}">
+            <link name="base_link"/>
+        </xacro:if>
         <xacro:gimbal parent_link="dummy_link" child_link="base_link"/>
     </xacro:if>
     <xacro:if value="$(arg include_arm)">

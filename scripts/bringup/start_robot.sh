@@ -55,12 +55,13 @@ case "${1:-}" in
         echo "[start_robot] 已停止"
         ;;
     bg)
+        shift
         if [ "${SKIP_INIT_CAN:-0}" != "1" ]; then
             sudo -n bash "$WS_DIR/scripts/can/init_can.sh"
         fi
         nohup ros2 launch engibot_robot_bringup engibot_robot.launch.py \
             chassis_can_port:="$CHASSIS_CAN" upper_dm_can_port:="$UPPER_DM_CAN" \
-            dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0 \
+            dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0 "$@" \
             </dev/null > "$LOG" 2>&1 &
         echo "[start_robot] 后台启动中，日志 $LOG（进程 $!）"
         ;;
@@ -72,7 +73,7 @@ case "${1:-}" in
         # 输出同时落 /tmp/robot_launch.log，断开 ssh 不丢日志。
         ros2 launch engibot_robot_bringup engibot_robot.launch.py \
             chassis_can_port:="$CHASSIS_CAN" upper_dm_can_port:="$UPPER_DM_CAN" \
-            dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0 \
+            dji_can_port:="$DJI_CAN" use_imu:=true imu_port:=/dev/ttyACM0 "$@" \
             2>&1 | tee "$LOG"
         ;;
 esac
